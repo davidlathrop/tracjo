@@ -28,7 +28,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 6 | Ticket core: models, custom fields, workflow, ticket pages | model layer in progress (`tracjo/tickets`: models, `TicketSystem`, workflow); ticket pages not started |
 | 7 | Query, reports, batch modify | |
 | 8 | Roadmap, milestones, ticket admin panels | |
-| 9 | Site modules: timeline, search, preferences, about, general admin panels | about done; preferences and admin panels in progress (`tracjo/prefs`, `tracjo/admin`); timeline and search not started |
+| 9 | Site modules: timeline, search, preferences, about, general admin panels | about, preferences and general admin panels done; timeline and search not started |
 | 10 | Notifications | |
 | 11 | Version control core and Git | |
 | 12 | Version control web UI | |
@@ -192,6 +192,8 @@ Jinja2 constructs map as follows:
 | `${authorinfo(author)}` | `{% authorinfo author %}` |
 | `${{'class': {...}}\|htmlattr}` | `{% class_attr name flag=condition %}`, or `{{ attrs\|htmlattr }}` with a dict built in the view |
 | `${jmacros.form_token_input()}` | `{% csrf_token %}` |
+| `# call(note, page) jmacros.wikihelp('TracWiki')` | `{% wikihelp 'TracWiki' %}...{{ note }}...{{ page }}...{% endwikihelp %}` |
+| `${wiki_to_html(context, text)}` | `{% load wiki %}{% wiki_to_html context text %}` |
 | `${to_json(value)\|safe}` | `{{ value\|to_json }}` |
 | `# include 'x.html' ignore missing` | `{% include "x.html" %}` with an empty default template |
 
@@ -294,8 +296,13 @@ ported code must take into account:
   trac.edgewall.org or with a plugin's maintainer is not ported: those
   trackers are about Trac, not Tracjo. The form creating a ticket in the
   administrators' own Trac (`[project] admin_trac_url`) is kept.
-- The About page does not list plugins yet (chunk 9, with the plugin
-  administration).
+- Management commands do not apply the `[logging]` options: they log as
+  Django's `LOGGING` setting says. Chunk 14 should call
+  `tracjo.core.log.setup_log()` from the `tracjo-admin` entry point.
+- Plugins can be uploaded as single `.py` files only (Trac also accepts
+  eggs). The preference panel for the session key shows it read-only: an
+  anonymous visitor can restore another session's settings by typing its
+  key, but cannot rename their own.
 - `[trac] default_handler` defaults to `WikiModule`, which arrives with
   chunk 5; until then the start page is a configuration error unless the
   option names another handler (`AboutModule`).

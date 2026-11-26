@@ -1,0 +1,161 @@
+{% extends "prefs.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block preftitle %}{% translate "Localization" %}{% endblock preftitle %}
+
+{% block prefpanel %}
+    <table>
+
+      <tr class="field">
+        <th><label for="language">{% translate "Language:" %}</label></th>
+        <td>
+          <select id="language" name="language"{% if not languages %} disabled="disabled" title="{% translate 'Translations are currently unavailable' %}"{% endif %}>
+            <option value="">{% blocktranslate with default=default_language %}Default: {{ default }}{% endblocktranslate %}</option>
+            {% for locale, language in languages %}
+            <option{% if session_language == locale %} selected="selected"{% endif %} value="{{ locale }}">{{ language }}</option>
+            {% endfor %}
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <th></th>
+        <td>
+          {% if languages %}
+          <p class="hint">
+            {% blocktranslate trimmed %}
+            Configuring your language will result in all text
+            displayed on this site to use your language instead of
+            that of the server.
+            {% endblocktranslate %}
+          </p>
+          <p class="hint">
+            {% blocktranslate trimmed %}
+            The <strong>Default language</strong> option uses the browser's
+            language negotiation feature to select the appropriate language.
+            {% endblocktranslate %}
+          </p>
+          {% else %}
+          <p class="hint">
+            {# Don't translate here because of no available languages #}
+            {% if 'TRAC_ADMIN' in perm %}
+            Translations are switched off: set <code>USE_I18N</code> to
+            true in the Django settings to offer the languages listed in
+            <code>LANGUAGES</code>.
+            {% else %}
+            Please contact your
+            {% if project.admin %}<a href="mailto:{{ project.admin }}">Trac administrator</a>{% else %}Trac administrator{% endif %}
+            to enable existing translations.
+            {% endif %}
+          </p>
+          {% endif %}
+        </td>
+      </tr>
+
+      <tr class="field">
+        <th><label for="tz">{% translate "Time zone:" %}</label></th>
+        <td><select id="tz" name="tz">
+          <option value="">{% blocktranslate with default=default_timezone %}Default: {{ default }}{% endblocktranslate %}</option>
+          {% for tzname in timezones %}
+          <option{% if tzname == selected_tzname %} selected="selected"{% endif %} value="{{ tzname }}">{{ tzname }}</option>
+          {% endfor %}
+        </select></td>
+      </tr>
+      <tr>
+        <th></th>
+        <td>
+          <p class="hint">
+            {% blocktranslate trimmed %}
+            Configuring your time zone will result in all dates and
+            times displayed on this site to use your time zone instead
+            of that of the server.
+            {% endblocktranslate %}
+          </p>
+          <p class="hint">
+            {% setblock formatted %}<strong>{{ now_formatted }}</strong>{% endsetblock %}
+            {% setblock time %}<strong>{{ now_utc }}</strong>{% endsetblock %}
+            {% blocktranslate trimmed %}
+            Example: The current time is {{ time }} (UTC).
+            {% endblocktranslate %}
+            <br />
+            {% if session_tzname %}
+            {% blocktranslate trimmed with tz=now_tzname %}
+            In your time zone {{ tz }}, this would be displayed as
+            {{ formatted }}.
+            {% endblocktranslate %}
+            {% else %}
+            {% blocktranslate trimmed %}
+            In the default time zone, this would be displayed as
+            {{ formatted }}.
+            {% endblocktranslate %}
+            {% endif %}
+          </p>
+          <p class="hint">
+            {% blocktranslate trimmed %}
+            Note: Universal Co-ordinated Time (UTC) is also known as
+            Greenwich Mean Time (GMT).<br />A positive offset is used
+            to indicate a timezone at the east of Greenwich,
+            i.e. ahead of Universal Time.
+            {% endblocktranslate %}
+          </p>
+        </td>
+      </tr>
+
+      <tr class="field">
+        {% with session_lc_time=session|get:'lc_time' %}
+        <th><label for="lc_time">{% translate "Date format:" %}</label></th>
+        <td><select id="lc_time" name="lc_time">
+          {% if default_date_format == 'iso8601' %}{% translate "ISO 8601 format" as default %}{% else %}{% translate "Your language setting" as default %}{% endif %}
+          <option value="">{% blocktranslate %}Default: {{ default }}{% endblocktranslate %}</option>
+          {% if languages %}
+          <option value="locale"{% if session_lc_time == 'locale' %} selected="selected"{% endif %}>{% translate "Your language setting" %}</option>
+          {% endif %}
+          <option value="iso8601"{% if session_lc_time == 'iso8601' %} selected="selected"{% endif %}>{% translate "ISO 8601 format" %}</option>
+        </select></td>
+        {% endwith %}
+      </tr>
+      <tr>
+        <th></th>
+        <td><p class="hint">
+            {% blocktranslate trimmed %}
+            Configuring your date format will result in formatting and
+            parsing datetime displayed on this site to use your date
+            format instead of that of the server.
+            {% endblocktranslate %}
+          </p>
+        </td>
+      </tr>
+
+      <tr class="field">
+        {% with session_dateinfo=session|get:'dateinfo' %}
+        <th><label for="dateinfo">{% translate "Time format:" %}</label></th>
+        <td><select id="dateinfo" name="dateinfo">
+            {% if default_time_format == 'absolute' %}{% translate "Absolute format" as default %}{% else %}{% translate "Relative format" as default %}{% endif %}
+            <option value="">{% blocktranslate %}Default: {{ default }}{% endblocktranslate %}</option>
+            <option value="relative"{% if session_dateinfo == 'relative' %} selected="selected"{% endif %}>{% translate "Relative format" %}</option>
+            <option value="absolute"{% if session_dateinfo == 'absolute' %} selected="selected"{% endif %}>{% translate "Absolute format" %}</option>
+        </select></td>
+        {% endwith %}
+      </tr>
+      <tr>
+        <th></th>
+        <td><p class="hint">
+            {% blocktranslate trimmed %}
+            Configuring your relative/absolute
+            format will result in formatting datetime displayed on this
+            site to use your format instead of that of the server.
+            {% endblocktranslate %}
+          </p>
+        </td>
+      </tr>
+    </table>
+{% endblock prefpanel %}

@@ -17,17 +17,27 @@ Components come from three places:
 
 import importlib.util
 import logging
+import os
+import re
 import sys
-from importlib.metadata import entry_points
+from importlib.metadata import (
+    PackageNotFoundError,
+    distribution,
+    entry_points,
+    packages_distributions,
+)
 from pathlib import Path
 
 from django.conf import settings
 
 from .components import registry
 
-__all__ = ["ENTRY_POINT_GROUP", "load_components"]
+__all__ = ["ENTRY_POINT_GROUP", "get_plugin_info", "load_components"]
 
 ENTRY_POINT_GROUP = "tracjo.plugins"
+
+#: The name under which `get_plugin_info` lists Tracjo's own components.
+CORE_PLUGIN_NAME = "Tracjo"
 
 log = logging.getLogger(__name__)
 
@@ -84,3 +94,180 @@ def load_components():
     shared_dir = getattr(settings, "TRACJO_SHARED_PLUGINS_DIR", None)
     if shared_dir:
         load_py_files(shared_dir)
+
+
+def _safe_name(name):
+    """Return `name` written as a distribution name: every run of other
+    characters than letters, digits and dots becomes a dash."""
+    return re.sub(r"[^A-Za-z0-9.]+", "-", name)
+
+
+def _normalized_dir(path):
+    return os.path.normcase(os.path.realpath(path)) if path else None
+
+
+def get_plugin_info(include_core=False):
+    """Return package information about Tracjo itself and the installed
+    plugins.
+
+    The result is a list of dicts, one per plugin, with Tracjo first (if
+    `include_core` is true) and the plugins in alphabetical order:
+
+    ``name``, ``version``
+        of the distribution; a single-file plugin is named after its
+        module and takes its version from the ``version`` or ``revision``
+        variable of the module
+    ``path``
+        where the plugin is imported from
+    ``plugin_filename``
+        the name of the file, for a single-file plugin located in the
+        plugins directory of the environment (``TRACJO_PLUGINS_DIR``);
+        `None` otherwise
+    ``readonly``
+        false if the plugin is such a file and can be removed
+    ``info``
+        the metadata of the distribution (see `tracjo.utils.get_pkginfo`)
+        or of the module (see `tracjo.utils.get_module_metadata`)
+    ``modules``
+        a dict mapping the name of each module defining components to a
+        dict with its ``summary`` and ``description`` (the first paragraph
+        and the rest of its docstring) and its ``components``: a dict
+        mapping the name of each component class to its ``full_name``,
+        ``summary``, ``description`` and whether it is ``enabled`` and
+        ``required``.
+
+    A plugin is an installed distribution, whatever the number of modules
+    it contributes. Modules that belong to no distribution, such as the
+    single-file plugins, form one plugin each.
+    """
+    import tracjo
+    from tracjo.utils import (
+        get_doc,
+        get_module_metadata,
+        get_module_path,
+        get_pkginfo,
+    )
+
+    plugins_dir = _normalized_dir(getattr(settings, "TRACJO_PLUGINS_DIR", None))
+    file_plugin_dirs = {
+        plugins_dir,
+        _normalized_dir(getattr(settings, "TRACJO_SHARED_PLUGINS_DIR", None)),
+    } - {None}
+    core_package = tracjo.__name__
+
+    packages = None  # filled on demand: listing the distributions is slow
+    candidates = {}
+
+    def is_file_plugin(module, path):
+        return (
+            "." not in module.__name__
+            and not hasattr(module, "__path__")
+            and _normalized_dir(os.path.dirname(path)) in file_plugin_dirs
+        )
+
+    def find_distribution(module):
+        nonlocal packages
+        toplevel = module.__name__.partition(".")[0]
+        dists = candidates.get(toplevel)
+        if dists is None:
+            if packages is None:
+                packages = packages_distributions()
+            dists = candidates[toplevel] = []
+            # The name of the package is tried as well, as nothing tells
+            # which packages a distribution installed in development mode
+            # provides.
+            for name in packages.get(toplevel) or [toplevel]:
+                try:
+                    dists.append(distribution(name))
+                except PackageNotFoundError:
+                    continue
+        if len(dists) > 1:
+            # A namespace package shared by distributions: look for the file.
+            resource = module.__name__.replace(".", "/")
+            resource += "/__init__.py" if hasattr(module, "__path__") else ".py"
+            for dist in dists:
+                if any(path.as_posix() == resource for path in dist.files or ()):
+                    return dist
+        return dists[0] if dists else None
+
+    def describe(module):
+        """Return the name of the plugin providing `module` and a
+        function creating its entry."""
+        path = getattr(module, "__file__", None) or ""
+        is_core = module.__name__.partition(".")[0] == core_package
+        dist = None
+        if is_core or not is_file_plugin(module, path):
+            dist = find_distribution(module)
+
+        if is_core:
+            name = CORE_PLUGIN_NAME
+        elif dist is not None:
+            name = dist.metadata["Name"]
+        else:
+            # This is a plain Python source file, not a distribution
+            name = _safe_name(module.__name__)
+
+        def create():
+            plugin_filename = None
+            if dist is not None or is_core:
+                location = get_module_path(module) if path else ""
+                info = get_pkginfo(dist) if dist is not None else {}
+                # Fields that aren't specified used to be written as
+                # "UNKNOWN" in the metadata.
+                info = {k: "" if v == "UNKNOWN" else str(v) for k, v in info.items()}
+                version = tracjo.__version__ if is_core else dist.version
+            else:
+                location = path
+                info = get_module_metadata(module)
+                version = info["version"]
+                if path and _normalized_dir(os.path.dirname(path)) == plugins_dir:
+                    plugin_filename = os.path.basename(path)
+            readonly = not (plugin_filename and os.access(location, os.F_OK + os.W_OK))
+            return {
+                "name": name,
+                "version": version,
+                "path": location,
+                "plugin_filename": plugin_filename,
+                "readonly": readonly,
+                "info": info,
+                "modules": {},
+            }
+
+        return name, create
+
+    plugins = {}
+    components_of = {}  # module name -> the components dict of its entry
+    for component in registry.components:
+        module = sys.modules.get(component.__module__)
+        if module is None:
+            continue
+
+        components = components_of.get(module.__name__)
+        if components is None:
+            name, create = describe(module)
+            if name not in plugins:
+                plugins[name] = create()
+            summary, description = get_doc(module)
+            components = components_of[module.__name__] = {}
+            plugins[name]["modules"][module.__name__] = {
+                "summary": summary,
+                "description": description,
+                "components": components,
+            }
+        summary, description = get_doc(component)
+        # The instance is asked if there is one: `required` may depend on
+        # the configuration.
+        c = registry.activate(component) if component in registry else component
+        components[component.__name__] = {
+            "full_name": f"{module.__name__}.{component.__name__}",
+            "summary": summary,
+            "description": description,
+            "enabled": registry.is_enabled(component),
+            "required": getattr(c, "required", False),
+        }
+    if not include_core:
+        plugins.pop(CORE_PLUGIN_NAME, None)
+    return sorted(
+        plugins.values(),
+        key=lambda p: (p["name"] != CORE_PLUGIN_NAME, p["name"].lower()),
+    )

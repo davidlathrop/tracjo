@@ -1,0 +1,250 @@
+{% extends "admin.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Plugins that can be installed and uninstalled here are the single-file
+  plugins of the plugins directory of the environment.
+{% endcomment %}
+{% load i18n trac trac_admin %}
+
+{% block admintitle %}{% translate "Plugins" %}{% endblock admintitle %}
+
+{% block head %}
+    {{ block.super }}
+    <script>
+      jQuery(function($) {
+        // Sets state of group toggler when component checkboxes are clicked
+        function setGroupTogglerState() {
+          var table = $(this).closest("table.listing");
+          var checkboxes = $("td.sel input:checkbox:enabled", table);
+          var num_selected = checkboxes.filter(":checked").length;
+          var none_selected = num_selected === 0;
+          var all_selected = num_selected === checkboxes.length;
+          $("th.sel input:checkbox", table)
+            .prop({"checked": all_selected,
+                   "indeterminate": !(none_selected || all_selected)});
+        }
+        // Add group event behavior for controlling state of toggler
+        $("table.listing td.sel input:checkbox:enabled")
+          .click(setGroupTogglerState);
+        // Add click behavior for the group toggler and initialize its state
+        $("table.listing th.sel").wrapInner('<label></label>').children()
+          .each(function() {
+            $('<input type="checkbox"/>').click(function() {
+              $("td.sel input:checkbox:enabled",
+                $(this).closest("table.listing")).prop("checked", this.checked);
+            }).prependTo(this).each(setGroupTogglerState);
+          });
+        $("h3.foldable").enableFolding(true, true);
+        $("p.foldable").enableFolding(true, false);
+        $("thead .trac-toggler a").each(function() {
+          $(this).attr("href", "").click(function() {
+            var td = $(this).closest("table").find("tbody td");
+            var a = td.find(".trac-toggler a");
+            if ($(this).text() == "+") {
+              td.removeClass("collapsed");
+              a.text("&ndash;");
+            } else {
+              td.addClass("collapsed");
+              a.text("+");
+            }
+            return false;
+          });
+        });
+      });
+    </script>
+{% endblock head %}
+
+{% block adminpanel %}
+    <h2>
+      {% setblock nb_plugins %}<span class="trac-count">({{ plugins|length }})</span>{% endsetblock %}
+      {% blocktranslate trimmed %}
+      Manage Plugins {{ nb_plugins }}
+      {% endblocktranslate %}
+    </h2>
+
+    <div>
+      <form id="addplug" class="addnew" method="post" enctype="multipart/form-data" action="{{ req.path }}">
+        {% csrf_token %}
+        <fieldset>
+          <legend>{% translate "Install Plugin:" %}</legend>
+          <div class="field">
+            <label>
+              {% translate "File:" %} <input type="file" name="plugin_file" class="trac-disable-determinant"
+                               {% if readonly %}disabled="disabled" {% endif %}/>
+            </label>
+          </div>
+          <div class="buttons">
+            <input type="submit" name="install" class="trac-disable trac-disable-on-submit"
+                   value="{% translate 'Install' %}"{% if readonly %} disabled="disabled"{% endif %} />
+          </div>
+          <p class="help">
+            {% if readonly %}
+            {% blocktranslate trimmed %}
+            The web server does not have sufficient permissions to
+            store files in the environment plugins directory.
+            {% endblocktranslate %}
+            {% else %}
+            {% blocktranslate trimmed %}
+            Upload a plugin made of a single Python source file. The web
+            server may need to be restarted for the plugin to be loaded.
+            {% endblocktranslate %}
+            {% endif %}
+          </p>
+        </fieldset>
+      </form>
+
+      {% for plugin in plugins %}
+      <form id="edit-plugin-{{ plugin.name|lower }}" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <div class="plugin" id="trac-plugin-{{ plugin.name }}">
+          <h3 class="foldable">{{ plugin.name }} {{ plugin.version }}</h3>
+          {% if plugin.plugin_filename %}
+          <div class="uninstall buttons">
+            <input type="hidden" name="plugin_filename"
+                   value="{{ plugin.plugin_filename }}" />
+            <input type="submit" name="uninstall" value="{% translate 'Uninstall' %}"
+                   title="{% translate 'The web server may need to be restarted for the plugin to be unloaded.' %}"
+                   {% if readonly or plugin.readonly %}disabled="disabled" {% endif %}/>
+          </div>
+          {% endif %}
+          {% if plugin.info %}
+          <p class="summary">{{ plugin.info.summary|default_if_none:'' }}</p>
+          {% if 'home_page' in plugin.info or 'author' in plugin.info or 'author_email' in plugin.info %}
+          <dl class="info">
+            {% if 'author' in plugin.info or 'author_email' in plugin.info %}
+            <dt>{% translate "Author:" %}</dt>
+            <dd>
+              {% if plugin.info.author_email %}
+              <a href="mailto:{{ plugin.info.author_email }}">
+                {% firstof plugin.info.author plugin.info.author_email %}
+              </a>
+              {% else %}
+              {% firstof plugin.info.author plugin.info.author_email %}
+              {% endif %}
+            </dd>
+            {% endif %}
+            {% if 'maintainer' in plugin.info or 'maintainer_email' in plugin.info %}
+            <dt>{% translate "Maintainer:" %}</dt>
+            <dd>
+              {% if plugin.info.maintainer_email %}
+              <a href="mailto:{{ plugin.info.maintainer_email }}">
+                {% firstof plugin.info.maintainer plugin.info.maintainer_email %}
+              </a>
+              {% else %}
+              {% firstof plugin.info.maintainer plugin.info.maintainer_email %}
+              {% endif %}
+            </dd>
+            {% endif %}
+            {% if plugin.info.home_page %}
+            <dt>{% translate "Home page:" %}</dt>
+            <dd>
+              <a onclick="window.open(this.href); return false"
+                 href="{{ plugin.info.home_page }}">{{ plugin.info.home_page }}</a>
+            </dd>
+            {% endif %}
+            {% if plugin.info.license %}
+            <dt>{% translate "License:" %}</dt>
+            <dd>{{ plugin.info.license }}</dd>
+            {% endif %}
+          </dl>
+          {% endif %}
+          {% endif %}
+          <table class="listing">
+            <thead>
+              <tr>
+                <th>
+                  {% translate "Component" %}
+                  <span class="trac-toggler">
+                    [<a title="{% translate 'Show all descriptions' %}"
+                        href="{% href 'admin' 'general' 'plugin' show=plugin.name %}#trac-plugin-{{ plugin.name }}">+</a>]
+                    [<a title="{% translate 'Hide all descriptions' %}"
+                        href="{% href 'admin' 'general' 'plugin' %}#trac-plugin-{{ plugin.name }}">&ndash;</a>]
+                  </span>
+                </th>
+                <th class="sel">{% translate "Enabled" %}</th>
+              </tr>
+            </thead>
+            {% for module_name, module in plugin.modules|sorted_items %}
+            <tbody>
+              <tr>
+                {% comment %}
+                  The documentation of a module or of a component is shown
+                  if `show` names it or its plugin.
+                {% endcomment %}
+                <td id="trac-mod-{{ module_name }}"
+                    class="trac-module{% if module.description and show != plugin.name and show != module_name %} collapsed{% endif %}">
+                  <p class="trac-heading{% if module.description %} foldable{% endif %}">
+                    {% if module.description %}
+                    <a class="trac-name"
+                       href="{% if show == plugin.name or show == module_name %}{% href 'admin' 'general' 'plugin' %}{% else %}{% href 'admin' 'general' 'plugin' show=module_name %}{% endif %}#trac-mod-{{ module_name }}">{{ module_name }}.*</a>
+                    {% else %}
+                    <span class="trac-name">{{ module_name }}.*</span>
+                    {% endif %}
+                    {% if module.summary %}
+                    <span class="trac-summary"> &mdash; {{ module.summary }}</span>
+                    {% endif %}
+                  </p>
+                  {% if module.description %}
+                  <div>{% safe_wiki_to_html context module.description %}</div>
+                  {% endif %}
+                </td>
+                <td class="sel trac-module"></td>
+              </tr>
+              {% for component_name, component in module.components|sorted_items %}
+              <tr>
+                <td id="trac-comp-{{ component.full_name }}"
+                    class="trac-component{% if show != plugin.name and show != component.full_name %} collapsed{% endif %}">
+                  <p class="trac-heading{% if component.description %} foldable{% endif %}">
+                    {% if component.description %}
+                    <a class="trac-name"
+                       href="{% if show == plugin.name or show == component.full_name %}{% href 'admin' 'general' 'plugin' %}{% else %}{% href 'admin' 'general' 'plugin' show=component.full_name %}{% endif %}#trac-comp-{{ component.full_name }}">{{ component_name }}</a>
+                    {% else %}
+                    <span class="trac-name">{{ component_name }}</span>
+                    {% endif %}
+                    {% if component.summary %}
+                    <span class="trac-summary"> &mdash; {{ component.summary }}</span>
+                    {% endif %}
+                  </p>
+                  {% if component.description %}
+                  <div>{% safe_wiki_to_html context component.description %}</div>
+                  {% endif %}
+                </td>
+                <td class="sel trac-component">
+                  {% if not component.required %}
+                  <input type="hidden" name="component"
+                         value="{{ module_name }}.{{ component_name }}" />
+                  {% endif %}
+                  <input type="checkbox" name="enable"
+                         value="{{ module_name }}.{{ component_name }}"
+                     {% if component.enabled %}checked="checked" {% endif %}{% if component.required %}disabled="disabled" {% endif %}/>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            {% endfor %}
+          </table>
+          <div class="buttons">
+            <input type="hidden" name="plugin" value="{{ forloop.counter0 }}" />
+            <input type="submit" name="update" value="{% translate 'Apply changes' %}" />
+          </div>
+        </div>
+      </form>
+      {% endfor %}
+
+      <div class="trac-help">
+        {% setblock note %}<strong>{% translate "Note:" %}</strong>{% endsetblock %}
+        {% setblock page %}<a href="{% href 'wiki' 'TracPlugins' %}">TracPlugins</a>{% endsetblock %}
+        {% blocktranslate trimmed %}
+        {{ note }} See {{ page }} for help on using plugins.
+        {% endblocktranslate %}
+      </div>
+    </div>
+{% endblock adminpanel %}

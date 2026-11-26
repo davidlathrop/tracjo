@@ -8,20 +8,23 @@ from django.utils import timezone, translation
 from .cache import cache_manager
 from .components import registry
 from .config import config
+from .log import reset_log
 
 __all__ = ["isolated_state", "reset_state"]
 
 
 def reset_state():
     """Drop everything Tracjo keeps in the process or thread: cached values,
-    unsaved configuration changes, component instances, and the URL prefix,
-    language and time zone of the last request."""
+    unsaved configuration changes, component instances, the URL prefix,
+    language and time zone of the last request, and the log handlers set up
+    from the ``[logging]`` options."""
     cache_manager.clear()
     config.discard()
     registry.reset()
     clear_script_prefix()
     translation.deactivate()
     timezone.deactivate()
+    reset_log()
 
 
 @contextmanager

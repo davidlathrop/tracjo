@@ -13,6 +13,7 @@ language does not allow. Those functions are tags and filters here::
 
 from django import template
 from django.contrib import messages
+from django.utils import translation
 from django.utils.safestring import mark_safe
 
 from tracjo.core import resource as resource_api
@@ -348,3 +349,59 @@ def get(mapping, key):
 def join_str(values, sep=" "):
     """Join values that may not be strings."""
     return sep.join(str(value) for value in values or ())
+
+
+@register.filter
+def sorted_items(mapping):
+    """Return the items of a dict sorted by key (Jinja2's ``dictsort``)."""
+    return sorted((mapping or {}).items())
+
+
+@register.filter
+def unicode_to_base64(text):
+    """Encode a text in base64, for use as an HTML id or form value."""
+    return text_utils.unicode_to_base64(text)
+
+
+class WikiHelpNode(template.Node):
+    def __init__(self, page, anchor, nodelist):
+        self.page = page
+        self.anchor = anchor
+        self.nodelist = nodelist
+
+    def render(self, context):
+        page = self.page.resolve(context)
+        anchor = self.anchor.resolve(context) if self.anchor else ""
+        href = context["request"].href.wiki(page) + (anchor or "")
+        with context.push(
+            note=html_utils.tag.strong(translation.gettext("Note:")),
+            page=html_utils.tag.a(page, href=href),
+        ):
+            content = self.nodelist.render(context)
+        return mark_safe(f'<div class="trac-help">{content}</div>')
+
+
+@register.tag
+def wikihelp(parser, token):
+    """Render one of Trac's help boxes pointing to a wiki page::
+
+        {% wikihelp 'TracWiki' %}
+        {% blocktranslate trimmed %}
+        {{ note }} See {{ page }} for help on using the wiki.
+        {% endblocktranslate %}
+        {% endwikihelp %}
+
+    Inside the block, ``note`` is the bold "Note:" label and ``page`` a
+    link to the page, as with Trac's ``jmacros.wikihelp``. An optional
+    second argument is appended to the link (an ``#anchor``).
+    """
+    bits = token.split_contents()
+    if len(bits) not in (2, 3):
+        raise template.TemplateSyntaxError(
+            "'wikihelp' takes a page name and an optional anchor"
+        )
+    page = parser.compile_filter(bits[1])
+    anchor = parser.compile_filter(bits[2]) if len(bits) == 3 else None
+    nodelist = parser.parse(("endwikihelp",))
+    parser.delete_first_token()
+    return WikiHelpNode(page, anchor, nodelist)

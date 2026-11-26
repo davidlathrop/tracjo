@@ -1,9 +1,12 @@
+import os
 import sys
+from pathlib import Path
 
 import pytest
 
+import tracjo
 from tracjo.core.components import registry
-from tracjo.core.loader import load_components, load_py_files
+from tracjo.core.loader import get_plugin_info, load_components, load_py_files
 
 pytestmark = pytest.mark.django_db
 
@@ -74,3 +77,189 @@ def test_load_components_uses_the_configured_directories(
 
 def test_missing_directory_is_ignored(tmp_path):
     load_py_files(tmp_path / "nope")
+
+
+# -- get_plugin_info
+
+DOCUMENTED_PLUGIN = '''
+"""A plugin for the tests.
+
+It does nothing.
+"""
+
+from tracjo.core.components import Component
+
+author = "Trac Hacks"
+author_email = "trac-hacks@domain.com"
+home_page = "https://trac-hacks.org/wiki/SingleFilePlugin"
+license = "BSD"
+summary = "The single-file plugin"
+trac = "https://my.trac.com"
+version = "1.2"
+
+
+class SingleFilePlugin(Component):
+    """Does nothing.
+
+    At all.
+    """
+
+
+class Other(Component):
+    pass
+'''
+
+
+def plugin_named(plugins, name):
+    return next((plugin for plugin in plugins if plugin["name"] == name), None)
+
+
+def test_get_plugin_info_core():
+    plugins = get_plugin_info(include_core=True)
+    core = plugins[0]
+    assert core["name"] == "Tracjo"
+    assert core["version"] == tracjo.__version__
+    assert core["path"] == str(Path(tracjo.__file__).parent.parent)
+    assert core["plugin_filename"] is None
+    assert core["readonly"] is True
+    assert core["info"]["summary"].startswith("Trac 1.6 re-implemented on Django")
+
+    module = core["modules"]["tracjo.core.project"]
+    assert module["summary"].startswith("Options describing the project")
+    assert module["description"] is None
+    assert module["components"]["ProjectInfo"] == {
+        "full_name": "tracjo.core.project.ProjectInfo",
+        "summary": "Gives access to the options describing the project.",
+        "description": None,
+        "enabled": True,
+        "required": True,
+    }
+    store = core["modules"]["tracjo.perm.api"]["components"]["DefaultPermissionStore"]
+    assert store["required"] is False
+    assert store["summary"] == (
+        "Default implementation of permission storage and group management."
+    )
+    assert store["description"].strip().startswith("This component uses the")
+
+    assert plugin_named(get_plugin_info(), "Tracjo") is None
+
+
+def test_get_plugin_info_components_of_tests():
+    """Components are listed with their enabled state; abstract ones are
+    not components."""
+    from tracjo.core.components import Component
+
+    class AbstractComponent(Component):
+        abstract = True
+
+    class NotAbstractComponent(Component):
+        abstract = False
+
+    class RequiredWhenConfigured(Component):
+        @property
+        def required(self):
+            return self.config.getbool("test", "required")
+
+    def components():
+        core = get_plugin_info(include_core=True)[0]
+        return core["modules"][__name__]["components"]
+
+    assert "AbstractComponent" not in components()
+    assert components()["NotAbstractComponent"]["enabled"] is False
+    assert components()["NotAbstractComponent"]["full_name"] == (
+        f"{__name__}.NotAbstractComponent"
+    )
+    registry.enable_component(NotAbstractComponent)
+    assert components()["NotAbstractComponent"]["enabled"] is True
+
+    # `required` is asked to the component once it exists
+    registry.enable_component(RequiredWhenConfigured)
+    RequiredWhenConfigured()
+    assert components()["RequiredWhenConfigured"]["required"] is False
+    RequiredWhenConfigured().config.set("test", "required", "yes")
+    assert components()["RequiredWhenConfigured"]["required"] is True
+
+
+def test_get_plugin_info_single_file_plugin(tmp_path, settings, plugin_modules):
+    env_plugins = tmp_path / "plugins"
+    shared = tmp_path / "shared"
+    env_plugins.mkdir()
+    shared.mkdir()
+    plugin_file = env_plugins / "tracjo_test_single_file.py"
+    plugin_file.write_text(DOCUMENTED_PLUGIN)
+    (shared / "tracjo_test_shared_file.py").write_text(PLUGIN.format(name="Shared"))
+    settings.TRACJO_PLUGINS_DIR = env_plugins
+    settings.TRACJO_SHARED_PLUGINS_DIR = shared
+    load_components()
+
+    plugins = get_plugin_info()
+    assert [plugin["name"] for plugin in plugins] == sorted(
+        (plugin["name"] for plugin in plugins), key=str.lower
+    )
+    plugin = plugin_named(plugins, "tracjo-test-single-file")
+    assert plugin["version"] == "1.2"
+    assert plugin["path"] == str(plugin_file)
+    assert plugin["plugin_filename"] == "tracjo_test_single_file.py"
+    assert plugin["readonly"] is False
+    assert plugin["info"] == {
+        "author": "Trac Hacks",
+        "author_email": "trac-hacks@domain.com",
+        "home_page": "https://trac-hacks.org/wiki/SingleFilePlugin",
+        "license": "BSD",
+        "summary": "The single-file plugin",
+        "trac": "https://my.trac.com",
+        "version": "1.2",
+    }
+    assert list(plugin["modules"]) == ["tracjo_test_single_file"]
+    module = plugin["modules"]["tracjo_test_single_file"]
+    assert module["summary"] == "A plugin for the tests."
+    assert module["description"].strip() == "It does nothing."
+    assert set(module["components"]) == {"SingleFilePlugin", "Other"}
+    component = module["components"]["SingleFilePlugin"]
+    assert component["full_name"] == "tracjo_test_single_file.SingleFilePlugin"
+    assert component["summary"] == "Does nothing."
+    assert component["description"].strip() == "At all."
+    assert component["enabled"] is True
+    assert component["required"] is False
+    assert module["components"]["Other"]["summary"] is None
+
+    # A file of the shared directory cannot be removed from the admin
+    # pages and its components are not enabled by default.
+    shared_plugin = plugin_named(plugins, "tracjo-test-shared-file")
+    assert shared_plugin["plugin_filename"] is None
+    assert shared_plugin["readonly"] is True
+    assert shared_plugin["version"] == ""
+    components = shared_plugin["modules"]["tracjo_test_shared_file"]["components"]
+    assert components["Shared"]["enabled"] is False
+
+    plugin_file.chmod(0o444)
+    readonly = plugin_named(get_plugin_info(), "tracjo-test-single-file")["readonly"]
+    assert readonly is not os.access(plugin_file, os.W_OK)
+
+
+def test_get_plugin_info_distribution():
+    """The components of an installed distribution form one plugin, named
+    and described by the metadata of the distribution."""
+    import django
+
+    from tracjo.core.components import Component
+
+    class First(Component):
+        __module__ = "django.shortcuts"
+
+    class Second(Component):
+        __module__ = "django.utils.text"
+
+    plugins = get_plugin_info(include_core=True)
+    assert [plugin["name"] for plugin in plugins[:2]] == ["Tracjo", "Django"]
+    plugin = plugins[1]
+    assert plugin["version"] == django.get_version()
+    assert plugin["path"] == str(Path(django.__file__).parent.parent)
+    assert plugin["plugin_filename"] is None
+    assert plugin["readonly"] is True
+    assert plugin["info"]["name"] == "Django"
+    assert plugin["info"]["summary"].startswith("A high-level Python web framework")
+    assert set(plugin["modules"]) == {"django.shortcuts", "django.utils.text"}
+    component = plugin["modules"]["django.shortcuts"]["components"]["First"]
+    assert component["full_name"] == "django.shortcuts.First"
+    assert component["enabled"] is False

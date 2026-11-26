@@ -1,0 +1,119 @@
+{% extends "admin.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block admintitle %}{% translate "Basics" %}{% endblock admintitle %}
+
+{% block adminpanel %}
+    <h2>{% translate "Basic Settings" %}</h2>
+
+    <div>
+      <form class="mod" id="modbasic" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <fieldset>
+          <legend>{% translate "Project" %}</legend>
+          <div class="field">
+            <label>{% translate "Name:" %}<br />
+              <input type="text" name="name" size="48" value="{{ project.name }}" />
+            </label>
+          </div>
+          <div class="field">
+            <label>{% translate "URL:" %}<br />
+              <input type="text" name="url" size="48" value="{{ project.url }}" />
+            </label>
+          </div>
+          <div class="field">
+            <label>{% translate "Description:" %}<br />
+              <textarea name="descr" class="trac-resizable" rows="3" cols="50">
+{{ project.descr }}</textarea>
+            </label>
+          </div>
+          <div class="field">
+            <label>{% translate "Default handler:" %}<br />
+              <select name="default_handler">
+                {% if default_handler not in valid_default_handlers %}
+                <option value="{{ default_handler }}">{{ default_handler }}</option>
+                {% endif %}
+                {% for handler in valid_default_handlers %}
+                <option{% if handler == default_handler %} selected="selected"{% endif %} value="{{ handler }}">{{ handler }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            {% if default_handler not in valid_default_handlers %}
+            <span class="hint">
+              {% blocktranslate trimmed %}
+              {{ default_handler }} is not a valid IRequestHandler or is not enabled.
+              {% endblocktranslate %}
+            </span>
+            {% endif %}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{% translate "Localization" %}</legend>
+          <div class="field">
+            <label>{% translate "Default timezone:" %}<br />
+              <select name="default_timezone">
+                <option value="">{% translate "Server's local time zone" %}</option>
+                {% for tzname in timezones %}
+                <option{% if tzname == default_timezone %} selected="selected"{% endif %} value="{{ tzname }}">{{ tzname }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            {% if not has_tzdata %}
+            <span class="hint">
+              {% blocktranslate trimmed %}
+              Install tzdata for a complete list of timezones.
+              {% endblocktranslate %}
+            </span>
+            {% endif %}
+          </div>
+          <div class="field">
+            <label>{% translate "Default language:" %}<br />
+              <select{% if not languages %} disabled="disabled"{% endif %} name="default_language"{% if not languages %} title="{% translate 'Translations are currently unavailable' %}"{% endif %}>
+                <option value="">{% translate "Browser's language" %}</option>
+                {% for locale, language in languages %}
+                <option{% if locale == default_language %} selected="selected"{% endif %} value="{{ locale }}">{{ language }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+          <div class="field">
+            <label>{% translate "Default date format:" %}<br />
+              <select name="default_date_format">
+                <option value="">{% translate "Browser's language" %}</option>
+                <option{% if default_date_format == 'iso8601' %} selected="selected"{% endif %} value="iso8601">{% translate "ISO 8601 format" %}</option>
+              </select>
+            </label>
+          </div>
+          <div class="field">
+            <label>{% translate "Default time format:" %}<br />
+              <select name="default_dateinfo_format">
+                <option{% if default_dateinfo_format == 'relative' %} selected="selected"{% endif %} value="relative">{% translate "Relative format" %}</option>
+                <option{% if default_dateinfo_format == 'absolute' %} selected="selected"{% endif %} value="absolute">{% translate "Absolute format" %}</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+        <div class="buttons">
+          <input type="submit" value="{% translate 'Apply changes' %}" />
+        </div>
+      </form>
+
+      <div class="trac-help">
+        {% setblock note %}<strong>{% translate "Note:" %}</strong>{% endsetblock %}
+        {% setblock page %}<a href="{% href 'wiki' 'TracIni' %}">TracIni</a>{% endsetblock %}
+        {% blocktranslate trimmed %}
+        {{ note }} See {{ page }} for help on configuration options.
+        {% endblocktranslate %}
+      </div>
+    </div>
+{% endblock adminpanel %}

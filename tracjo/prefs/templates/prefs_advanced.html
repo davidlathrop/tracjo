@@ -1,0 +1,62 @@
+{% extends "prefs.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  The session key is the key of the Django session, which the visitor
+  cannot choose: it is shown read-only, where Trac has a "Change" button.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block preftitle %}{% translate "Advanced" %}{% endblock preftitle %}
+
+{% block prefpanel %}
+      <table>
+        <tr class="field">
+          <th><label for="newsid">{% translate "Session key:" %}</label></th>
+          <td>
+            <input type="text" id="newsid" size="30"
+                   value="{{ session_id }}" readonly="readonly" />
+          </td>
+        </tr>
+        <tr>
+          <th></th>
+          <td>
+            <p class="hint">
+              {% blocktranslate trimmed %}
+              The session key is used to identify stored custom
+              settings and session data on the server. It is
+              automatically generated. Enter it in the field below in a
+              different web browser if you wish to load your settings
+              there.
+              {% endblocktranslate %}
+            </p>
+          </td>
+        </tr>
+        <tr class="field">
+         <th><label for="loadsid">{% translate "Restore session:" %}</label></th>
+          <td>
+            <input type="text" id="loadsid" name="loadsid" size="30" value="" />
+            <input type="submit" name="restore" value="{% translate 'Load' %}" />
+          </td>
+        </tr>
+        <tr>
+          <th></th>
+          <td>
+            <p class="hint">
+              {% blocktranslate trimmed %}
+              You may load a previously created session by entering
+              the corresponding session key below. This lets you share
+              settings between multiple computers and web browsers.
+              {% endblocktranslate %}
+            </p>
+          </td>
+        </tr>
+      </table>
+{% endblock prefpanel %}

@@ -1,0 +1,206 @@
+{% extends "admin.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac trac_admin %}
+
+{% block admintitle %}{% translate "Permissions" %}{% endblock admintitle %}
+
+{% block head %}
+    {{ block.super }}
+    <script>
+      jQuery(function($) {
+        // Add group toggling behavior to row label.
+        $("#permlist tr, #grouplist tr").find("td:first").click(function () {
+          var checkboxes = $(this).closest('tr').find("input:checkbox");
+          var numChecked = checkboxes.filter(":checked").length;
+          var allChecked = numChecked === checkboxes.length;
+          checkboxes.prop("checked", !allChecked).change();
+        }).css({"cursor": "pointer"})
+          .attr({"title": _("Toggle all")});
+      });
+    </script>
+{% endblock head %}
+
+{% block adminpanel %}
+    <h2>{% translate "Manage Permissions and Groups" %}</h2>
+
+    <div>
+      {% has_perm 'PERMISSION_GRANT' 'admin' 'general/perm' as can_grant %}
+      {% if can_grant %}
+      <form id="addperm" class="addnew" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <fieldset>
+          <legend>{% translate "Grant Permission:" %}</legend>
+          <div class="field">
+            <label>{% translate "Action:" %}
+              <select id="action" name="action">
+                {% for action in allowed_actions %}
+                <option>{{ action }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+          <div class="field">
+            <label>{% translate "Subject:" %} <input id="gp_subject" type="text" name="subject" /></label>
+          </div>
+          <div class="buttons">
+            <input type="submit" name="add" class="trac-disable-on-submit" value="{% translate 'Add' %}" />
+          </div>
+          <p class="help">
+            {% blocktranslate trimmed %}
+            Grant permission for an action to a subject, which can be
+            either a user or a group.
+            {% endblocktranslate %}
+          </p>
+        </fieldset>
+      </form>
+
+      <form id="copyperm" class="addnew" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <fieldset>
+          <legend>{% translate "Copy Permissions:" %}</legend>
+          <div class="field">
+            <label>{% translate "Subject:" %} <input id="cp_subject" type="text" name="subject" /></label>
+          </div>
+          <div class="field">
+            <label>{% translate "Target:" %} <input id="cp_target" type="text" name="target" /></label>
+          </div>
+          <div class="buttons">
+            <input type="submit" name="copy" value="{% translate 'Add' %}"/>
+          </div>
+          <p class="help">
+            {% blocktranslate trimmed %}
+            Copy all of subject's permissions to target.
+            Subject and target can be either users or groups.
+            {% endblocktranslate %}
+          </p>
+        </fieldset>
+      </form>
+
+      <form id="addsubj" class="addnew" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <fieldset>
+          <legend>{% translate "Add Subject to Group:" %}</legend>
+          <div class="field">
+            <label>{% translate "Subject:" %} <input id="sg_subject" type="text" name="subject"/></label>
+          </div>
+          <div class="field">
+            <label>{% translate "Group:" %} <input id="sg_group" type="text" name="group" /></label>
+          </div>
+          <div class="buttons">
+            <input type="submit" name="add" class="trac-disable-on-submit" value="{% translate 'Add' %}"/>
+          </div>
+          <p class="help">
+            {% blocktranslate trimmed %}
+            Add a user or group to an existing permission group.
+            {% endblocktranslate %}
+          </p>
+        </fieldset>
+      </form>
+      {% endif %}
+
+      {% has_perm 'PERMISSION_REVOKE' 'admin' 'general/perm' as can_revoke %}
+      <form id="revokeform" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <h3>{% translate "Permissions" %}</h3>
+        <table class="listing" id="permlist">
+          <thead>
+            <tr><th>{% translate "Subject" %}</th><th>{% translate "Action" %}</th></tr>
+          </thead>
+          <tbody>
+            {% for subject, subject_actions in perms|sorted_items:True %}
+            <tr class="{% cycle 'odd' 'even' %}">
+              <td>{{ subject }}</td>
+              <td>
+                {% for action in subject_actions %}
+                <label>
+                  {% comment %}
+                    An action that is not defined anymore can always be
+                    revoked; a defined one only by those who have it.
+                  {% endcomment %}
+                  {% if can_revoke %}
+                  <input type="checkbox" name="sel"
+                         class="trac-disable-determinant"
+                         title="{% if action in actions and action not in perm %}{% translate "You don't have permission to revoke this action" %}{% endif %}"
+                         value="{{ subject|unicode_to_base64 }}:{{ action|unicode_to_base64 }}"
+                         {% if action in actions and action not in perm %}disabled="disabled" {% endif %}/>
+                  {% endif %}
+                  {% if action in actions %}
+                  <span title="{{ action }}">{{ action }}</span>
+                  {% else %}
+                  <span class="missing" title="{% blocktranslate %}{{ action }} is no longer defined{% endblocktranslate %}">{{ action }}</span>
+                  {% endif %}
+                </label>
+                {% endfor %}
+              </td>
+            </tr>
+            {% endfor %}
+            {% if not perms %}
+            <tr>
+              <td colspan="2">{% translate "No permissions" %}</td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+
+        <h3>{% translate "Group Membership" %}</h3>
+        <table class="listing" id="grouplist">
+          <thead>
+            <tr><th>{% translate "Group" %}</th><th>{% translate "Subject" %}</th></tr>
+          </thead>
+          <tbody>
+            {% for group, group_subjects in groups|sorted_items:True %}
+            <tr class="{% cycle 'odd' 'even' %}">
+              <td>{{ group }}</td>
+              <td>
+                {% for subject in group_subjects %}
+                <label>
+                  {% if can_revoke %}
+                  <input type="checkbox" name="sel"
+                         class="trac-disable-determinant"
+                         value="{{ subject|unicode_to_base64 }}:{{ group|unicode_to_base64 }}"/>
+                  {% endif %}
+                  {{ subject }}
+                </label>
+                {% endfor %}
+              </td>
+            </tr>
+            {% endfor %}
+            {% if not groups %}
+            <tr>
+              <td colspan="2">{% translate "No group memberships" %}</td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+        {% if can_revoke %}
+        <div class="buttons">
+          <input type="submit" name="remove" class="trac-disable" value="{% translate 'Remove selected items' %}" />
+        </div>
+        {% endif %}
+      </form>
+
+      <p class="help">
+        {% blocktranslate trimmed %}
+        Note that <em>Subject</em> or <em>Group</em> names can't be all
+        upper-case, as that is reserved for permission names.
+        {% endblocktranslate %}
+      </p>
+
+      <div class="trac-help">
+        {% setblock note %}<strong>{% translate "Note:" %}</strong>{% endsetblock %}
+        {% setblock page %}<a href="{% href 'wiki' 'TracPermissions' %}">TracPermissions</a>{% endsetblock %}
+        {% blocktranslate trimmed %}
+        {{ note }} See {{ page }} for help on using permissions.
+        {% endblocktranslate %}
+      </div>
+    </div>
+{% endblock adminpanel %}

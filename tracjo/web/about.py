@@ -5,6 +5,7 @@ from django.utils.translation import gettext as _
 
 from tracjo.core.components import Component
 from tracjo.core.config import get_configinfo
+from tracjo.core.loader import get_plugin_info
 from tracjo.core.sysinfo import get_system_info
 from tracjo.perm.api import IPermissionRequestor
 from tracjo.utils.html import tag
@@ -59,7 +60,9 @@ def about(request):
         data["system_info"] = get_system_info()
         Chrome().add_jquery_ui(request)
 
-    # TODO: plugin information, with the plugin administration (chunk 9).
+    if "CONFIG_VIEW" in request.perm("config", "plugins"):
+        # Collect plugin information
+        data["plugins"] = _get_plugins()
 
     if "CONFIG_VIEW" in request.perm("config", "interface"):
         data["interface"] = Chrome().get_interface_customization_files()
@@ -69,3 +72,23 @@ def about(request):
         data["config"] = get_configinfo()
 
     return TemplateResponse(request, "about.html", data)
+
+
+def _get_plugins():
+    """Return the information about the installed plugins, completed with
+    what the page shows of each: its `url`, the home page or the e-mail
+    address of its author, and whether it is `disabled`, that is without
+    any enabled component."""
+    plugins = get_plugin_info()
+    for plugin in plugins:
+        info = plugin["info"]
+        author_email = info.get("author_email")
+        plugin["url"] = info.get("home_page") or (
+            author_email and "mailto:" + author_email
+        )
+        plugin["disabled"] = not any(
+            component["enabled"]
+            for module in plugin["modules"].values()
+            for component in module["components"].values()
+        )
+    return plugins
