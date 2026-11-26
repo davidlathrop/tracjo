@@ -1,0 +1,5 @@
+{% load trac %}<div id="{{ category }}" class="nav">
+  {% if items %}
+  <ul>{% for item in items %}<li{% class_attr first=forloop.first last=forloop.last active=item.active %}>{{ item.label }}</li>{% endfor %}</ul>
+  {% endif %}
+</div>

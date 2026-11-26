@@ -60,6 +60,9 @@ extend-exclude = ["migrations"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "DJ", "SIM", "RUF"]
 ignore = [
+    "RUF001",  # Trac's texts use typographic characters such as "–" and "…"
+    "RUF002",
+    "RUF003",
     "RUF012",  # mutable class attributes are idiomatic in Django Meta/forms
     "SIM108",
 ]

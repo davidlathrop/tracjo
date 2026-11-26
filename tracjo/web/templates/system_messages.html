@@ -1,0 +1,31 @@
+{% load i18n %}{% if warnings %}
+<div id="warning" class="warning system-message">
+  <a class="trac-close-msg" href="#"
+     title="{% translate 'Hide this warning' %}"><span>{% translate "close" %}</span></a>
+  <strong>{% translate "Warning:" %}</strong>
+  {% if warnings|length == 1 %}
+  {{ warnings.0 }}
+  {% else %}
+  <ul>
+    {% for message in warnings %}
+    <li>{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endif %}
+{% if notices %}
+<div id="notice" class="notice system-message">
+  <a class="trac-close-msg" href="#"
+     title="{% translate 'Hide this notice' %}"><span>{% translate "close" %}</span></a>
+  {% if notices|length == 1 %}
+  {{ notices.0 }}
+  {% else %}
+  <ul>
+    {% for message in notices %}
+    <li>{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endif %}

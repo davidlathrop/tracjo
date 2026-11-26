@@ -1,0 +1,86 @@
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This is the default theme. It produces the main structure of the body:
+
+    div id="banner"      logo, search box, metanav
+    div id="mainnav"
+    div id="main"        ctxtnav, warnings, notices, then the "content" block
+    div id="footer"
+
+  Page templates extend "layout.html", not this file. A site customizes
+  the theme by providing "site_header.html", "site_footer.html" and
+  "site_head.html" in the templates directory of the environment.
+{% endcomment %}{% load i18n trac %}<!DOCTYPE html>
+<html lang="{{ trac_lang }}">
+  <head>
+    {% block head %}{% endblock head %}
+  </head>
+
+  <body>
+    {% block body %}
+    {% include "site_header.html" %}
+
+    <div id="banner">
+      <div id="header">
+        {% if chrome.logo.src %}
+        <a id="logo" href="{% if chrome.logo.link %}{{ chrome.logo.link }}{% else %}{% href 'wiki' 'TracIni' %}#header_logo-section{% endif %}">
+          <img src="{{ chrome.logo.src }}" alt="{{ chrome.logo.alt }}"{% if chrome.logo.height %} height="{{ chrome.logo.height }}"{% endif %}{% if chrome.logo.width %} width="{{ chrome.logo.width }}"{% endif %} /></a>
+        {% else %}
+        <h1><a href="{{ chrome.logo.link }}">{{ project.name }}</a></h1>
+        {% endif %}
+      </div>
+      <form id="search" action="{% href 'search' %}" method="get">
+        {% if not trac_error_rendering and 'SEARCH_VIEW' in perm %}
+        <div>
+          <label for="proj-search">{% translate "Search:" %}</label>
+          <input type="text" id="proj-search" name="q" size="18"{% accesskey "f" %} value="" />
+          <input type="submit" value="{% translate 'Search' %}" />
+        </div>
+        {% endif %}
+      </form>
+      {% include "navigation.html" with category="metanav" items=chrome.nav.metanav only %}
+    </div>
+    {% include "navigation.html" with category="mainnav" items=chrome.nav.mainnav only %}
+
+    <div id="main"{% class_attr uisymbols=prefs|get:'ui.use_symbols' uinohelp=prefs|get:'ui.hide_help' %}>
+      {% if resourcepath_template %}{% include resourcepath_template %}{% endif %}
+      <div id="ctxtnav" class="nav">
+        <h2>{% translate "Context Navigation" %}</h2>
+        {% if chrome.ctxtnav %}
+        <ul>
+          {% for elm in chrome.ctxtnav %}
+          <li{% class_attr first=forloop.first last=forloop.last %}>{{ elm }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        <hr />
+      </div>
+
+      {% system_messages %}
+
+      {% block content %}{% endblock content %}
+    </div>
+
+    <div id="footer"><hr/>
+      <a id="tracpowered" href="https://trac.edgewall.org/"
+         ><img src="{{ chrome.htdocs_location }}trac_logo_mini.png" height="30"
+               width="107" alt="{% translate 'Trac Powered' %}"/></a>
+      <p class="left">
+        {% setblock trac_version %}<a href="{% href 'about' %}"><strong>Tracjo {{ trac.version }}</strong></a>
+        <br />{% endsetblock %}
+        {% setblock eo %}<a href="http://www.edgewall.org/">Edgewall Software</a>{% endsetblock %}
+        {% blocktranslate trimmed %}
+        Powered by {{ trac_version }}
+        By {{ eo }}.
+        {% endblocktranslate %}
+      </p>
+      <p class="right">{{ chrome.footer }}</p>
+    </div>
+    {% include "site_footer.html" %}
+    {% endblock body %}
+  </body>
+</html>

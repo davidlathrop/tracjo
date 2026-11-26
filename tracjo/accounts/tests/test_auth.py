@@ -181,16 +181,15 @@ def test_remote_user_backend_honours_ignore_auth_case(rf):
 
 
 def test_remote_user_login(client, settings):
-    settings.MIDDLEWARE = [
-        *settings.MIDDLEWARE[:6],
-        "django.contrib.auth.middleware.RemoteUserMiddleware",
-        *settings.MIDDLEWARE[6:],
-    ]
+    # what TRACJO_REMOTE_USER=1 configures
+    middleware = list(settings.MIDDLEWARE)
+    index = middleware.index("django.contrib.auth.middleware.AuthenticationMiddleware")
+    middleware.insert(index + 1, "django.contrib.auth.middleware.RemoteUserMiddleware")
+    settings.MIDDLEWARE = middleware
     settings.AUTHENTICATION_BACKENDS = [
         "tracjo.accounts.backends.RemoteUserBackend",
         *settings.AUTHENTICATION_BACKENDS,
     ]
-    assert settings.MIDDLEWARE[5].endswith("AuthenticationMiddleware")
     response = client.get("/prefs", REMOTE_USER="webuser")
     assert response.json()["authname"] == "webuser"
     assert User.objects.filter(username="webuser").exists()

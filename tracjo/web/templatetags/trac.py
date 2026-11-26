@@ -1,0 +1,350 @@
+"""Template tags and filters for Trac's templates: ``{% load trac %}``.
+
+Trac's Jinja2 templates call Python functions with arguments
+(``${href.wiki(page.name, action='edit')}``), which Django's template
+language does not allow. Those functions are tags and filters here::
+
+    {% href 'wiki' page.name action='edit' %}
+    {% pretty_dateinfo ticket.changetime %}
+    {% authorinfo ticket.reporter %}
+    {% if 'WIKI_MODIFY' in perm|on:page.resource %}...{% endif %}
+    <tr{{ attrs|htmlattr }}>
+"""
+
+from django import template
+from django.contrib import messages
+from django.utils.safestring import mark_safe
+
+from tracjo.core import resource as resource_api
+from tracjo.utils import datefmt, presentation
+from tracjo.utils import html as html_utils
+from tracjo.utils import text as text_utils
+from tracjo.web.chrome import Chrome, accesskey, chrome_resource_path
+
+register = template.Library()
+
+
+# -- URLs
+
+
+@register.simple_tag(takes_context=True)
+def href(context, *args, **kwargs):
+    """Build a site-relative URL: ``{% href 'ticket' ticket.id %}``.
+
+    Positional arguments are path segments, keyword arguments are query
+    parameters; `None` values are skipped. With ``as name`` the URL is
+    stored in a variable.
+    """
+    return context["request"].href(*args, **kwargs)
+
+
+@register.simple_tag(takes_context=True)
+def abs_href(context, *args, **kwargs):
+    """Build an absolute URL: ``{% abs_href 'ticket' ticket.id %}``."""
+    return context["request"].abs_href(*args, **kwargs)
+
+
+@register.simple_tag(takes_context=True)
+def chrome_resource(context, filename):
+    """Return the URL of a static resource: ``{% chrome_resource
+    'common/trac_banner.png' %}``."""
+    return chrome_resource_path(context["request"], filename)
+
+
+@register.simple_tag(takes_context=True)
+def url_of(context, resource, **kwargs):
+    """Return the site-relative URL of a `Resource`."""
+    return resource_api.get_resource_url(resource, context["request"].href, **kwargs)
+
+
+@register.simple_tag(takes_context=True)
+def abs_url_of(context, resource, **kwargs):
+    """Return the absolute URL of a `Resource`."""
+    return resource_api.get_resource_url(
+        resource, context["request"].abs_href, **kwargs
+    )
+
+
+@register.filter
+def name_of(resource):
+    """Describe a `Resource`: "Ticket #123"."""
+    return resource_api.get_resource_name(resource)
+
+
+@register.filter
+def shortname_of(resource):
+    """Describe a `Resource` in short: "#123"."""
+    return resource_api.get_resource_shortname(resource)
+
+
+@register.filter
+def summary_of(resource):
+    """Describe a `Resource` at length."""
+    return resource_api.get_resource_summary(resource)
+
+
+@register.simple_tag(takes_context=True)
+def resource_link(context, resource, format="default"):
+    """Render a link to a `Resource`."""
+    rendering_context = context.get("context")
+    return _safe(resource_api.render_resource_link(rendering_context, resource, format))
+
+
+# -- permissions
+
+
+@register.filter
+def on(perm, resource):
+    """Narrow a permission cache down to a resource:
+    ``{% if 'WIKI_MODIFY' in perm|on:page.resource %}``."""
+    return perm(resource)
+
+
+@register.simple_tag(takes_context=True)
+def has_perm(context, action, realm_or_resource=None, id=False, version=False):
+    """Check a permission, optionally on a resource given as a `Resource`
+    or as realm, id and version: ``{% has_perm 'TICKET_VIEW' 'ticket' 42
+    as can_view %}``."""
+    perm = context["request"].perm
+    if realm_or_resource:
+        perm = perm(realm_or_resource, id, version)
+    return action in perm
+
+
+# -- HTML helpers
+
+
+def _safe(value):
+    """Return `value` as a string Django won't escape again, if it is
+    markup; plain strings are returned unchanged and get auto-escaped."""
+    if hasattr(value, "__html__"):
+        return mark_safe(value.__html__())
+    return value
+
+
+@register.filter
+def htmlattr(attrs):
+    """Render a dict as HTML attributes, with a leading space:
+    ``<li{{ attrs|htmlattr }}>``. Attributes that are `None` or `False`
+    are left out; ``class`` and ``style`` may be dicts or lists."""
+    return mark_safe(presentation.htmlattr(attrs))
+
+
+@register.simple_tag
+def classes(*args, **kwargs):
+    """Build a ``class`` attribute value from the names given as arguments
+    and the keywords that are true: ``{% classes 'nav' active=item.active %}``."""
+    return presentation.classes(*args, **kwargs) or ""
+
+
+@register.simple_tag
+def class_attr(*args, **kwargs):
+    """Like `classes`, but renders the whole ``class="..."`` attribute, or
+    nothing if there is no class."""
+    value = presentation.classes(*args, **kwargs)
+    return mark_safe(presentation.htmlattr({"class": value})) if value else ""
+
+
+@register.filter
+def to_json(value):
+    """Serialize a value to JSON that is safe inside a `<script>`."""
+    return mark_safe(presentation.to_json(value))
+
+
+@register.filter
+def markup(value):
+    """Output a markup fragment (the result of a wiki formatter or of the
+    `tag` builder) without escaping it again."""
+    return _safe(value)
+
+
+@register.simple_tag(takes_context=True, name="accesskey")
+def accesskey_tag(context, key):
+    """Render an ``accesskey`` attribute if the user enabled access keys."""
+    key = accesskey(context["request"], key)
+    if not key:
+        return ""
+    return mark_safe(presentation.htmlattr({"accesskey": key}))
+
+
+class SetBlockNode(template.Node):
+    def __init__(self, name, nodelist):
+        self.name = name
+        self.nodelist = nodelist
+
+    def render(self, context):
+        context[self.name] = mark_safe(self.nodelist.render(context).strip())
+        return ""
+
+
+@register.tag
+def setblock(parser, token):
+    """Render a block of template into a variable, as safe markup::
+
+        {% setblock guide %}<a href="{% href 'wiki' 'TracGuide' %}">guide</a>
+        {% endsetblock %}
+        {% blocktranslate trimmed %}See the {{ guide }}.{% endblocktranslate %}
+
+    This is how Trac's ``# set name ... # endset`` blocks are ported.
+    """
+    bits = token.split_contents()
+    if len(bits) != 2:
+        raise template.TemplateSyntaxError("'setblock' takes one argument: a name")
+    nodelist = parser.parse(("endsetblock",))
+    parser.delete_first_token()
+    return SetBlockNode(bits[1], nodelist)
+
+
+# -- system messages
+
+
+@register.inclusion_tag("system_messages.html", takes_context=True)
+def system_messages(context):
+    """Render the warnings and notices of the request.
+
+    They are Django messages: showing them here removes them, and those
+    not shown (because the response was a redirect) wait for the next
+    page.
+    """
+    warnings = []
+    notices = []
+    request = context.get("request")
+    if request is not None:
+        for message in messages.get_messages(request):
+            text = message.message
+            target = warnings if message.level >= messages.WARNING else notices
+            if text not in target:
+                target.append(text)
+    return {"warnings": warnings, "notices": notices}
+
+
+# -- dates
+
+
+@register.simple_tag(takes_context=True)
+def pretty_dateinfo(context, date, format=None, dateonly=False):
+    """Present a date as the user prefers, relative ("3 days ago") or
+    absolute, with the other form as tooltip."""
+    return _safe(Chrome().pretty_dateinfo(context["request"], date, format, dateonly))
+
+
+@register.simple_tag(takes_context=True)
+def dateinfo(context, date):
+    """Present a date in relative form, without "ago"."""
+    return _safe(Chrome().dateinfo(context["request"], date))
+
+
+@register.simple_tag(takes_context=True)
+def format_datetime(context, date=None, format=None):
+    """Format a date and time in the user's time zone and locale."""
+    args = (date,) if format is None else (date, format)
+    return datefmt.user_time(context["request"], datefmt.format_datetime, *args)
+
+
+@register.simple_tag(takes_context=True)
+def format_date(context, date=None, format=None):
+    """Format a date in the user's time zone and locale."""
+    args = (date,) if format is None else (date, format)
+    return datefmt.user_time(context["request"], datefmt.format_date, *args)
+
+
+@register.simple_tag(takes_context=True)
+def format_time(context, date=None, format=None):
+    """Format a time in the user's time zone and locale."""
+    args = (date,) if format is None else (date, format)
+    return datefmt.user_time(context["request"], datefmt.format_time, *args)
+
+
+@register.filter
+def http_date(value):
+    """Format a date as an HTTP date (RFC 1123)."""
+    return datefmt.http_date(value)
+
+
+@register.filter
+def pretty_timedelta(value, other=None):
+    """Describe the time elapsed since a date: "3 days"."""
+    return datefmt.pretty_timedelta(value, other)
+
+
+@register.filter
+def from_utimestamp(value):
+    """Convert microseconds since the epoch to a datetime."""
+    return datefmt.from_utimestamp(value)
+
+
+# -- authors
+
+
+@register.simple_tag(takes_context=True)
+def authorinfo(context, author, email_map=None, resource=None):
+    """Render a user name, as full name or obfuscated e-mail address
+    depending on the configuration and the permissions of the reader."""
+    return _safe(Chrome().authorinfo(context["request"], author, email_map, resource))
+
+
+@register.filter
+def authorinfo_short(author):
+    """Render a user name in short form (the local part of an address)."""
+    return _safe(Chrome().authorinfo_short(author))
+
+
+@register.simple_tag(takes_context=True)
+def format_author(context, author, resource=None, show_email=None):
+    """Format a user name as plain text."""
+    return Chrome().format_author(context["request"], author, resource, show_email)
+
+
+@register.simple_tag(takes_context=True)
+def format_emails(context, value, sep=", "):
+    """Format a list of e-mail addresses, obfuscating them if needed."""
+    rendering_context = context.get("context") or context["request"]
+    return Chrome().format_emails(rendering_context, value, sep)
+
+
+# -- text
+
+
+@register.filter
+def pretty_size(size, format="%.1f"):
+    """Format a number of bytes: "1.5 KB"."""
+    return text_utils.pretty_size(size, format)
+
+
+@register.filter
+def shorten_line(text, maxlen=75):
+    """Truncate a text at a word boundary."""
+    return text_utils.shorten_line(text, maxlen)
+
+
+@register.filter
+def plaintext(text, keeplinebreaks=True):
+    """Strip the markup from a text."""
+    return html_utils.plaintext(text, keeplinebreaks)
+
+
+@register.filter
+def is_obfuscated(text):
+    """Return whether an e-mail address was obfuscated."""
+    return text_utils.is_obfuscated(text)
+
+
+@register.filter
+def startswith(text, prefix):
+    return str(text).startswith(prefix)
+
+
+@register.filter
+def get(mapping, key):
+    """Look up a key that is not a valid template identifier:
+    ``{{ interface|get:'site-templates' }}``."""
+    try:
+        return mapping.get(key)
+    except AttributeError:
+        return None
+
+
+@register.filter
+def join_str(values, sep=" "):
+    """Join values that may not be strings."""
+    return sep.join(str(value) for value in values or ())

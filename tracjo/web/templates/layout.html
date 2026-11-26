@@ -1,0 +1,135 @@
+{% extends chrome.theme|default:"theme.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  Base of all page templates. Write the extending template like this:
+
+    {% extends "layout.html" %}
+    {% load i18n trac %}
+
+    {% block title %}My page {{ block.super }}{% endblock %}
+
+    {% block head %}
+    {{ block.super }}
+    <script>...</script>
+    {% endblock %}
+
+    {% block content %}
+    <div id="content">
+      (your content)
+    </div>
+    {{ block.super }}
+    {% endblock %}
+
+  The page content goes first in the "content" block: rendering it may
+  add style sheets and scripts to the request, which the inherited part of
+  the block, output by block.super, then loads.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block head %}
+    <title>{% block title %}– {{ project.name|default:"Trac" }}{% endblock title %}</title>
+
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    {% for meta in chrome.metas %}
+    <meta{{ meta|htmlattr }} />
+    {% endfor %}
+
+    {% for rel, links in chrome.links.items %}
+    {% for link in links %}
+    <link rel="{{ rel }}"{{ link|htmlattr }} />
+    {% endfor %}
+    {% endfor %}
+
+    <noscript>
+      <style>
+        .trac-noscript { display: none !important }
+      </style>
+    </noscript>
+    {% if not trac_error_rendering and 'SEARCH_VIEW' in perm %}
+    <link type="application/opensearchdescription+xml" rel="search"
+          href="{% href 'search' 'opensearch' %}"
+          title="{% blocktranslate with project=project.name %}Search {{ project }}{% endblocktranslate %}"/>
+    {% endif %}
+
+    {% if chrome.script_data %}
+    <script>
+      {% for key, value in chrome.script_data.items %}
+      var {{ key }}={{ value|to_json }};
+      {% endfor %}
+    </script>
+    {% endif %}
+
+    {% for script in chrome.scripts %}
+    <script{{ script.attrs|htmlattr }}></script>
+    {% endfor %}
+
+    <script>
+      jQuery(function($) {
+        $(".trac-close-msg").show().click(function () {
+          $(this).closest(".system-message").hide();
+          return false;
+        });
+        $(".trac-autofocus").focus();
+        $(".trac-target-new").attr("target", "_blank");
+        if ($.ui) { /* is jquery-ui added? */
+          $(".trac-datepicker:not([readonly])")
+            .prop("autocomplete", "off").datepicker();
+          // Input current date when today is pressed.
+          var _goToToday = $.datepicker._gotoToday;
+          $.datepicker._gotoToday = function(id) {
+            _goToToday.call(this, id);
+            this._selectDate(id)
+          };
+          $(".trac-datetimepicker:not([readonly])")
+            .prop("autocomplete", "off").datetimepicker();
+        }
+        $(".trac-disable").disableSubmit(".trac-disable-determinant");
+        setTimeout(function() { $(".trac-scroll").scrollToTop() }, 1);
+        $(".trac-disable-on-submit").disableOnSubmit();
+      });
+    </script>
+    {% include "site_head.html" %}
+{% endblock head %}
+
+{% block content %}
+    <script type="text/javascript">
+      jQuery("body").addClass("trac-has-js");
+    </script>
+    {% if chrome.late_links.stylesheet %}
+    <script>
+      {% for link in chrome.late_links.stylesheet %}
+      jQuery.loadStyleSheet({{ link.href|to_json }}, {{ link.type|to_json }});
+      {% endfor %}
+    </script>
+    {% endif %}
+    {% if chrome.late_script_data %}
+    <script>
+      {% for key, value in chrome.late_script_data.items %}
+      var {{ key }}={{ value|to_json }};
+      {% endfor %}
+    </script>
+    {% endif %}
+    {% for script in chrome.late_scripts %}
+    <script>
+      jQuery.loadScript({{ script.attrs.src|to_json }}, {{ script.attrs.type|to_json }});
+    </script>
+    {% endfor %}
+
+    {% if chrome.links.alternate %}
+    <div id="altlinks">
+      <h3>{% translate "Download in other formats:" %}</h3>
+      <ul>
+        {% for link in chrome.links.alternate %}
+        <li{% class_attr first=forloop.first last=forloop.last %}>
+          <a rel="nofollow" href="{{ link.href }}"{% class_attr link.class %}>
+            {{ link.title }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+{% endblock content %}

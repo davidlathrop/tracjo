@@ -2,6 +2,9 @@
 
 from contextlib import contextmanager
 
+from django.urls import clear_script_prefix
+from django.utils import timezone, translation
+
 from .cache import cache_manager
 from .components import registry
 from .config import config
@@ -10,11 +13,15 @@ __all__ = ["isolated_state", "reset_state"]
 
 
 def reset_state():
-    """Drop everything Tracjo caches in the process: cached values, unsaved
-    configuration changes and component instances."""
+    """Drop everything Tracjo keeps in the process or thread: cached values,
+    unsaved configuration changes, component instances, and the URL prefix,
+    language and time zone of the last request."""
     cache_manager.clear()
     config.discard()
     registry.reset()
+    clear_script_prefix()
+    translation.deactivate()
+    timezone.deactivate()
 
 
 @contextmanager

@@ -126,10 +126,12 @@ def test_anonymous_without_preferences_gets_no_session(client):
     assert Session.objects.count() == 0
 
 
-def test_request_that_ignores_the_preferences_does_not_load_them(
+def test_anonymous_request_costs_one_query_once_caches_are_warm(
     client, django_assert_num_queries
 ):
-    with django_assert_num_queries(0):
+    client.get("/untouched")
+    # the generations of the cached values (configuration, permissions...)
+    with django_assert_num_queries(1):
         client.get("/untouched")
 
 

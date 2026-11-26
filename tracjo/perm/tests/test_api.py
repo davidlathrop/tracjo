@@ -407,10 +407,11 @@ def test_require(cache):
 
 
 def test_require_on_resource(cache):
+    # a realm without resource manager, described as "realm:id"
     with pytest.raises(PermissionDenied) as excinfo:
-        cache("wiki", "WikiStart").require("TRAC_ADMIN")
-    assert excinfo.value.resource == Resource("wiki", "WikiStart")
-    assert "this operation on wiki:WikiStart." in str(excinfo.value)
+        cache("generic", "Main").require("TRAC_ADMIN")
+    assert excinfo.value.resource == Resource("generic", "Main")
+    assert "this operation on generic:Main." in str(excinfo.value)
 
 
 def test_require_with_message(cache):

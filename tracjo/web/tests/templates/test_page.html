@@ -1,0 +1,7 @@
+{% extends "layout.html" %}
+{% load trac %}
+{% block title %}Test page {{ block.super }}{% endblock %}
+{% block content %}
+<div id="content">value={{ value }}{{ late_addition }}</div>
+{{ block.super }}
+{% endblock %}

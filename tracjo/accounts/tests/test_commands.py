@@ -53,7 +53,7 @@ def test_parse_age():
     now = timezone.now()
     assert abs((now - parse_age("90 days ago")).total_seconds() - 90 * 86400) < 5
     assert abs((now - parse_age("1 hour ago")).total_seconds() - 3600) < 5
-    assert parse_age("2011-01-02") == timezone.make_aware(datetime(2011, 1, 2))
+    assert parse_age("2011-01-02") == datetime(2011, 1, 2, tzinfo=UTC)
     assert parse_age("2011-01-02T03:04:05+00:00") == datetime(
         2011, 1, 2, 3, 4, 5, tzinfo=UTC
     )
@@ -129,10 +129,10 @@ def test_session_add_anonymous():
 def test_session_set(sessions):
     run("set", "name", "joe", "Joseph")
     run("set", "email", "joe:1", "")
-    run("set", "default_handler", "joe", "WikiModule")
+    run("set", "default_handler", "joe", "AboutModule")
     joe = User.objects.get(username="joe")
     assert (joe.name, joe.email) == ("Joseph", "")
-    assert joe.preferences.get(name="default_handler").value == "WikiModule"
+    assert joe.preferences.get(name="default_handler").value == "AboutModule"
     run("set", "default_handler", "joe", "")
     assert not joe.preferences.exists()
     assert get_known_users(as_dict=True)["joe"] == ("Joseph", None)
@@ -148,6 +148,10 @@ def test_session_set_anonymous(sessions):
 def test_session_set_errors(sessions):
     with pytest.raises(CommandError, match="Invalid attribute 'tz'"):
         run("set", "tz", "joe", "UTC")
+    with pytest.raises(CommandError, match="Invalid default_handler 'LoginModule'"):
+        run("set", "default_handler", "joe", "LoginModule")
+    with pytest.raises(CommandError, match="Invalid default_handler 'NoSuchModule'"):
+        run("set", "default_handler", "joe", "NoSuchModule")
     with pytest.raises(CommandError, match="Session 'nobody' not found"):
         run("set", "name", "nobody", "x")
     with pytest.raises(CommandError, match="Session 'nosuchkey' not found"):

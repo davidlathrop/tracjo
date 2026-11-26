@@ -82,6 +82,10 @@ class Resource:
 
     __slots__ = ("id", "parent", "realm", "version")
 
+    #: Django templates call callable variables; this object is one, but
+    #: must be used as is.
+    do_not_call_in_templates = True
+
     def __new__(cls, resource_or_realm=None, id=False, version=False, parent=False):
         realm = resource_or_realm
         if isinstance(resource_or_realm, Resource):

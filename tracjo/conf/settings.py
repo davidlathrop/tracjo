@@ -77,6 +77,7 @@ INSTALLED_APPS = [
     "tracjo.core",
     "tracjo.perm",
     "tracjo.accounts",
+    "tracjo.web",
 ]
 
 TRACJO_REMOTE_USER_AUTH = as_bool(os.environ.get("TRACJO_REMOTE_USER", ""))
@@ -84,7 +85,6 @@ TRACJO_REMOTE_USER_AUTH = as_bool(os.environ.get("TRACJO_REMOTE_USER", ""))
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -97,6 +97,9 @@ MIDDLEWARE = [
     "tracjo.perm.middleware.PermissionMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Activates the user's language and time zone (in place of Django's
+    # LocaleMiddleware) and prepares the request for Trac's views.
+    "tracjo.web.middleware.TracRequestMiddleware",
 ]
 
 ROOT_URLCONF = "tracjo.conf.urls"
@@ -116,6 +119,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "tracjo.web.context_processors.trac",
             ],
         },
     },
@@ -186,6 +190,9 @@ STATICFILES_DIRS = (
     else []
 )
 STATIC_ROOT = TRACJO_ENV_DIR / "static"
+#: Let Tracjo serve the static files itself, as Trac does. Set to False
+#: once the web server serves STATIC_ROOT (see ``collectstatic``).
+TRACJO_SERVE_STATIC = True
 
 # Attachments live below files/attachments and are only served through
 # permission-checked views, never directly.

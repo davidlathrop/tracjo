@@ -27,6 +27,14 @@ class ProtectedView(PermissionRequiredMixin, View):
         return HttpResponse("ok")
 
 
+# Django looks for the error handlers in the root URLconf only.
+from tracjo.conf.urls import (  # noqa: E402, F401
+    handler400,
+    handler403,
+    handler404,
+    handler500,
+)
+
 urlpatterns = [
     path("whoami", whoami),
     path("protected", protected),

@@ -2,10 +2,12 @@
 (ported from ``trac.web.auth`` and parts of ``trac.env``)."""
 
 from django.contrib.auth import get_user_model
+from django.middleware.csrf import get_token
 
 from tracjo.core.cache import cached
 from tracjo.core.components import Component
 from tracjo.core.config import BoolOption
+from tracjo.web.api import INavigationContributor, IRequestHandler
 
 from .prefs import UserPreferences
 
@@ -17,7 +19,7 @@ __all__ = [
 ]
 
 
-class LoginModule(Component):
+class LoginModule(Component, INavigationContributor, IRequestHandler):
     """User authentication manager.
 
     Users log in through the form at ``/login``, which checks the
@@ -46,6 +48,50 @@ class LoginModule(Component):
         "false",
         """Whether login names should be converted to lower case.""",
     )
+
+    is_valid_default_handler = False
+
+    # INavigationContributor methods
+
+    def get_active_navigation_item(self, request):
+        return "login"
+
+    def get_navigation_items(self, request):
+        from tracjo.utils.html import tag
+        from tracjo.utils.translation import _, tag_
+        from tracjo.web.chrome import Chrome
+
+        if request.user.is_authenticated:
+            yield (
+                "metanav",
+                "login",
+                tag_(
+                    "logged in as %(user)s",
+                    user=Chrome().authorinfo(request, request.authname),
+                ),
+            )
+            yield (
+                "metanav",
+                "logout",
+                tag.form(
+                    tag.div(
+                        tag.button(_("Logout"), name="logout", type="submit"),
+                        tag.input(
+                            type="hidden",
+                            name="csrfmiddlewaretoken",
+                            value=get_token(request),
+                        ),
+                    ),
+                    action=request.href.logout(),
+                    method="post",
+                    id="logout",
+                    class_="trac-logout",
+                ),
+            )
+        else:
+            yield ("metanav", "login", tag.a(_("Login"), href=request.href.login()))
+
+    # Known users
 
     @cached
     def _known_users(self):

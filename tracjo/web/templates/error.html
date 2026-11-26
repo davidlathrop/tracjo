@@ -1,0 +1,94 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  The error page.
+
+  Arguments:
+   - type: 'TracError' for errors meant for the user, 'internal' otherwise
+   - title, message
+   - message_is_block: the message is markup with its own paragraphs
+   - has_admin, traceback, system_info, interface: details for administrators
+   - description: text of a ticket reporting an internal error
+{% endcomment %}
+{% load i18n trac %}
+
+{% block title %}{{ title|default:_("Error") }} {{ block.super }}{% endblock title %}
+
+{% block head %}
+{{ block.super }}
+    <script>
+      jQuery(function($) {
+        $("form.newticket textarea").each(function() {
+          $(this).val($(this).val().replace(/#USER_AGENT#/m, navigator.userAgent));
+        });
+      });
+    </script>
+{% endblock head %}
+
+{% block content %}
+    <div id="content" class="error">
+      {% if type == 'TracError' %}
+      <h1>{{ title }}</h1>
+      {% if message_is_block %}
+      {{ message }}
+      {% else %}
+      <p class="message">{{ message }}</p>
+      {% endif %}
+      {% else %}
+      <h1>{% translate "Oops…" %}</h1>
+      <div class="message">
+        <strong>{% translate "Trac detected an internal error:" %}</strong>
+        <pre>{{ message }}</pre>
+      </div>
+      {% if not has_admin %}
+      <p>
+        {% setblock project_admin %}{% if project.admin %}<a href="mailto:{{ project.admin }}">{% translate "Trac administrator" %}</a>{% else %}{% translate "Trac administrator" %}{% endif %}{% endsetblock %}
+        {% blocktranslate trimmed %}
+        There was an internal error in Trac.  It is recommended that
+        you notify your local {{ project_admin }} with the information
+        needed to reproduce the issue.
+        {% endblocktranslate %}
+      </p>
+      {% if project.admin_href and description %}
+      <form class="newticket" method="get" action="{% if project.admin_trac_url == '.' %}{% href 'newticket' %}{% else %}{{ project.admin_trac_url }}/newticket{% endif %}#">
+        <p>
+          {% setblock create_a_ticket %}
+          <input type="hidden" name="summary" value="{{ message }}" />
+          <textarea name="description" rows="3" cols="10">{{ description }}</textarea>
+          <span class="inlinebuttons">
+            <input type="submit" name="create" value="{% translate 'Create' %}" />
+          </span>
+          {% endsetblock %}
+          {% blocktranslate trimmed %}
+          To that end, you could {{ create_a_ticket }} a ticket.
+          {% endblocktranslate %}
+        </p>
+      </form>
+      {% endif %}
+      <p>{% translate "The action that triggered the error was:" %}</p>
+      <pre>{{ request.method }}: {{ request.path_info }}</pre>
+      {% else %}
+      <p>{% translate "This is probably a local installation issue." %}</p>
+      {% if traceback %}
+      <h2>{% translate "Python Traceback" %}</h2>
+      <div id="traceback">
+        <pre>{{ traceback }}</pre>
+      </div>
+      {% endif %}
+      {% include "environment_info.html" %}
+      {% endif %}
+      {% endif %}
+
+      <p>
+        {% setblock tracguide %}<a href="{% href 'wiki' 'TracGuide' %}">TracGuide</a>{% endsetblock %}
+        {% blocktranslate trimmed %}
+        {{ tracguide }} — The Trac User and Administration Guide
+        {% endblocktranslate %}
+      </p>
+    </div>
+    {{ block.super }}
+{% endblock content %}

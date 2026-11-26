@@ -33,6 +33,7 @@ class LoginView(auth_views.LoginView):
     """The login form. After logging in, users return to the page they
     came from."""
 
+    handler = "tracjo.accounts.api.LoginModule"
     template_name = "accounts/login.html"
     redirect_authenticated_user = True
 
@@ -46,6 +47,8 @@ class LoginView(auth_views.LoginView):
 class LogoutView(auth_views.LogoutView):
     """Logs the user out (POST only) and returns to the page they came
     from, or to the target of the ``[metanav] logout.redirect`` option."""
+
+    handler = "tracjo.accounts.api.LoginModule"
 
     def get_success_url(self):
         custom_redirect = config["metanav"].get("logout.redirect")

@@ -28,6 +28,14 @@ def failing(request):
     return HttpResponse("error", status=500)
 
 
+# Django looks for the error handlers in the root URLconf only.
+from tracjo.conf.urls import (  # noqa: E402, F401
+    handler400,
+    handler403,
+    handler404,
+    handler500,
+)
+
 urlpatterns = [
     path("prefs", prefs),
     path("untouched", untouched),

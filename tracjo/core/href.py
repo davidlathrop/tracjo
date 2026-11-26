@@ -58,6 +58,10 @@ class Href:
     '/milestone/%3Clook%2Chere%3E?param=%3Chere%2Ctoo%3E'
     """
 
+    #: Django templates call callable variables; this object is one, but
+    #: must be used as is.
+    do_not_call_in_templates = True
+
     def __init__(self, base, path_safe="/!~*'()", query_safe="!~*'()"):
         self.base = base.rstrip("/")
         self.path_safe = path_safe

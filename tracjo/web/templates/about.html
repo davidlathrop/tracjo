@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block title %}{% translate "About Trac" %} {{ block.super }}{% endblock title %}
+
+{% block content %}
+    <div id="content" class="about">
+
+      <a id="trac-logo" class="logo" href="https://trac.edgewall.org/">
+        <img src="{{ chrome.htdocs_location }}trac_banner.png"
+             alt="Trac: Integrated SCM &amp; Project Management" />
+      </a>
+      <h1>{% translate "About Trac" %}</h1>
+      <p>
+        {% blocktranslate trimmed %}
+        Trac is a web-based software project management and bug/issue
+        tracking system emphasizing ease of use and low ceremony.
+        It provides an integrated Wiki, an interface to version control
+        systems, and a number of convenient ways to stay on top of events
+        and changes within a project.
+        {% endblocktranslate %}
+      </p>
+      <p>
+        Tracjo is Trac re-implemented on the
+        <a href="https://www.djangoproject.com/">Django</a> web framework.
+      </p>
+      <p>
+        {% setblock online %}<a href="https://trac.edgewall.org/wiki/TracLicense">{% translate "online" %}</a>{% endsetblock %}
+        {% blocktranslate trimmed %}
+        Trac is distributed under the modified BSD License.<br />  The
+        complete text of the license can be found {{ online }} as well as
+        in the <code>COPYING</code> file included in the distribution.
+        {% endblocktranslate %}
+      </p>
+      <a id="python-logo" class="logo" href="https://www.python.org">
+        <img src="{{ chrome.htdocs_location }}python.png"
+             alt="{% translate 'python powered' %}" />
+      </a>
+      <p>
+        {% setblock teo %}<a href="https://trac.edgewall.org/">https://trac.edgewall.org/</a>{% endsetblock %}
+        {% blocktranslate trimmed %}
+        Please visit the Trac open source project: {{ teo }}
+        {% endblocktranslate %}
+      </p>
+      <p class="copyright">
+        {% setblock edgewall %}<a href="https://www.edgewall.org/">Edgewall Software</a>{% endsetblock %}
+        {% blocktranslate trimmed with year='2003-2023' %}
+        Copyright &copy; {{ year }} {{ edgewall }}
+        {% endblocktranslate %}
+      </p>
+
+      {% include "environment_info.html" %}
+
+    </div>
+    {{ block.super }}
+{% endblock content %}

@@ -12,4 +12,10 @@ from django.urls import include, path
 urlpatterns = [
     path("django-admin/", admin.site.urls),
     path("", include("tracjo.accounts.urls")),
+    path("", include("tracjo.web.urls")),
 ]
+
+handler400 = "tracjo.web.views.bad_request"
+handler403 = "tracjo.web.views.permission_denied"
+handler404 = "tracjo.web.views.page_not_found"
+handler500 = "tracjo.web.views.server_error"

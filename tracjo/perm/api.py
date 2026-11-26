@@ -643,6 +643,10 @@ class PermissionCache:
 
     __slots__ = ("_cache", "_resource", "username")
 
+    #: Django templates call callable variables; this object is one, but
+    #: must be used as is.
+    do_not_call_in_templates = True
+
     def __init__(self, username=None, resource=None, cache=None):
         self.username = username or "anonymous"
         self._resource = resource

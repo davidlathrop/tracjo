@@ -5,49 +5,32 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
 from django.utils import timezone
-from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.translation import gettext as _
 
 from tracjo.accounts.prefs import LAST_VISIT_KEY, SESSION_KEY, UserPreferences
+from tracjo.core.exceptions import TracError
 from tracjo.core.management.base import AdminCommandError, SubcommandCommand
+from tracjo.utils.datefmt import parse_date
+from tracjo.web.api import is_valid_default_handler
+from tracjo.web.main import RequestDispatcher
 
 CONSOLE_DATE_FORMAT = "%Y-%m-%d"
 
-_UNITS = {
-    "second": 1,
-    "minute": 60,
-    "hour": 3600,
-    "day": 86400,
-    "week": 7 * 86400,
-    "month": 30 * 86400,
-    "year": 365 * 86400,
-}
-_relative_re = re.compile(
-    r"(\d+(?:\.\d+)?)\s*(second|minute|hour|day|week|month|year)s?\s+ago$", re.I
-)
-
 
 def parse_age(text):
-    """Parse a relative time like "90 days ago" or an ISO 8601 date."""
-    # TODO: use the full date parser once ``trac.util.datefmt`` is ported.
-    text = text.strip()
-    match = _relative_re.match(text)
-    if match:
-        seconds = float(match.group(1)) * _UNITS[match.group(2).lower()]
-        return timezone.now() - timedelta(seconds=seconds)
-    when = parse_datetime(text)
-    if when is None:
-        date = parse_date(text)
-        if date is not None:
-            when = datetime(date.year, date.month, date.day)
-    if when is None:
-        raise AdminCommandError(
-            _('"%(date)s" is an invalid date, or the date format is not known.')
-            % {"date": text}
-        )
-    if timezone.is_naive(when):
-        when = timezone.make_aware(when)
-    return when
+    """Parse a relative time like "90 days ago" or a date."""
+    try:
+        return parse_date(text, hint="datetime")
+    except TracError as e:
+        raise AdminCommandError(str(e)) from e
+
+
+def valid_default_handlers():
+    """Return the names of the components that can serve the start page."""
+    handlers = RequestDispatcher().request_handlers
+    return sorted(
+        name for name, handler in handlers.items() if is_valid_default_handler(handler)
+    )
 
 
 def split_sid(sid):
@@ -135,7 +118,8 @@ class Command(SubcommandCommand):
             help="Purge anonymous sessions older than given age or date",
             description=(
                 'Age may be specified as a relative time like "90 days ago", '
-                "or as a date in ISO 8601 format."
+                "or as a date in the format of the current language or in "
+                "ISO 8601 format."
             ),
         )
         purge.add_argument("age")
@@ -230,7 +214,14 @@ class Command(SubcommandCommand):
     def do_set(self, attr, sid, value, **options):
         if attr not in ("name", "email", "default_handler"):
             raise AdminCommandError(_("Invalid attribute '%(attr)s'") % {"attr": attr})
-        # TODO: validate default_handler once request handlers are ported.
+        if (
+            attr == "default_handler"
+            and value
+            and value not in valid_default_handlers()
+        ):
+            raise AdminCommandError(
+                _("Invalid default_handler '%(val)s'") % {"val": value}
+            )
         sid, authenticated = split_sid(sid)
         not_found = AdminCommandError(_("Session '%(sid)s' not found") % {"sid": sid})
         if authenticated:

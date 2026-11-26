@@ -1,22 +1,58 @@
 """Text helpers ported from ``trac.util.text``."""
 
+import base64
+import inspect
 import os
 import re
 import sys
 import textwrap
 from unicodedata import east_asian_width
-from urllib.parse import quote, quote_plus
+from urllib.parse import quote, quote_plus, unquote
 
 __all__ = [
+    "CRLF",
+    "UnicodeTextWrapper",
+    "breakable_path",
+    "cleandoc",
+    "console_print",
     "empty",
+    "exception_to_unicode",
+    "expandtabs",
+    "fix_eol",
+    "is_obfuscated",
+    "javascript_quote",
+    "levenshtein_distance",
+    "normalize_whitespace",
+    "obfuscate_email_address",
+    "path_to_unicode",
+    "pretty_size",
     "print_table",
+    "printerr",
+    "printferr",
+    "printfout",
+    "printout",
+    "quote_query_string",
+    "shorten_line",
+    "stream_encoding",
+    "strip_line_ws",
+    "stripws",
+    "sub_vars",
     "text_width",
+    "to_js_string",
     "to_unicode",
+    "to_utf8",
+    "unicode_from_base64",
+    "unicode_passwd",
     "unicode_quote",
     "unicode_quote_plus",
+    "unicode_to_base64",
+    "unicode_unquote",
     "unicode_urlencode",
+    "unquote_label",
     "wrap",
 ]
+
+CRLF = "\r\n"
 
 
 class _Empty(str):
@@ -45,6 +81,112 @@ def to_unicode(text, charset=None):
     return str(text)
 
 
+def exception_to_unicode(e, traceback=False):
+    """Convert an `Exception` to a `str` object.
+
+    This representation of the exception contains the class name, the
+    message and optionally the traceback of the exception being handled.
+    """
+    message = f"{type(e).__name__}: {e}"
+    if traceback:
+        from tracjo.utils import get_last_traceback
+
+        traceback_only = get_last_traceback().split("\n")[:-2]
+        message = "\n{}\n{}".format("\n".join(traceback_only), message)
+    return message
+
+
+def path_to_unicode(path):
+    """Convert a filesystem path to str, using the filesystem encoding."""
+    if isinstance(path, bytes):
+        try:
+            return str(path, sys.getfilesystemencoding())
+        except UnicodeDecodeError:
+            return str(path, "latin1")
+    return str(path)
+
+
+_ws_leading_re = re.compile("\\A[\\s\u200b]+")
+_ws_trailing_re = re.compile("[\\s\u200b]+\\Z")
+_eol_re = re.compile(r"(\n|\r\n|\r)")
+
+
+def stripws(text, leading=True, trailing=True):
+    """Strips unicode white-spaces and ZWSPs from ``text``.
+
+    :param leading: strips leading spaces from ``text`` unless ``leading`` is
+                    `False`.
+    :param trailing: strips trailing spaces from ``text`` unless ``trailing``
+                     is `False`.
+    """
+    if leading:
+        text = _ws_leading_re.sub("", text)
+    if trailing:
+        text = _ws_trailing_re.sub("", text)
+    return text
+
+
+def strip_line_ws(text, leading=True, trailing=True):
+    """Strips unicode white-spaces and ZWSPs from each line of ``text``.
+
+    :param leading: strips leading spaces from ``text`` unless ``leading`` is
+                    `False`.
+    :param trailing: strips trailing spaces from ``text`` unless ``trailing``
+                     is `False`.
+    """
+    lines = _eol_re.split(text)
+    if leading:
+        lines[::2] = (_ws_leading_re.sub("", line) for line in lines[::2])
+    if trailing:
+        lines[::2] = (_ws_trailing_re.sub("", line) for line in lines[::2])
+    return "".join(lines)
+
+
+_js_quote = {
+    "\\": "\\\\",
+    '"': '\\"',
+    "\b": "\\b",
+    "\f": "\\f",
+    "\n": "\\n",
+    "\r": "\\r",
+    "\t": "\\t",
+    "'": "\\'",
+}
+_js_quote.update(
+    (c, f"\\u{ord(c):04x}")
+    for c in [*map(chr, range(0x20)), *"&<>\u2028\u2029"]
+    if c not in _js_quote
+)
+_js_quote_re = re.compile(r'[\x00-\x1f\\"\b\f\n\r\t\'&<>' + "\u2028\u2029]")
+_js_string_re = re.compile(r'[\x00-\x1f\\"\b\f\n\r\t&<>' + "\u2028\u2029]")
+
+
+def javascript_quote(text):
+    """Quote strings for inclusion in single or double quote delimited
+    Javascript strings
+    """
+    if not text:
+        return ""
+
+    def replace(match):
+        return _js_quote[match.group(0)]
+
+    return _js_quote_re.sub(replace, text)
+
+
+def to_js_string(text):
+    """Embed the given string in a double quote delimited Javascript string
+    (conform to the JSON spec)
+    """
+    if not text:
+        return '""'
+
+    def replace(match):
+        return _js_quote[match.group(0)]
+
+    return f'"{_js_string_re.sub(replace, text)}"'
+
+
 def unicode_quote(value, safe="/"):
     """A `urllib.parse.quote` that accepts any value."""
     return quote(value if isinstance(value, bytes) else str(value), safe)
@@ -53,6 +195,18 @@ def unicode_quote(value, safe="/"):
 def unicode_quote_plus(value, safe=""):
     """A `urllib.parse.quote_plus` that accepts any value."""
     return quote_plus(value if isinstance(value, bytes) else str(value), safe)
+
+
+def unicode_unquote(value):
+    """A unicode aware version of `urllib.parse.unquote`.
+
+    :param value: UTF-8 encoded `str` value (for example, as obtained by
+                  `unicode_quote`).
+    :rtype: `str`
+    """
+    if isinstance(value, bytes):
+        value = value.decode("latin1")
+    return unquote(value, encoding="utf-8", errors="strict")
 
 
 def unicode_urlencode(params, safe=""):
@@ -74,6 +228,97 @@ def unicode_urlencode(params, safe=""):
     return "&".join(parts)
 
 
+_qs_quote_safe = "".join(chr(c) for c in range(0x21, 0x7F))
+
+
+def quote_query_string(text):
+    """Quote strings for query string"""
+    return unicode_quote_plus(text, _qs_quote_safe)
+
+
+def to_utf8(text, charset="latin1"):
+    """Convert input to a UTF-8 `bytes` object.
+
+    If the input is not an `str` object, we assume the encoding is
+    already UTF-8, ISO Latin-1, or as specified by the optional
+    *charset* parameter.
+    """
+    if isinstance(text, bytes):
+        try:
+            u = str(text, "utf-8")
+        except UnicodeError:
+            try:
+                # Use the user supplied charset if possible
+                u = str(text, charset)
+            except UnicodeError:
+                # This should always work
+                u = str(text, "latin1")
+        else:
+            # Do nothing if it's already utf-8
+            return text
+    else:
+        u = to_unicode(text)
+    return u.encode("utf-8")
+
+
+class unicode_passwd(str):
+    """Conceal the actual content of the string when `repr` is called."""
+
+    def __repr__(self):
+        return "*******"
+
+
+def stream_encoding(stream):
+    """Return the appropriate encoding for the given stream."""
+    encoding = getattr(stream, "encoding", None)
+    # Windows returns 'cp0' to indicate no encoding
+    return encoding if encoding not in (None, "cp0") else "utf-8"
+
+
+def console_print(out, *args, newline=True):
+    """Output the given arguments to the console.
+
+    :param newline: controls whether a newline will be appended
+                    (defaults to `True`)
+    """
+    out.write(" ".join(to_unicode(a) for a in args))
+    if newline:
+        out.write("\n")
+
+
+def printout(*args, **kwargs):
+    """Do a `console_print` on `sys.stdout`."""
+    console_print(sys.stdout, *args, **kwargs)
+
+
+def printerr(*args, **kwargs):
+    """Do a `console_print` on `sys.stderr`."""
+    console_print(sys.stderr, *args, **kwargs)
+
+
+def printfout(message, *args, **kwargs):
+    """Format `message`, do a `console_print` on `sys.stdout` and flush
+    the buffer.
+    """
+    if args:
+        message %= args
+    printout(message, **kwargs)
+    sys.stdout.flush()
+
+
+def printferr(message, *args, **kwargs):
+    """Format `message`, do a `console_print` on `sys.stderr` and flush
+    the buffer.
+    """
+    if args:
+        message %= args
+    printerr(message, **kwargs)
+    sys.stderr.flush()
+
+
+# -- Plain text formatting
+
+
 def text_width(text, ambiwidth=1):
     """Return the terminal column width of `text`.
 
@@ -84,10 +329,32 @@ def text_width(text, ambiwidth=1):
     return sum(2 if east_asian_width(ch) in twice else 1 for ch in to_unicode(text))
 
 
-def print_table(data, headers=None, sep="  ", out=None, ambiwidth=1):
-    """Print `data` (a sequence of equal-length rows) as a text table."""
+def _get_default_ambiwidth():
+    """Return width of East Asian Ambiguous based on locale environment
+    variables.
+    """
+    for name in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        value = os.environ.get(name) or ""
+        if value:
+            if name == "LANGUAGE" and ":" in value:
+                value = value.split(":")[0]
+            return 2 if value.lower().startswith(("zh", "ja", "ko")) else 1
+    return 1
+
+
+_default_ambiwidth = _get_default_ambiwidth()
+
+
+def print_table(data, headers=None, sep="  ", out=None, ambiwidth=None):
+    """Print `data` (a sequence of equal-length rows) as a text table.
+
+    :param ambiwidth: column width of East Asian Ambiguous characters; if
+        `None`, it is detected from the locale environment.
+    """
     if out is None:
         out = sys.stdout
+    if ambiwidth is None:
+        ambiwidth = _default_ambiwidth
     data = list(data)
     if headers:
         data.insert(0, headers)
@@ -131,6 +398,22 @@ def print_table(data, headers=None, sep="  ", out=None, ambiwidth=1):
             out.write("-" * (tw(sep) * (num_cols - 1) + sum(col_width)))
             out.write("\n")
     out.write("\n")
+
+
+def shorten_line(text, maxlen=75):
+    """Truncates `text` to length less than or equal to `maxlen` characters.
+
+    This tries to be (a bit) clever and attempts to find a proper word
+    boundary for doing so.
+    """
+    if len(text or "") <= maxlen:
+        return text
+    suffix = " ..."
+    maxtextlen = maxlen - len(suffix)
+    cut = max(text.rfind(" ", 0, maxtextlen), text.rfind("\n", 0, maxtextlen))
+    if cut < 0:
+        cut = maxtextlen
+    return text[:cut] + suffix
 
 
 class UnicodeTextWrapper(textwrap.TextWrapper):
@@ -274,3 +557,199 @@ def wrap(
     for line in t.split("\n"):
         wrapped += wrapper.wrap(line.rstrip()) or [""]
     return linesep.join(wrapped)
+
+
+_obfuscation_char = "@\u2026"
+
+
+def obfuscate_email_address(address):
+    """Replace anything looking like an e-mail address (``'@something'``)
+    with a trailing ellipsis (``'@…'``)
+    """
+    if address:
+        at = address.find("@")
+        if at != -1:
+            return (
+                address[:at] + _obfuscation_char + (">" if address[-1] == ">" else "")
+            )
+    return address
+
+
+def is_obfuscated(word):
+    """Returns `True` if the `word` looks like an obfuscated e-mail
+    address.
+    """
+    return _obfuscation_char in word
+
+
+def breakable_path(path):
+    """Make a path breakable after path separators, and conversely, avoid
+    breaking at spaces.
+    """
+    if not path:
+        return path
+    prefix = ""
+    if path.startswith("/"):  # Avoid breaking after a leading /
+        prefix = "/"
+        path = path[1:]
+    return prefix + path.replace("/", "/\u200b").replace("\\", "\\\u200b").replace(
+        " ", "\u00a0"
+    )
+
+
+def normalize_whitespace(text, to_space="\u00a0", remove="\u200b"):
+    """Normalize whitespace in a string, by replacing special spaces by normal
+    spaces and removing zero-width spaces."""
+    if not text:
+        return text
+    for each in to_space:
+        text = text.replace(each, " ")
+    for each in remove:
+        text = text.replace(each, "")
+    return text
+
+
+def unquote_label(txt):
+    """Remove (one level of) enclosing single or double quotes."""
+    return txt[1:-1] if txt and txt[0] in "'\"" and txt[0] == txt[-1] else txt
+
+
+def cleandoc(message):
+    """Removes uniform indentation and leading/trailing whitespace."""
+    return inspect.cleandoc(message).strip()
+
+
+# -- Conversion
+
+
+def pretty_size(size, format="%.1f"):
+    """Pretty print content size information with appropriate unit.
+
+    :param size: number of bytes
+    :param format: can be used to adjust the precision shown
+    """
+    if size is None:
+        return ""
+
+    jump = 1024
+    if size < jump:
+        from django.utils.translation import ngettext
+
+        return ngettext("%(num)d byte", "%(num)d bytes", size) % {"num": size}
+
+    units = ["KB", "MB", "GB", "TB"]
+    i = 0
+    while size >= jump and i < len(units):
+        i += 1
+        size /= 1024.0
+
+    return (format + " %s") % (size, units[i - 1])
+
+
+def expandtabs(s, tabstop=8, ignoring=None):
+    """Expand tab characters `'\\\\t'` into spaces.
+
+    :param tabstop: number of space characters per tab
+                    (defaults to the canonical 8)
+
+    :param ignoring: if not `None`, the expansion will be "smart" and
+                     go from one tabstop to the next. In addition,
+                     this parameter lists characters which can be
+                     ignored when computing the indent.
+    """
+    if "\t" not in s:
+        return s
+    if ignoring is None:
+        return s.expandtabs(tabstop)
+
+    outlines = []
+    for line in s.split("\n"):
+        if "\t" not in line:
+            outlines.append(line)
+            continue
+        p = 0
+        s = []
+        for c in line:
+            if c == "\t":
+                n = tabstop - p % tabstop
+                s.append(" " * n)
+                p += n
+            elif not ignoring or c not in ignoring:
+                p += 1
+                s.append(c)
+            else:
+                s.append(c)
+        outlines.append("".join(s))
+    return "\n".join(outlines)
+
+
+def fix_eol(text, eol):
+    """Fix end-of-lines in a text."""
+    lines = text.splitlines()
+    if isinstance(text, bytes):
+        last = b""
+        eol = eol.encode("utf-8")
+    else:
+        last = ""
+    lines.append(last)
+    return eol.join(lines)
+
+
+def unicode_to_base64(text, strip_newlines=True):
+    """Safe conversion of ``text`` to base64 representation using
+    utf-8 bytes.
+
+    Strips newlines from output unless ``strip_newlines`` is `False`.
+    """
+    text = to_unicode(text)
+    text = text.encode("utf-8")
+    if strip_newlines:
+        rv = base64.b64encode(text)
+    else:
+        rv = base64.encodebytes(text)
+    return str(rv, "ascii")
+
+
+def unicode_from_base64(text):
+    """Safe conversion of ``text`` to str based on utf-8 bytes."""
+    return str(base64.b64decode(text), "utf-8")
+
+
+def levenshtein_distance(lhs, rhs):
+    """Return the Levenshtein distance between two strings."""
+    if len(lhs) > len(rhs):
+        rhs, lhs = lhs, rhs
+    if not lhs:
+        return len(rhs)
+
+    prev = range(len(rhs) + 1)
+    for lidx, lch in enumerate(lhs):
+        curr = [lidx + 1]
+        for ridx, rch in enumerate(rhs):
+            cost = (lch != rch) * 2
+            curr.append(
+                min(
+                    prev[ridx + 1] + 1,  # deletion
+                    curr[ridx] + 1,  # insertion
+                    prev[ridx] + cost,  # substitution
+                )
+            )
+        prev = curr
+    return prev[-1]
+
+
+sub_vars_re = re.compile("[$]([A-Z_][A-Z0-9_]*)")
+
+
+def sub_vars(text, args):
+    """Substitute $XYZ-style variables in a string with provided values.
+
+    :param text: string containing variables to substitute.
+    :param args: dictionary with keys matching the variables to be substituted.
+                 The keys should not be prefixed with the $ character."""
+
+    def repl(match):
+        key = match.group(1)
+        return args[key] if key in args else "$" + key
+
+    return sub_vars_re.sub(repl, text)

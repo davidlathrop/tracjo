@@ -21,14 +21,14 @@ expected next to this repository, in `../Trac-1.6`.
 |---|---|---|
 | 0 | Scaffold: project metadata, settings, test and lint setup, reference Trac | done |
 | 1 | Platform core: components, config, cache, resources, permissions, accounts | done |
-| 2 | Web chrome: layout, navigation, notices, errors, dates, template tags, static assets | |
-| 3 | Wiki rendering engine: parser, formatters, processors, macros and link resolvers | |
-| 4 | Mimeview and attachments | |
+| 2 | Web chrome: layout, navigation, notices, errors, dates, template tags, static assets | done |
+| 3 | Wiki rendering engine: parser, formatters, processors, macros and link resolvers | in progress (`tracjo/wiki`: engine and page model) |
+| 4 | Mimeview and attachments | mimeview and diff utilities in progress (`tracjo/mimeview`, `tracjo/versioncontrol/diff.py`); attachments not started |
 | 5 | Wiki app: pages, history, diff, rename, built-in macros, import/export | |
 | 6 | Ticket core: models, custom fields, workflow, ticket pages | |
 | 7 | Query, reports, batch modify | |
 | 8 | Roadmap, milestones, ticket admin panels | |
-| 9 | Site modules: timeline, search, preferences, about, general admin panels | |
+| 9 | Site modules: timeline, search, preferences, about, general admin panels | about done; preferences and admin panels in progress (`tracjo/prefs`, `tracjo/admin`); timeline and search not started |
 | 10 | Notifications | |
 | 11 | Version control core and Git | |
 | 12 | Version control web UI | |
@@ -54,7 +54,24 @@ its pages match the reference instance (`scripts/reference-trac.sh`).
 | `env.db_query`, `env.db_transaction` | Django ORM, `transaction.atomic()` |
 | `trac.upgrades`, `IEnvironmentSetupParticipant` | migrations; default data on the `environment_created` signal |
 | `Resource`, `IResourceManager` | `tracjo.core.resource` (no `env` argument) |
-| `req.href`, `req.abs_href` | `tracjo.core.href.Href`; fixed routes may also use `reverse()` |
+| `req.href`, `req.abs_href` | `request.href`, `request.abs_href` (`tracjo.core.href.Href`) |
+| `req.args` | `request.args` (`tracjo.web.api.RequestArgs`: query string and form data) |
+| `req.locale`, `req.lc_time`, `req.tz` | `request.locale` (a Django language code), `request.lc_time`, `request.tz` |
+| `req.chrome`, `add_stylesheet`, `add_script`, `add_ctxtnav`... | same names in `tracjo.web.chrome` |
+| `add_warning`, `add_notice` | same; stored as Django messages, so they survive redirects |
+| `req.redirect(url)` | `return redirect(url)` |
+| `req.send_file`, `req.check_modified` | `send_file(request, ...)`, `check_modified(request, ...)` in `tracjo.web.api` |
+| `req.form_token`, `__FORM_TOKEN` | Django CSRF: `{% csrf_token %}`, `csrfmiddlewaretoken` |
+| `IRequestHandler.match_request` | URL pattern; the view is tagged `@handled_by(Component)` |
+| `IRequestHandler.process_request` returning `(template, data)` | view returning `TemplateResponse(request, template, data)` |
+| `IRequestFilter` | same interface (`tracjo.web.api`), applied by `TracRequestMiddleware` |
+| `INavigationContributor` | same interface (`tracjo.web.api`) |
+| `HTTPNotFound`, `HTTPBadRequest`, `HTTPForbidden` | same names in `tracjo.web.api`; subclasses of Django's `Http404`, `BadRequest`, `PermissionDenied` |
+| `web_context(req, ...)`, `RenderingContext` | `tracjo.web.chrome.web_context`, `tracjo.web.context.RenderingContext` |
+| `trac.util.html.tag`, `Markup` | `tracjo.utils.html.tag`; markup is Django's `SafeString` |
+| `_("... %(x)s", x=...)`, `tag_`, `ngettext` | `tracjo.utils.translation` (same calling conventions, Django gettext underneath) |
+| `trac.util.datefmt`, pytz, Babel | `tracjo.utils.datefmt` on `zoneinfo` and Django's formats |
+| `MockRequest(env, ...)` in tests | `tracjo.web.testing.MockRequest(...)` |
 | `PermissionSystem(env)`, `req.perm` | `tracjo.perm.api.PermissionSystem()`, `request.perm` |
 | `PermissionError` | `tracjo.perm.api.PermissionDenied` (a Django `PermissionDenied`: 403) |
 | `ResourceNotFound` | same name, also a Django `Http404` |
@@ -93,11 +110,38 @@ components are imported from `AppConfig.ready()`, which is what registers
 them. `api.py` must be importable before the app registry is ready, so it
 imports models inside functions.
 
-**Models.** `db_table` and column names are Trac's. Where Trac has a
-composite primary key, the model has Django's surrogate `id` plus a
-`UniqueConstraint` on the original key. User names stored in domain tables
-(`owner`, `reporter`, `author`) stay plain text, as in Trac: they need not
-match an account.
+**Models.** Domain tables are Django models that keep Trac's schema:
+
+- `db_table` and column names are Trac's.
+- Where Trac has a composite primary key, the model has Django's surrogate
+  `id` plus a `UniqueConstraint` on the original key.
+- Timestamps are `tracjo.core.fields.UTimestampField`: integer microseconds
+  in the database, aware `datetime` in Python. Pass `zero_is_null=True` for
+  the columns in which Trac stores "no date" as 0; declare those with
+  `default=None`, and find the empty ones with `filter(field=None)`
+  (`field__isnull=True` looks for SQL `NULL`).
+- Text columns that Trac leaves `NULL` when empty are `null=True`, because
+  SQL reports rely on it (`ORDER BY (t.milestone IS NULL)`). Columns that
+  are part of a key or an index are `CharField(max_length=255)`; free text
+  is `TextField`.
+- User names stored in domain tables (`owner`, `reporter`, `author`) stay
+  plain text, as in Trac: they need not match an account.
+- References between domain tables stay by name (`ticket.milestone` holds
+  the milestone's name), as reports expect.
+
+Trac's model classes are the Django models themselves; there is no second
+layer. Django's own `save()` and `delete()` keep their meaning (one row);
+Trac's operations become additional methods and managers:
+
+| Trac | Tracjo |
+|---|---|
+| `WikiPage(env, name, version)` | `WikiPage.fetch(name, version)`: the page at that version, or an unsaved instance with `exists == False` |
+| `Ticket(env, id)` raising `ResourceNotFound` | `Ticket.fetch(id)`, raising `ResourceNotFound` with Trac's message |
+| `page.save(author, comment, t)` | `page.save_changes(author, comment, t)` |
+| `page.delete(version)`, `milestone.delete(retarget_to)` | `page.remove(version)`, `milestone.remove(retarget_to)` |
+| `insert()`, `update()`, `rename()`, `get_history()`, `select(env)` | same names; `select` is a classmethod or a manager method |
+| `model.resource`, `model.exists` | same |
+| change listener calls | Django signals declared in `<app>/signals.py` |
 
 **Caches follow the data.** Anything cached with `@cached` is invalidated
 from `post_save` / `post_delete` signal handlers of the model it derives
@@ -109,6 +153,57 @@ invalidate explicitly.
 `authname`, `perm` and `prefs`. Coarse permission checks use
 `@permission_required` or `PermissionRequiredMixin`; fine-grained ones call
 `request.perm(resource).require(...)`.
+
+**Views.** A view belongs to a component and says so with
+`@handled_by("tracjo.wiki.web_ui.WikiModule")`, or with a `handler`
+attribute on a class-based view. The middleware sets `request.handler`,
+answers 404 if the component is disabled, and asks the handler for the
+active navigation item. Views return `TemplateResponse`, not `render()`, so
+that request filters can adjust the template data. Trac handlers read
+`req.args` directly, and so do the ported views through `request.args`;
+Django forms are used where a page is a plain form (login, preferences,
+admin panels).
+
+**Templates.** Django template language. Template names are Trac's, without
+an app prefix (`wiki_view.html`, `ticket.html`), because sites and plugins
+override them by name. Page templates extend `layout.html` and use its
+`title`, `head` and `content` blocks exactly as Trac's do:
+
+```django
+{% extends "layout.html" %}
+{% load i18n trac %}
+{% block title %}{{ page.name }} {{ block.super }}{% endblock %}
+{% block content %}
+<div id="content" class="wiki">...</div>
+{{ block.super }}
+{% endblock %}
+```
+
+Jinja2 constructs map as follows:
+
+| Trac template | Tracjo template |
+|---|---|
+| `${href.wiki(name, action='edit')}` | `{% href 'wiki' name action='edit' %}` |
+| `${_("Text")}` | `{% translate "Text" %}` |
+| `# trans x ... # endtrans` | `{% blocktranslate trimmed %}...{{ x }}...{% endblocktranslate %}` (same message id) |
+| `# set x ... # endset` | `{% setblock x %}...{% endsetblock %}` |
+| `'ACTION' in perm(resource)` | `'ACTION' in perm\|on:resource` |
+| `${pretty_dateinfo(date)}`, `${format_datetime(date)}` | `{% pretty_dateinfo date %}`, `{% format_datetime date %}` |
+| `${authorinfo(author)}` | `{% authorinfo author %}` |
+| `${{'class': {...}}\|htmlattr}` | `{% class_attr name flag=condition %}`, or `{{ attrs\|htmlattr }}` with a dict built in the view |
+| `${jmacros.form_token_input()}` | `{% csrf_token %}` |
+| `${to_json(value)\|safe}` | `{{ value\|to_json }}` |
+| `# include 'x.html' ignore missing` | `{% include "x.html" %}` with an empty default template |
+
+Markup built in Python with `tag` or returned by the wiki formatter is
+output with plain `{{ value }}`: it implements `__html__`, so Django does
+not escape it again. Logic that Jinja2 allowed in templates (dict literals,
+method calls with arguments, comprehensions) moves into the view or a
+template tag in `tracjo/web/templatetags/trac.py`.
+
+**Static files.** Trac's `htdocs` are in `tracjo/web/static/common/`; other
+apps use `static/<prefix>/`. `add_stylesheet(request, "common/css/x.css")`
+resolves through Django's static files storage.
 
 **Text.** User-visible strings go through Django's gettext and keep Trac's
 wording and `%(name)s` placeholders, so that Trac's translations can be
@@ -127,6 +222,35 @@ process-level caches after every test.
 
 **Style.** `ruff format` and `ruff check` must pass.
 
+## Where the utilities differ from Trac's
+
+`tracjo/utils` keeps the names of `trac.util`, with these differences that
+ported code must take into account:
+
+- Markup is Django's `SafeString`. It has none of markupsafe's
+  conveniences: `Markup("<em>%s</em>") % value` returns a plain, unescaped
+  `str`. Use `format_html`, `format_html_join` or the `tag` builder
+  instead, and the functions `striptags`, `stripentities`, `unescape` and
+  `plaintext` of `tracjo.utils.html` instead of `Markup` methods.
+- `str(fragment)` and `fragment.__html__()` return safe markup, so a
+  rendered fragment is not escaped again when it is reused, in Python or
+  in a template.
+- The `tag` builder omits attributes whose value is `None` or `False`
+  (Trac renders `False` as `"False"` for non-boolean attributes), and
+  `tag(False)` renders nothing.
+- `escape(None)` is the empty string.
+- `to_list(text, sep)` treats a one-character separator literally and a
+  longer one as a regular expression.
+- `lazy` is `functools.cached_property` that also tolerates `del` before
+  the first access.
+- `htmlattr` and `groupattr` take no Jinja2 context argument.
+- Dates: no pytz and no Babel. Time zones come from `zoneinfo` (`utc` is
+  `datetime.UTC`; there is no `.localize()` or `.normalize()`, use
+  `to_datetime(dt, tz)`), and arithmetic on zone-aware datetimes moves the
+  wall clock. Localized formats are Django's: the default date and time
+  formats have no seconds, and English times read "1:45 p.m.", "noon".
+  `parse_date` reads back whatever `format_datetime` prints.
+
 ## Notes for later chunks
 
 - `[trac] permission_policies` defaults to `DefaultPermissionPolicy` only.
@@ -136,8 +260,25 @@ process-level caches after every test.
 - `tracjo-admin session set default_handler` does not validate the handler
   name yet, and `session purge` parses only ISO dates and "N units ago".
   Both wait for chunk 2 (request handlers, `datefmt`).
-- The login page is a bare template until chunk 2 provides the layout.
+- The error page for internal errors shows administrators the traceback and
+  the system information. Trac's offer to file the error on
+  trac.edgewall.org or with a plugin's maintainer is not ported: those
+  trackers are about Trac, not Tracjo. The form creating a ticket in the
+  administrators' own Trac (`[project] admin_trac_url`) is kept.
+- The About page does not list plugins yet (chunk 9, with the plugin
+  administration).
+- `[trac] default_handler` defaults to `WikiModule`, which arrives with
+  chunk 5; until then the start page is a configuration error unless the
+  option names another handler (`AboutModule`).
 - Django 6.1 replaces the `EMAIL_*` settings with `MAILERS`; chunk 10 must
   send through `django.core.mail.mailers`.
-- The development server does not serve static files unless `TRACJO_DEBUG`
-  is set; chunk 2 decides how `/chrome/` is served in production.
+- Django's JSON serializer truncates datetimes to milliseconds, which would
+  corrupt Trac's microsecond keys (`ticket_change.time`). Backup and
+  database conversion (chunk 14) must not go through `dumpdata` in JSON.
+- A time custom field holding seconds (imported data) is displayed without
+  them, so re-saving the ticket form would record a change. Chunk 6 should
+  compare such fields at the precision of the display format.
+- Static files are served by Tracjo itself under `/chrome/`, as Trac does,
+  unless `TRACJO_SERVE_STATIC` is false. The deployment documentation
+  (chunk 14) must describe `collectstatic` and serving `STATIC_ROOT` from
+  the web server.
