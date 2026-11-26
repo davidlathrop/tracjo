@@ -23,8 +23,8 @@ expected next to this repository, in `../Trac-1.6`.
 | 1 | Platform core: components, config, cache, resources, permissions, accounts | done |
 | 2 | Web chrome: layout, navigation, notices, errors, dates, template tags, static assets | done |
 | 3 | Wiki rendering engine: parser, formatters, processors, macros and link resolvers | done |
-| 4 | Mimeview and attachments | Mimeview and diff utilities done; attachments not started |
-| 5 | Wiki app: pages, history, diff, rename, built-in macros, import/export | |
+| 4 | Mimeview and attachments | Mimeview and diff utilities done; attachments in progress (`tracjo/attachments`) |
+| 5 | Wiki app: pages, history, diff, rename, built-in macros, import/export | in progress (`tracjo/wiki`: web UI, macros, admin command, default pages) |
 | 6 | Ticket core: models, custom fields, workflow, ticket pages | model layer in progress (`tracjo/tickets`: models, `TicketSystem`, workflow); ticket pages not started |
 | 7 | Query, reports, batch modify | |
 | 8 | Roadmap, milestones, ticket admin panels | |
@@ -263,6 +263,13 @@ ported code must take into account:
   wraps whitespace in a `<span class="w">`, unlike the version Trac's
   expected data was recorded with. Each test first checks equality after
   adjusting for exactly those two differences, as a hard assertion.
+- The provider interfaces `ITimelineEventProvider` (`tracjo/timeline/api.py`)
+  and `ISearchSource` (`tracjo/search/api.py`) exist ahead of the timeline
+  and search pages, so that modules can implement them as they are ported.
+  `search_to_q` replaces Trac's `search_to_sql`.
+- `[trac] permission_policies` must gain `DefaultWikiPolicy` (chunk 5),
+  `DefaultTicketPolicy` (chunk 6) and `LegacyAttachmentPolicy` (chunk 4) in
+  its default, in Trac's order, once those policies exist.
 - `tracjo/wiki/tests/test_formatter.py` lists five golden cases in
   `EXPECTED_FAILURES`: two need the `[[MacroList]]` macro (chunk 5), three
   need ticket link syntax (chunk 6). Delete the entries as those land.
