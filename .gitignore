@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Local environment directory (database, attachments, logs, plugins)
+/tracjo-env/
+# Reference Trac 1.6 instance used for side-by-side comparison
+/.reference/
+
+*.sqlite3
+*.log
+*.mo
+.DS_Store

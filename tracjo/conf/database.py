@@ -1,0 +1,86 @@
+"""Database connection strings.
+
+Tracjo accepts the same connection strings as Trac's ``[trac] database``
+option and turns them into a Django ``DATABASES`` entry::
+
+    sqlite:db/tracjo.db                    (relative to the environment directory)
+    sqlite:/var/lib/tracjo/tracjo.db
+    postgres://user:password@host:5432/dbname?schema=tracjo
+    postgres://user:password@/dbname?host=/var/run/postgresql
+    mysql://user:password@host:3306/dbname
+"""
+
+from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlsplit
+
+from django.core.exceptions import ImproperlyConfigured
+
+__all__ = ["parse_database_url"]
+
+_SQLITE_INIT = (
+    "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=10000;"
+)
+
+
+def parse_database_url(url, env_dir):
+    """Return the Django database settings for a connection string."""
+    scheme, sep, rest = url.partition(":")
+    if not sep:
+        raise ImproperlyConfigured(f"Invalid database connection string: {url!r}")
+    scheme = scheme.lower()
+    if scheme == "sqlite":
+        return _parse_sqlite(rest, env_dir)
+    if scheme in ("postgres", "postgresql", "mysql"):
+        return _parse_server(scheme, url)
+    raise ImproperlyConfigured(f"Unsupported database type: {scheme!r}")
+
+
+def _parse_sqlite(rest, env_dir):
+    path, _, query = rest.partition("?")
+    params = dict(parse_qsl(query))
+    if path.startswith("///"):  # sqlite:///absolute/path, as in SQLAlchemy URLs
+        path = path[2:]
+    if path == ":memory:":
+        return {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}
+    name = Path(path)
+    if not name.is_absolute():
+        name = Path(env_dir) / name
+    options = {"transaction_mode": "IMMEDIATE", "init_command": _SQLITE_INIT}
+    if "timeout" in params:
+        # Trac expresses the timeout in milliseconds, sqlite3 in seconds.
+        options["timeout"] = float(params["timeout"]) / 1000
+    return {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": str(name),
+        "OPTIONS": options,
+    }
+
+
+def _parse_server(scheme, url):
+    parts = urlsplit(url)
+    params = dict(parse_qsl(parts.query))
+    name = unquote(parts.path.lstrip("/"))
+    if not name:
+        raise ImproperlyConfigured(f"Database name missing in {url!r}")
+    settings = {
+        "NAME": name,
+        "USER": unquote(parts.username or ""),
+        "PASSWORD": unquote(parts.password or ""),
+        "HOST": parts.hostname or "",
+        "PORT": str(parts.port or ""),
+        "OPTIONS": {},
+    }
+    if scheme == "mysql":
+        settings["ENGINE"] = "django.db.backends.mysql"
+        settings["OPTIONS"]["charset"] = "utf8mb4"
+        if "unix_socket" in params:
+            settings["HOST"] = params.pop("unix_socket")
+    else:
+        settings["ENGINE"] = "django.db.backends.postgresql"
+        if "host" in params:  # a Unix socket directory
+            settings["HOST"] = params.pop("host")
+        schema = params.pop("schema", None)
+        if schema:
+            settings["OPTIONS"]["options"] = f"-c search_path={schema}"
+    settings["OPTIONS"].update(params)
+    return settings

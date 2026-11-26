@@ -1,0 +1,32 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <title>{% translate "Login" %}</title>
+</head>
+<body>
+  <div id="content" class="login">
+    <h1>{% translate "Login" %}</h1>
+    {% if form.non_field_errors %}
+    <div class="system-message" id="warning">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <form method="post" action="{% url 'login' %}" id="trac-login">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}">{% translate "Username:" %}</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}">{% translate "Password:" %}</label>
+        {{ form.password }}
+        {{ form.password.errors }}
+      </div>
+      <div class="buttons">
+        <input type="submit" value="{% translate 'Login' %}">
+      </div>
+    </form>
+  </div>
+</body>
+</html>
