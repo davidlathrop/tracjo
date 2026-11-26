@@ -1,0 +1,65 @@
+{% comment %} Copyright (C) 2009-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Adds diff option fields (to be used inside a form)
+
+  Arguments:
+  - `diff`: the datastructure which contains diff options
+            (see tracjo.versioncontrol.diff.get_diff_options)
+{% endcomment %}
+{% load i18n trac %}
+<label for="style">{% translate "View differences" %}</label>
+<select id="style" name="style">
+  <option{% if diff.style == 'inline' %} selected="selected"{% endif %}
+          value="inline">{% translate "inline" %}</option>
+  <option{% if diff.style == 'sidebyside' %} selected="selected"{% endif %}
+          value="sidebyside">{% translate "side by side" %}</option>
+</select>
+<div class="field">
+  {% setblock radio %}
+  <input type="radio" name="contextall" value="0"
+         {% if not diff.options.contextall %} checked="checked"{% endif %}/>
+  {% endsetblock %}
+  {% setblock text %}
+  <input type="text" name="contextlines" id="contextlines" size="2"
+         maxlength="3"
+         value="{% if diff.options.contextlines < 0 %}all{% else %}{{ diff.options.contextlines }}{% endif %}"/>
+  {% endsetblock %}
+  {% blocktranslate trimmed %}
+  <label>{{ radio }} Show</label> <label>{{ text }} lines around each change</label>
+  {% endblocktranslate %}
+  <br/>
+  <label><input type="radio" name="contextall" value="1"
+                {% if diff.options.contextall %} checked="checked"{% endif %}/>
+    {% translate "Show the changes in full context" %}</label>
+</div>
+<fieldset id="ignore">
+  {% with options=diff.options %}
+  <legend>{% translate "Ignore:" %}</legend>
+  <div class="field">
+    <input type="checkbox" id="ignoreblanklines" name="ignoreblanklines"
+           {% if options.ignoreblanklines %} checked="checked"{% endif %} />
+    <label for="ignoreblanklines">{% translate "Blank lines" %}</label>
+  </div>
+  <div class="field">
+    <input type="checkbox" id="ignorecase" name="ignorecase"
+           {% if options.ignorecase %} checked="checked"{% endif %} />
+    <label for="ignorecase">{% translate "Case changes" %}</label>
+  </div>
+  <div class="field">
+    <input type="checkbox" id="ignorewhitespace" name="ignorewhitespace"
+           {% if options.ignorewhitespace %} checked="checked"{% endif %} />
+    <label for="ignorewhitespace">{% translate "White space changes" %}</label>
+  </div>
+  {% endwith %}
+</fieldset>
+<div class="buttons">
+  <input type="submit" name="update" value="{% translate 'Update' %}" />
+</div>

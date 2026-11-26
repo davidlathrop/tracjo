@@ -49,6 +49,7 @@ from tracjo.utils.text import (
     obfuscate_email_address,
     to_js_string,
 )
+from tracjo.wiki.api import IWikiSyntaxProvider
 
 from .api import INavigationContributor
 from .context import RenderingContext
@@ -401,7 +402,7 @@ def component_guard(req, component):
         raise
 
 
-class Chrome(Component, IPermissionRequestor):
+class Chrome(Component, IPermissionRequestor, IWikiSyntaxProvider):
     """Web site chrome assembly manager.
 
     Chrome is everything that is not actual page content.
@@ -616,6 +617,15 @@ class Chrome(Component, IPermissionRequestor):
         format.""",
     )
 
+    use_chunked_encoding = BoolOption(
+        "trac",
+        "use_chunked_encoding",
+        "true",
+        """If enabled, send contents as chunked encoding in HTTP/1.1.
+        Otherwise, send contents with `Content-Length` header after entire of
+        the contents are rendered.""",
+    )
+
     # Environment setup
 
     SAMPLE_TEMPLATE = """\
@@ -675,6 +685,19 @@ class Chrome(Component, IPermissionRequestor):
         """`EMAIL_VIEW` permission allows for showing email addresses even
         if `[trac] show_email_addresses` is `false`."""
         return ["EMAIL_VIEW"]
+
+    # IWikiSyntaxProvider methods
+
+    def get_wiki_syntax(self):
+        return []
+
+    def get_link_resolvers(self):
+        yield ("htdocs", self._format_link)
+
+    def _format_link(self, formatter, ns, file, label):
+        file, query, fragment = formatter.split_link(file)
+        href = formatter.href.chrome("site", file) + query + fragment
+        return tag.a(label, href=href)
 
     # Public API methods
 

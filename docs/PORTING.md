@@ -22,10 +22,10 @@ expected next to this repository, in `../Trac-1.6`.
 | 0 | Scaffold: project metadata, settings, test and lint setup, reference Trac | done |
 | 1 | Platform core: components, config, cache, resources, permissions, accounts | done |
 | 2 | Web chrome: layout, navigation, notices, errors, dates, template tags, static assets | done |
-| 3 | Wiki rendering engine: parser, formatters, processors, macros and link resolvers | in progress (`tracjo/wiki`: engine and page model) |
-| 4 | Mimeview and attachments | mimeview and diff utilities in progress (`tracjo/mimeview`, `tracjo/versioncontrol/diff.py`); attachments not started |
+| 3 | Wiki rendering engine: parser, formatters, processors, macros and link resolvers | done |
+| 4 | Mimeview and attachments | Mimeview and diff utilities done; attachments not started |
 | 5 | Wiki app: pages, history, diff, rename, built-in macros, import/export | |
-| 6 | Ticket core: models, custom fields, workflow, ticket pages | |
+| 6 | Ticket core: models, custom fields, workflow, ticket pages | model layer in progress (`tracjo/tickets`: models, `TicketSystem`, workflow); ticket pages not started |
 | 7 | Query, reports, batch modify | |
 | 8 | Roadmap, milestones, ticket admin panels | |
 | 9 | Site modules: timeline, search, preferences, about, general admin panels | about done; preferences and admin panels in progress (`tracjo/prefs`, `tracjo/admin`); timeline and search not started |
@@ -195,6 +195,11 @@ Jinja2 constructs map as follows:
 | `${to_json(value)\|safe}` | `{{ value\|to_json }}` |
 | `# include 'x.html' ignore missing` | `{% include "x.html" %}` with an empty default template |
 
+Where the exact whitespace of the output matters (a template compared with
+Trac's output line by line), start the template with
+`{% load mimeview %}{% trimblocks %}`: it applies Jinja2's `trim_blocks`
+and `lstrip_blocks` rules, so the template can mirror Trac's line for line.
+
 Markup built in Python with `tag` or returned by the wiki formatter is
 output with plain `{{ value }}`: it implements `__html__`, so Django does
 not escape it again. Logic that Jinja2 allowed in templates (dict literals,
@@ -252,6 +257,23 @@ ported code must take into account:
   `parse_date` reads back whatever `format_datetime` prints.
 
 ## Notes for later chunks
+
+- Eight Pygments golden tests in `tracjo/mimeview/tests/test_pygments.py`
+  are strict expected failures: Pygments 2.21 writes quotes unescaped and
+  wraps whitespace in a `<span class="w">`, unlike the version Trac's
+  expected data was recorded with. Each test first checks equality after
+  adjusting for exactly those two differences, as a hard assertion.
+- `tracjo/wiki/tests/test_formatter.py` lists five golden cases in
+  `EXPECTED_FAILURES`: two need the `[[MacroList]]` macro (chunk 5), three
+  need ticket link syntax (chunk 6). Delete the entries as those land.
+- No component defines `WIKI_VIEW` or `WIKI_CREATE` until chunk 5, so wiki
+  links render as forbidden for real users until then.
+- The attachment app must subscribe to the `wiki_page_deleted` and
+  `wiki_page_renamed` signals (delete and reparent attachments).
+- Chunk 10 should take over `EMAIL_LOOKALIKE_PATTERN`, defined for now in
+  `tracjo/wiki/parser.py`.
+- In templates, wiki text is rendered with `{% load wiki %}` and
+  `{% wiki_to_html context text %}` / `{% wiki_to_oneliner context text %}`.
 
 - `[trac] permission_policies` defaults to `DefaultPermissionPolicy` only.
   Trac's default is `DefaultWikiPolicy, DefaultTicketPolicy,

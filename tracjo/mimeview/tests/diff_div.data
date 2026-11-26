@@ -1,0 +1,1493 @@
+# inline_context
+
+<div class="diff">
+
+  <ul class="entries">
+    <li class="entry">
+      <h2 id="file0">
+        <a href="/browser/trunk/file.txt?rev=2" title="Show revision 2 &amp; more">trunk/file.txt</a>
+      </h2>
+      <table class="trac-diff inline" cellspacing="0">
+        <colgroup>
+          <col class="lineno"/><col class="lineno"/><col class="content"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th title="Revision 1">
+              <a title="Show revision 1"
+                 href="/browser/trunk/file.txt?rev=1#L2"
+                 >r1</a>
+            </th>
+            <th title="Revision 2">
+              <a title="Show revision 2 &amp; more"
+                 href="/browser/trunk/file.txt?rev=2#L2"
+                 >r2</a>
+            </th>
+            <td>
+              &nbsp;
+            </td>
+          </tr>
+        </thead>
+        <tbody class="unmod">
+
+          <tr>
+            <th>2</th><th>2</th><td class="l"><span>line 2</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr class="first">
+            <th>3</th><th>&nbsp;</th><td class="l"><span>line <del>3</del></span></td>
+          </tr>
+
+          <tr class="last">
+            <th>&nbsp;</th><th>3</th><td class="r"><span>line <ins>three</ins></span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>4</th><th>4</th><td class="l"><span>line 4</span></td>
+          </tr>
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="/browser/trunk/file.txt?rev=1#L9">&hellip;</a></th>
+            <th><a href="/browser/trunk/file.txt?rev=2#L9">&hellip;</a></th>
+            <td>
+              &nbsp;
+            </td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>9</th><th>9</th><td class="l"><span>line 9</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr class="first">
+            <th>10</th><th>&nbsp;</th><td class="l"><span>line 10</span></td>
+          </tr>
+          <tr>
+            <th>11</th><th>&nbsp;</th><td class="l"><span>line 11</span></td>
+          </tr>
+
+          <tr>
+            <th>&nbsp;</th><th>10</th><td class="r"><span>ten</span></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><th>11</th><td class="r"><span>eleven</span></td>
+          </tr>
+          <tr class="last">
+            <th>&nbsp;</th><th>12</th><td class="r"><span>eleven and a half &lt;&amp;&gt;</span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>12</th><th>13</th><td class="l"><span>line 12</span></td>
+          </tr>
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="/browser/trunk/file.txt?rev=1#L19">&hellip;</a></th>
+            <th><a href="/browser/trunk/file.txt?rev=2#L20">&hellip;</a></th>
+            <td>
+              &nbsp;
+            </td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>19</th><th>20</th><td class="l"><span>line 19</span></td>
+          </tr>
+        </tbody>
+        <tbody class="rem">
+
+          <tr class="first">
+            <th>20</th><th>&nbsp;</th><td class="l"><del>line 20</del></td>
+          </tr>
+          <tr class="">
+            <th>21</th><th>&nbsp;</th><td class="l"><del>line 21</del></td>
+          </tr>
+          <tr class="">
+            <th>22</th><th>&nbsp;</th><td class="l"><del>line 22</del></td>
+          </tr>
+          <tr class="last">
+            <th>23</th><th>&nbsp;</th><td class="l"><del>line 23</del></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>24</th><th>21</th><td class="l"><span>line 24</span></td>
+          </tr>
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="/browser/trunk/file.txt?rev=1#L27">&hellip;</a></th>
+            <th><a href="/browser/trunk/file.txt?rev=2#L24">&hellip;</a></th>
+            <td>
+              &nbsp;
+            </td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>27</th><th>24</th><td class="l"><span>line 27</span></td>
+          </tr>
+        </tbody>
+        <tbody class="add">
+
+          <tr class="first">
+            <th>&nbsp;</th><th>25</th><td class="r"><ins>new a</ins></td>
+          </tr>
+          <tr class="">
+            <th>&nbsp;</th><th>26</th><td class="r"><ins>new b</ins></td>
+          </tr>
+          <tr class="last">
+            <th>&nbsp;</th><th>27</th><td class="r"><ins>new c</ins></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>28</th><th>28</th><td class="l"><span>line 28</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+    </li>
+  </ul>
+</div>
+# inline_full
+
+<div class="diff">
+
+  <ul class="entries">
+    <li class="entry">
+      <h2>
+        <a>trunk/file.txt</a>
+      </h2>
+      <table class="trac-diff inline" cellspacing="0">
+        <colgroup>
+          <col class="lineno"/><col class="lineno"/><col class="content"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th title="File 1">
+              1
+            </th>
+            <th title="File 2">
+              2
+            </th>
+            <td>
+              &nbsp;
+            </td>
+          </tr>
+        </thead>
+        <tbody class="unmod">
+
+          <tr>
+            <th>1</th><th>1</th><td class="l"><span>line 1</span></td>
+          </tr>
+          <tr>
+            <th>2</th><th>2</th><td class="l"><span>line 2</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr class="first">
+            <th>3</th><th>&nbsp;</th><td class="l"><span>line <del>3</del></span></td>
+          </tr>
+
+          <tr class="last">
+            <th>&nbsp;</th><th>3</th><td class="r"><span>line <ins>three</ins></span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>4</th><th>4</th><td class="l"><span>line 4</span></td>
+          </tr>
+          <tr>
+            <th>5</th><th>5</th><td class="l"><span>line 5</span></td>
+          </tr>
+          <tr>
+            <th>6</th><th>6</th><td class="l"><span>line 6</span></td>
+          </tr>
+          <tr>
+            <th>7</th><th>7</th><td class="l"><span>line 7</span></td>
+          </tr>
+          <tr>
+            <th>8</th><th>8</th><td class="l"><span>line 8</span></td>
+          </tr>
+          <tr>
+            <th>9</th><th>9</th><td class="l"><span>line 9</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr class="first">
+            <th>10</th><th>&nbsp;</th><td class="l"><span>line 10</span></td>
+          </tr>
+          <tr>
+            <th>11</th><th>&nbsp;</th><td class="l"><span>line 11</span></td>
+          </tr>
+
+          <tr>
+            <th>&nbsp;</th><th>10</th><td class="r"><span>ten</span></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><th>11</th><td class="r"><span>eleven</span></td>
+          </tr>
+          <tr class="last">
+            <th>&nbsp;</th><th>12</th><td class="r"><span>eleven and a half &lt;&amp;&gt;</span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>12</th><th>13</th><td class="l"><span>line 12</span></td>
+          </tr>
+          <tr>
+            <th>13</th><th>14</th><td class="l"><span>line 13</span></td>
+          </tr>
+          <tr>
+            <th>14</th><th>15</th><td class="l"><span>line 14</span></td>
+          </tr>
+          <tr>
+            <th>15</th><th>16</th><td class="l"><span>line 15</span></td>
+          </tr>
+          <tr>
+            <th>16</th><th>17</th><td class="l"><span>line 16</span></td>
+          </tr>
+          <tr>
+            <th>17</th><th>18</th><td class="l"><span>line 17</span></td>
+          </tr>
+          <tr>
+            <th>18</th><th>19</th><td class="l"><span>line 18</span></td>
+          </tr>
+          <tr>
+            <th>19</th><th>20</th><td class="l"><span>line 19</span></td>
+          </tr>
+        </tbody>
+        <tbody class="rem">
+
+          <tr class="first">
+            <th>20</th><th>&nbsp;</th><td class="l"><del>line 20</del></td>
+          </tr>
+          <tr class="">
+            <th>21</th><th>&nbsp;</th><td class="l"><del>line 21</del></td>
+          </tr>
+          <tr class="">
+            <th>22</th><th>&nbsp;</th><td class="l"><del>line 22</del></td>
+          </tr>
+          <tr class="last">
+            <th>23</th><th>&nbsp;</th><td class="l"><del>line 23</del></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>24</th><th>21</th><td class="l"><span>line 24</span></td>
+          </tr>
+          <tr>
+            <th>25</th><th>22</th><td class="l"><span>line 25</span></td>
+          </tr>
+          <tr>
+            <th>26</th><th>23</th><td class="l"><span>line 26</span></td>
+          </tr>
+          <tr>
+            <th>27</th><th>24</th><td class="l"><span>line 27</span></td>
+          </tr>
+        </tbody>
+        <tbody class="add">
+
+          <tr class="first">
+            <th>&nbsp;</th><th>25</th><td class="r"><ins>new a</ins></td>
+          </tr>
+          <tr class="">
+            <th>&nbsp;</th><th>26</th><td class="r"><ins>new b</ins></td>
+          </tr>
+          <tr class="last">
+            <th>&nbsp;</th><th>27</th><td class="r"><ins>new c</ins></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>28</th><th>28</th><td class="l"><span>line 28</span></td>
+          </tr>
+          <tr>
+            <th>29</th><th>29</th><td class="l"><span>line 29</span></td>
+          </tr>
+          <tr>
+            <th>30</th><th>30</th><td class="l"><span>line 30</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+    </li>
+    <li class="entry">
+      <h2>
+        <a>trunk/file.txt</a>
+      </h2>
+      <table class="trac-diff inline" cellspacing="0">
+        <colgroup>
+          <col class="lineno"/><col class="lineno"/><col class="content"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th title="File 1">
+              1
+            </th>
+            <th title="File 2">
+              2
+            </th>
+            <td>
+              &nbsp;
+            </td>
+          </tr>
+        </thead>
+        <tbody class="unmod">
+
+          <tr>
+            <th>1</th><th>1</th><td class="l"><span>line 1</span></td>
+          </tr>
+          <tr>
+            <th>2</th><th>2</th><td class="l"><span>line 2</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr class="first">
+            <th>3</th><th>&nbsp;</th><td class="l"><span>line <del>3</del></span></td>
+          </tr>
+
+          <tr class="last">
+            <th>&nbsp;</th><th>3</th><td class="r"><span>line <ins>three</ins></span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>4</th><th>4</th><td class="l"><span>line 4</span></td>
+          </tr>
+          <tr>
+            <th>5</th><th>5</th><td class="l"><span>line 5</span></td>
+          </tr>
+          <tr>
+            <th>6</th><th>6</th><td class="l"><span>line 6</span></td>
+          </tr>
+          <tr>
+            <th>7</th><th>7</th><td class="l"><span>line 7</span></td>
+          </tr>
+          <tr>
+            <th>8</th><th>8</th><td class="l"><span>line 8</span></td>
+          </tr>
+          <tr>
+            <th>9</th><th>9</th><td class="l"><span>line 9</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr class="first">
+            <th>10</th><th>&nbsp;</th><td class="l"><span>line 10</span></td>
+          </tr>
+          <tr>
+            <th>11</th><th>&nbsp;</th><td class="l"><span>line 11</span></td>
+          </tr>
+
+          <tr>
+            <th>&nbsp;</th><th>10</th><td class="r"><span>ten</span></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><th>11</th><td class="r"><span>eleven</span></td>
+          </tr>
+          <tr class="last">
+            <th>&nbsp;</th><th>12</th><td class="r"><span>eleven and a half &lt;&amp;&gt;</span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>12</th><th>13</th><td class="l"><span>line 12</span></td>
+          </tr>
+          <tr>
+            <th>13</th><th>14</th><td class="l"><span>line 13</span></td>
+          </tr>
+          <tr>
+            <th>14</th><th>15</th><td class="l"><span>line 14</span></td>
+          </tr>
+          <tr>
+            <th>15</th><th>16</th><td class="l"><span>line 15</span></td>
+          </tr>
+          <tr>
+            <th>16</th><th>17</th><td class="l"><span>line 16</span></td>
+          </tr>
+          <tr>
+            <th>17</th><th>18</th><td class="l"><span>line 17</span></td>
+          </tr>
+          <tr>
+            <th>18</th><th>19</th><td class="l"><span>line 18</span></td>
+          </tr>
+          <tr>
+            <th>19</th><th>20</th><td class="l"><span>line 19</span></td>
+          </tr>
+        </tbody>
+        <tbody class="rem">
+
+          <tr class="first">
+            <th>20</th><th>&nbsp;</th><td class="l"><del>line 20</del></td>
+          </tr>
+          <tr class="">
+            <th>21</th><th>&nbsp;</th><td class="l"><del>line 21</del></td>
+          </tr>
+          <tr class="">
+            <th>22</th><th>&nbsp;</th><td class="l"><del>line 22</del></td>
+          </tr>
+          <tr class="last">
+            <th>23</th><th>&nbsp;</th><td class="l"><del>line 23</del></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>24</th><th>21</th><td class="l"><span>line 24</span></td>
+          </tr>
+          <tr>
+            <th>25</th><th>22</th><td class="l"><span>line 25</span></td>
+          </tr>
+          <tr>
+            <th>26</th><th>23</th><td class="l"><span>line 26</span></td>
+          </tr>
+          <tr>
+            <th>27</th><th>24</th><td class="l"><span>line 27</span></td>
+          </tr>
+        </tbody>
+        <tbody class="add">
+
+          <tr class="first">
+            <th>&nbsp;</th><th>25</th><td class="r"><ins>new a</ins></td>
+          </tr>
+          <tr class="">
+            <th>&nbsp;</th><th>26</th><td class="r"><ins>new b</ins></td>
+          </tr>
+          <tr class="last">
+            <th>&nbsp;</th><th>27</th><td class="r"><ins>new c</ins></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>28</th><th>28</th><td class="l"><span>line 28</span></td>
+          </tr>
+          <tr>
+            <th>29</th><th>29</th><td class="l"><span>line 29</span></td>
+          </tr>
+          <tr>
+            <th>30</th><th>30</th><td class="l"><span>line 30</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+    </li>
+  </ul>
+</div>
+# inline_titled
+
+<div class="diff">
+
+  <ul class="entries">
+    <li class="entry">
+      <h2 id="file0">
+        <a href="/changeset/2/trunk/file.txt" title="The &#34;title&#34;">trunk/file.txt</a>
+      </h2>
+      <pre>A comment &lt;with&gt; markup
+over two lines</pre>
+      <table class="trac-diff inline" cellspacing="0">
+        <colgroup>
+          <col class="lineno"/><col class="lineno"/><col class="content"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th title=" 1">
+              1
+            </th>
+            <th title=" 2">
+              <a title="Show revision 2 &amp; more"
+                 href="/browser/trunk/file.txt?rev=2#L3"
+                 >2</a>
+            </th>
+            <td>
+              <em> first</em>
+              &nbsp;
+            </td>
+          </tr>
+        </thead>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr class="first">
+            <th>3</th><th>&nbsp;</th><td class="l"><span>line <del>3</del></span></td>
+          </tr>
+
+          <tr class="last">
+            <th>&nbsp;</th><th>3</th><td class="r"><span>line <ins>three</ins></span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="#L10">&hellip;</a></th>
+            <th><a href="/browser/trunk/file.txt?rev=2#L10">&hellip;</a></th>
+            <td>
+              <em></em>
+              &nbsp;
+            </td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr class="first">
+            <th>10</th><th>&nbsp;</th><td class="l"><span>line 10</span></td>
+          </tr>
+          <tr>
+            <th>11</th><th>&nbsp;</th><td class="l"><span>line 11</span></td>
+          </tr>
+
+          <tr>
+            <th>&nbsp;</th><th>10</th><td class="r"><span>ten</span></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><th>11</th><td class="r"><span>eleven</span></td>
+          </tr>
+          <tr class="last">
+            <th>&nbsp;</th><th>12</th><td class="r"><span>eleven and a half &lt;&amp;&gt;</span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="#L20">&hellip;</a></th>
+            <th><a href="/browser/trunk/file.txt?rev=2#L21">&hellip;</a></th>
+            <td>
+              <em> third &lt;b&gt;</em>
+              &nbsp;
+            </td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="rem">
+
+          <tr class="first">
+            <th>20</th><th>&nbsp;</th><td class="l"><del>line 20</del></td>
+          </tr>
+          <tr class="">
+            <th>21</th><th>&nbsp;</th><td class="l"><del>line 21</del></td>
+          </tr>
+          <tr class="">
+            <th>22</th><th>&nbsp;</th><td class="l"><del>line 22</del></td>
+          </tr>
+          <tr class="last">
+            <th>23</th><th>&nbsp;</th><td class="l"><del>line 23</del></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="#L28">&hellip;</a></th>
+            <th><a href="/browser/trunk/file.txt?rev=2#L25">&hellip;</a></th>
+            <td>
+              <em></em>
+              &nbsp;
+            </td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="add">
+
+          <tr class="first">
+            <th>&nbsp;</th><th>25</th><td class="r"><ins>new a</ins></td>
+          </tr>
+          <tr class="">
+            <th>&nbsp;</th><th>26</th><td class="r"><ins>new b</ins></td>
+          </tr>
+          <tr class="last">
+            <th>&nbsp;</th><th>27</th><td class="r"><ins>new c</ins></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+      </table>
+
+    </li>
+  </ul>
+</div>
+# inline_odd
+
+<div class="diff">
+
+  <ul class="entries">
+    <li class="entry">
+      <h2 id="file0">
+        &nbsp;
+      </h2>
+      <pre>only a comment</pre>
+    </li>
+    <li class="entry">
+      <h2 id="file1">
+        <a>trunk/file.txt</a>
+      </h2>
+    </li>
+    <li class="entry">
+      <h2 id="file3">
+        <a>b</a>
+      </h2>
+      <table class="trac-diff inline" cellspacing="0">
+        <colgroup>
+          <col class="lineno"/><col class="lineno"/><col class="content"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th title=" ">
+              <a title=""
+                 href="#L3"
+                 >r</a>
+            </th>
+            <th title=" ">
+              r
+            </th>
+            <td>
+              &nbsp;
+            </td>
+          </tr>
+        </thead>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr class="first">
+            <th>3</th><th>&nbsp;</th><td class="l"><span>line <del>3</del></span></td>
+          </tr>
+
+          <tr class="last">
+            <th>&nbsp;</th><th>3</th><td class="r"><span>line <ins>three</ins></span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+      </table>
+
+    </li>
+  </ul>
+</div>
+# sidebyside_context
+
+<div class="diff">
+
+  <ul class="entries">
+    <li class="entry">
+      <h2 id="file0">
+        <a href="/browser/trunk/file.txt?rev=2" title="Show revision 2 &amp; more">trunk/file.txt</a>
+      </h2>
+      <table class="trac-diff sidebyside" cellspacing="0">
+        <colgroup class="l">
+          <col class="lineno"/><col class="content"/>
+        </colgroup>
+        <colgroup class="r">
+          <col class="lineno"/><col class="content"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th colspan="2">
+              <a title="Show revision 1"
+                 href="/browser/trunk/file.txt?rev=1#L2">Revision 1</a>
+            </th>
+            <th colspan="2">
+              <a title="Show revision 2 &amp; more"
+                 href="/browser/trunk/file.txt?rev=2#L2">Revision 2</a>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="unmod">
+
+          <tr>
+            <th>2</th><td class="l"><span>line 2</span></td>
+            <th>2</th><td class="r"><span>line 2</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+          <tr>
+            <th>3</th>
+            <td class="l"><span>line <del>3</del></span></td>
+            <th>3</th>
+            <td class="r"><span>line <ins>three</ins></span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>4</th><td class="l"><span>line 4</span></td>
+            <th>4</th><td class="r"><span>line 4</span></td>
+          </tr>
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="/browser/trunk/file.txt?rev=1#L9">&hellip;</a></th><td>&nbsp;</td>
+            <th><a href="/browser/trunk/file.txt?rev=2#L9">&hellip;</a></th><td>&nbsp;</td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>9</th><td class="l"><span>line 9</span></td>
+            <th>9</th><td class="r"><span>line 9</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr>
+            <th>10</th>
+            <td class="l"><span>line 10</span></td>
+            <th>10</th>
+            <td class="r"><span>ten</span></td>
+          </tr>
+          <tr>
+            <th>11</th>
+            <td class="l"><span>line 11</span></td>
+            <th>11</th>
+            <td class="r"><span>eleven</span></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th>
+            <td class="l"></td>
+            <th>12</th>
+            <td class="r"><span>eleven and a half &lt;&amp;&gt;</span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>12</th><td class="l"><span>line 12</span></td>
+            <th>13</th><td class="r"><span>line 12</span></td>
+          </tr>
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="/browser/trunk/file.txt?rev=1#L19">&hellip;</a></th><td>&nbsp;</td>
+            <th><a href="/browser/trunk/file.txt?rev=2#L20">&hellip;</a></th><td>&nbsp;</td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>19</th><td class="l"><span>line 19</span></td>
+            <th>20</th><td class="r"><span>line 19</span></td>
+          </tr>
+        </tbody>
+        <tbody class="rem">
+
+          <tr>
+            <th>20</th><td class="l"><del>line 20</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>21</th><td class="l"><del>line 21</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>22</th><td class="l"><del>line 22</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>23</th><td class="l"><del>line 23</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>24</th><td class="l"><span>line 24</span></td>
+            <th>21</th><td class="r"><span>line 24</span></td>
+          </tr>
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="/browser/trunk/file.txt?rev=1#L27">&hellip;</a></th><td>&nbsp;</td>
+            <th><a href="/browser/trunk/file.txt?rev=2#L24">&hellip;</a></th><td>&nbsp;</td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>27</th><td class="l"><span>line 27</span></td>
+            <th>24</th><td class="r"><span>line 27</span></td>
+          </tr>
+        </tbody>
+        <tbody class="add">
+
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>25</th><td class="r"><ins>new a</ins></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>26</th><td class="r"><ins>new b</ins></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>27</th><td class="r"><ins>new c</ins></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>28</th><td class="l"><span>line 28</span></td>
+            <th>28</th><td class="r"><span>line 28</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+    </li>
+  </ul>
+</div>
+# sidebyside_full
+
+<div class="diff">
+
+  <ul class="entries">
+    <li class="entry">
+      <h2>
+        <a>trunk/file.txt</a>
+      </h2>
+      <table class="trac-diff sidebyside" cellspacing="0">
+        <colgroup class="l">
+          <col class="lineno"/><col class="content"/>
+        </colgroup>
+        <colgroup class="r">
+          <col class="lineno"/><col class="content"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th colspan="2">
+              File 1
+            </th>
+            <th colspan="2">
+              File 2
+            </th>
+          </tr>
+        </thead>
+        <tbody class="unmod">
+
+          <tr>
+            <th>1</th><td class="l"><span>line 1</span></td>
+            <th>1</th><td class="r"><span>line 1</span></td>
+          </tr>
+          <tr>
+            <th>2</th><td class="l"><span>line 2</span></td>
+            <th>2</th><td class="r"><span>line 2</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+          <tr>
+            <th>3</th>
+            <td class="l"><span>line <del>3</del></span></td>
+            <th>3</th>
+            <td class="r"><span>line <ins>three</ins></span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>4</th><td class="l"><span>line 4</span></td>
+            <th>4</th><td class="r"><span>line 4</span></td>
+          </tr>
+          <tr>
+            <th>5</th><td class="l"><span>line 5</span></td>
+            <th>5</th><td class="r"><span>line 5</span></td>
+          </tr>
+          <tr>
+            <th>6</th><td class="l"><span>line 6</span></td>
+            <th>6</th><td class="r"><span>line 6</span></td>
+          </tr>
+          <tr>
+            <th>7</th><td class="l"><span>line 7</span></td>
+            <th>7</th><td class="r"><span>line 7</span></td>
+          </tr>
+          <tr>
+            <th>8</th><td class="l"><span>line 8</span></td>
+            <th>8</th><td class="r"><span>line 8</span></td>
+          </tr>
+          <tr>
+            <th>9</th><td class="l"><span>line 9</span></td>
+            <th>9</th><td class="r"><span>line 9</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr>
+            <th>10</th>
+            <td class="l"><span>line 10</span></td>
+            <th>10</th>
+            <td class="r"><span>ten</span></td>
+          </tr>
+          <tr>
+            <th>11</th>
+            <td class="l"><span>line 11</span></td>
+            <th>11</th>
+            <td class="r"><span>eleven</span></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th>
+            <td class="l"></td>
+            <th>12</th>
+            <td class="r"><span>eleven and a half &lt;&amp;&gt;</span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>12</th><td class="l"><span>line 12</span></td>
+            <th>13</th><td class="r"><span>line 12</span></td>
+          </tr>
+          <tr>
+            <th>13</th><td class="l"><span>line 13</span></td>
+            <th>14</th><td class="r"><span>line 13</span></td>
+          </tr>
+          <tr>
+            <th>14</th><td class="l"><span>line 14</span></td>
+            <th>15</th><td class="r"><span>line 14</span></td>
+          </tr>
+          <tr>
+            <th>15</th><td class="l"><span>line 15</span></td>
+            <th>16</th><td class="r"><span>line 15</span></td>
+          </tr>
+          <tr>
+            <th>16</th><td class="l"><span>line 16</span></td>
+            <th>17</th><td class="r"><span>line 16</span></td>
+          </tr>
+          <tr>
+            <th>17</th><td class="l"><span>line 17</span></td>
+            <th>18</th><td class="r"><span>line 17</span></td>
+          </tr>
+          <tr>
+            <th>18</th><td class="l"><span>line 18</span></td>
+            <th>19</th><td class="r"><span>line 18</span></td>
+          </tr>
+          <tr>
+            <th>19</th><td class="l"><span>line 19</span></td>
+            <th>20</th><td class="r"><span>line 19</span></td>
+          </tr>
+        </tbody>
+        <tbody class="rem">
+
+          <tr>
+            <th>20</th><td class="l"><del>line 20</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>21</th><td class="l"><del>line 21</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>22</th><td class="l"><del>line 22</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>23</th><td class="l"><del>line 23</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>24</th><td class="l"><span>line 24</span></td>
+            <th>21</th><td class="r"><span>line 24</span></td>
+          </tr>
+          <tr>
+            <th>25</th><td class="l"><span>line 25</span></td>
+            <th>22</th><td class="r"><span>line 25</span></td>
+          </tr>
+          <tr>
+            <th>26</th><td class="l"><span>line 26</span></td>
+            <th>23</th><td class="r"><span>line 26</span></td>
+          </tr>
+          <tr>
+            <th>27</th><td class="l"><span>line 27</span></td>
+            <th>24</th><td class="r"><span>line 27</span></td>
+          </tr>
+        </tbody>
+        <tbody class="add">
+
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>25</th><td class="r"><ins>new a</ins></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>26</th><td class="r"><ins>new b</ins></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>27</th><td class="r"><ins>new c</ins></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>28</th><td class="l"><span>line 28</span></td>
+            <th>28</th><td class="r"><span>line 28</span></td>
+          </tr>
+          <tr>
+            <th>29</th><td class="l"><span>line 29</span></td>
+            <th>29</th><td class="r"><span>line 29</span></td>
+          </tr>
+          <tr>
+            <th>30</th><td class="l"><span>line 30</span></td>
+            <th>30</th><td class="r"><span>line 30</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+    </li>
+    <li class="entry">
+      <h2>
+        <a>trunk/file.txt</a>
+      </h2>
+      <table class="trac-diff sidebyside" cellspacing="0">
+        <colgroup class="l">
+          <col class="lineno"/><col class="content"/>
+        </colgroup>
+        <colgroup class="r">
+          <col class="lineno"/><col class="content"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th colspan="2">
+              File 1
+            </th>
+            <th colspan="2">
+              File 2
+            </th>
+          </tr>
+        </thead>
+        <tbody class="unmod">
+
+          <tr>
+            <th>1</th><td class="l"><span>line 1</span></td>
+            <th>1</th><td class="r"><span>line 1</span></td>
+          </tr>
+          <tr>
+            <th>2</th><td class="l"><span>line 2</span></td>
+            <th>2</th><td class="r"><span>line 2</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+          <tr>
+            <th>3</th>
+            <td class="l"><span>line <del>3</del></span></td>
+            <th>3</th>
+            <td class="r"><span>line <ins>three</ins></span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>4</th><td class="l"><span>line 4</span></td>
+            <th>4</th><td class="r"><span>line 4</span></td>
+          </tr>
+          <tr>
+            <th>5</th><td class="l"><span>line 5</span></td>
+            <th>5</th><td class="r"><span>line 5</span></td>
+          </tr>
+          <tr>
+            <th>6</th><td class="l"><span>line 6</span></td>
+            <th>6</th><td class="r"><span>line 6</span></td>
+          </tr>
+          <tr>
+            <th>7</th><td class="l"><span>line 7</span></td>
+            <th>7</th><td class="r"><span>line 7</span></td>
+          </tr>
+          <tr>
+            <th>8</th><td class="l"><span>line 8</span></td>
+            <th>8</th><td class="r"><span>line 8</span></td>
+          </tr>
+          <tr>
+            <th>9</th><td class="l"><span>line 9</span></td>
+            <th>9</th><td class="r"><span>line 9</span></td>
+          </tr>
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr>
+            <th>10</th>
+            <td class="l"><span>line 10</span></td>
+            <th>10</th>
+            <td class="r"><span>ten</span></td>
+          </tr>
+          <tr>
+            <th>11</th>
+            <td class="l"><span>line 11</span></td>
+            <th>11</th>
+            <td class="r"><span>eleven</span></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th>
+            <td class="l"></td>
+            <th>12</th>
+            <td class="r"><span>eleven and a half &lt;&amp;&gt;</span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>12</th><td class="l"><span>line 12</span></td>
+            <th>13</th><td class="r"><span>line 12</span></td>
+          </tr>
+          <tr>
+            <th>13</th><td class="l"><span>line 13</span></td>
+            <th>14</th><td class="r"><span>line 13</span></td>
+          </tr>
+          <tr>
+            <th>14</th><td class="l"><span>line 14</span></td>
+            <th>15</th><td class="r"><span>line 14</span></td>
+          </tr>
+          <tr>
+            <th>15</th><td class="l"><span>line 15</span></td>
+            <th>16</th><td class="r"><span>line 15</span></td>
+          </tr>
+          <tr>
+            <th>16</th><td class="l"><span>line 16</span></td>
+            <th>17</th><td class="r"><span>line 16</span></td>
+          </tr>
+          <tr>
+            <th>17</th><td class="l"><span>line 17</span></td>
+            <th>18</th><td class="r"><span>line 17</span></td>
+          </tr>
+          <tr>
+            <th>18</th><td class="l"><span>line 18</span></td>
+            <th>19</th><td class="r"><span>line 18</span></td>
+          </tr>
+          <tr>
+            <th>19</th><td class="l"><span>line 19</span></td>
+            <th>20</th><td class="r"><span>line 19</span></td>
+          </tr>
+        </tbody>
+        <tbody class="rem">
+
+          <tr>
+            <th>20</th><td class="l"><del>line 20</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>21</th><td class="l"><del>line 21</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>22</th><td class="l"><del>line 22</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>23</th><td class="l"><del>line 23</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>24</th><td class="l"><span>line 24</span></td>
+            <th>21</th><td class="r"><span>line 24</span></td>
+          </tr>
+          <tr>
+            <th>25</th><td class="l"><span>line 25</span></td>
+            <th>22</th><td class="r"><span>line 25</span></td>
+          </tr>
+          <tr>
+            <th>26</th><td class="l"><span>line 26</span></td>
+            <th>23</th><td class="r"><span>line 26</span></td>
+          </tr>
+          <tr>
+            <th>27</th><td class="l"><span>line 27</span></td>
+            <th>24</th><td class="r"><span>line 27</span></td>
+          </tr>
+        </tbody>
+        <tbody class="add">
+
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>25</th><td class="r"><ins>new a</ins></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>26</th><td class="r"><ins>new b</ins></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>27</th><td class="r"><ins>new c</ins></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+          <tr>
+            <th>28</th><td class="l"><span>line 28</span></td>
+            <th>28</th><td class="r"><span>line 28</span></td>
+          </tr>
+          <tr>
+            <th>29</th><td class="l"><span>line 29</span></td>
+            <th>29</th><td class="r"><span>line 29</span></td>
+          </tr>
+          <tr>
+            <th>30</th><td class="l"><span>line 30</span></td>
+            <th>30</th><td class="r"><span>line 30</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+    </li>
+  </ul>
+</div>
+# sidebyside_titled
+
+<div class="diff">
+
+  <ul class="entries">
+    <li class="entry">
+      <h2 id="file0">
+        <a href="/changeset/2/trunk/file.txt" title="The &#34;title&#34;">trunk/file.txt</a>
+      </h2>
+      <pre>A comment &lt;with&gt; markup
+over two lines</pre>
+      <table class="trac-diff sidebyside" cellspacing="0">
+        <colgroup class="l">
+          <col class="lineno"/><col class="content"/>
+        </colgroup>
+        <colgroup class="r">
+          <col class="lineno"/><col class="content"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th colspan="2">
+               1
+            </th>
+            <th colspan="2">
+              <a title="Show revision 2 &amp; more"
+                 href="/browser/trunk/file.txt?rev=2#L3"> 2</a>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="mod">
+
+          <tr>
+            <th>3</th>
+            <td class="l"><span>line <del>3</del></span></td>
+            <th>3</th>
+            <td class="r"><span>line <ins>three</ins></span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="#L10">&hellip;</a></th><td>&nbsp;</td>
+            <th><a href="/browser/trunk/file.txt?rev=2#L10">&hellip;</a></th><td>&nbsp;</td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="mod">
+
+
+          <tr>
+            <th>10</th>
+            <td class="l"><span>line 10</span></td>
+            <th>10</th>
+            <td class="r"><span>ten</span></td>
+          </tr>
+          <tr>
+            <th>11</th>
+            <td class="l"><span>line 11</span></td>
+            <th>11</th>
+            <td class="r"><span>eleven</span></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th>
+            <td class="l"></td>
+            <th>12</th>
+            <td class="r"><span>eleven and a half &lt;&amp;&gt;</span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="#L20">&hellip;</a></th><td>&nbsp;</td>
+            <th><a href="/browser/trunk/file.txt?rev=2#L21">&hellip;</a></th><td>&nbsp;</td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="rem">
+
+          <tr>
+            <th>20</th><td class="l"><del>line 20</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>21</th><td class="l"><del>line 21</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>22</th><td class="l"><del>line 22</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+          <tr>
+            <th>23</th><td class="l"><del>line 23</del></td>
+            <th>&nbsp;</th><td class="r"></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="skipped">
+          <tr>
+            <th><a href="#L28">&hellip;</a></th><td>&nbsp;</td>
+            <th><a href="/browser/trunk/file.txt?rev=2#L25">&hellip;</a></th><td>&nbsp;</td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="add">
+
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>25</th><td class="r"><ins>new a</ins></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>26</th><td class="r"><ins>new b</ins></td>
+          </tr>
+          <tr>
+            <th>&nbsp;</th><td class="l"></td>
+            <th>27</th><td class="r"><ins>new c</ins></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+      </table>
+
+    </li>
+  </ul>
+</div>
+# sidebyside_odd
+
+<div class="diff">
+
+  <ul class="entries">
+    <li class="entry">
+      <h2 id="file0">
+        &nbsp;
+      </h2>
+      <pre>only a comment</pre>
+    </li>
+    <li class="entry">
+      <h2 id="file1">
+        <a>trunk/file.txt</a>
+      </h2>
+    </li>
+    <li class="entry">
+      <h2 id="file3">
+        <a>b</a>
+      </h2>
+      <table class="trac-diff sidebyside" cellspacing="0">
+        <colgroup class="l">
+          <col class="lineno"/><col class="content"/>
+        </colgroup>
+        <colgroup class="r">
+          <col class="lineno"/><col class="content"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th colspan="2">
+              <a title=""
+                 href="#L3"> </a>
+            </th>
+            <th colspan="2">
+               
+            </th>
+          </tr>
+        </thead>
+        <tbody class="unmod">
+
+        </tbody>
+        <tbody class="mod">
+
+          <tr>
+            <th>3</th>
+            <td class="l"><span>line <del>3</del></span></td>
+            <th>3</th>
+            <td class="r"><span>line <ins>three</ins></span></td>
+          </tr>
+        </tbody>
+        <tbody class="unmod">
+
+        </tbody>
+      </table>
+
+    </li>
+  </ul>
+</div>
+# no_changes
+
+<div class="diff">
+
+  <ul class="entries">
+  </ul>
+</div>

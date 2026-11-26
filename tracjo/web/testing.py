@@ -13,7 +13,33 @@ from tracjo.perm.api import PermissionCache
 from .main import RequestDispatcher
 from .middleware import TracRequestMiddleware
 
-__all__ = ["MockRequest"]
+__all__ = ["MockPerm", "MockRequest"]
+
+
+class MockPerm:
+    """Fake permission cache granting everything (Trac's ``MockPerm``):
+    ``request.perm = MockPerm()``."""
+
+    username = ""
+
+    #: Django templates call callable variables; this object is one, but
+    #: must be used as is.
+    do_not_call_in_templates = True
+
+    def has_permission(self, action, realm_or_resource=None, id=False, version=False):
+        return True
+
+    __contains__ = has_permission
+
+    def __call__(self, realm_or_resource, id=False, version=False):
+        return self
+
+    def require(
+        self, action, realm_or_resource=None, id=False, version=False, message=None
+    ):
+        pass
+
+    assert_permission = require
 
 
 def MockRequest(

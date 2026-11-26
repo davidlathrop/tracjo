@@ -1,0 +1,72 @@
+{% extends "prefs.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block preftitle %}{% translate "Syntax Highlighting" %}{% endblock preftitle %}
+
+{% block head %}
+    {{ block.super }}
+    <style>
+      div.code pre { border: 1px solid #999; font-size: 90%; margin: 1em 2em;
+        padding: 5px; width: 60%;
+      }
+    </style>
+    <script>
+      (function($){
+        window.switchStyleSheet = function(title) {
+          $('link[rel="stylesheet"][title]').each(function() {
+            this.disabled = true; // needed to force correct behavior for WebKit (see #10923)
+            this.disabled = this.getAttribute('title') != title;
+          });
+        }
+      })(jQuery);
+      jQuery(function($) {
+        $("#pygment_theme").attr("autocomplete", "off").on('change keypress', function() {
+          var idx = this.selectedIndex;
+          var text = this.options[idx].text;
+          var stylesheet = idx > 0 ? text : default_style;
+          switchStyleSheet(stylesheet);
+        }).change();
+      });
+    </script>
+{% endblock head %}
+
+{% block prefpanel %}
+    <div class="field">
+      <label>{% translate "Style:" %}
+        <select id="pygment_theme" name="style">
+          <option value="">{% blocktranslate with default=default_style.title %}Default: {{ default }}{% endblocktranslate %}</option>
+          {% for style in styles %}
+          <option value="{{ style }}"{% if selection == style %} selected="selected"{% endif %}>{{ style.title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <p class="hint">
+        {% blocktranslate trimmed %}
+        The Pygments syntax highlighter can be used with different
+        coloring styles.
+        {% endblocktranslate %}
+      </p>
+      {% translate "Preview:" %}
+      <div class="code"><pre>{{ output }}</pre></div>
+    </div>
+{% endblock prefpanel %}
+
+{% block prefpanelhelp %}
+    <div class="trac-help">
+      {% setblock note %}<strong>{% translate "Note:" %}</strong>{% endsetblock %}
+      {% setblock page %}<a href="{% href 'wiki' 'TracSyntaxColoring' %}">TracSyntaxColoring</a>{% endsetblock %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using syntax coloring.
+      {% endblocktranslate %}
+    </div>
+{% endblock prefpanelhelp %}

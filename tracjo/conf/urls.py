@@ -13,6 +13,8 @@ urlpatterns = [
     path("django-admin/", admin.site.urls),
     path("", include("tracjo.accounts.urls")),
     path("", include("tracjo.web.urls")),
+    path("", include("tracjo.mimeview.urls")),
+    path("", include("tracjo.wiki.urls")),
 ]
 
 handler400 = "tracjo.web.views.bad_request"
