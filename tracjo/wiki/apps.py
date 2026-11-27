@@ -26,6 +26,18 @@ def _row_deleted(sender, instance, **kwargs):
     invalidate_caches(instance.name, names_changed=gone)
 
 
+def _environment_created(**kwargs):
+    """Add the default wiki pages when the environment is created.
+
+    As in Trac, they are loaded whether or not the default data is wanted:
+    ``initenv --no-default-data`` leaves out the sample components,
+    milestones, permissions and reports, not the documentation.
+    """
+    from .admin import WikiAdmin
+
+    WikiAdmin().environment_created()
+
+
 class WikiConfig(AppConfig):
     name = "tracjo.wiki"
     label = "wiki"
@@ -34,8 +46,19 @@ class WikiConfig(AppConfig):
     def ready(self):
         from django.db.models.signals import post_delete, post_save
 
+        from tracjo.core.signals import environment_created
+
         # Importing these modules registers their components.
-        from . import api, intertrac, interwiki, parser, web_api  # noqa: F401
+        from . import (  # noqa: F401
+            admin,
+            api,
+            intertrac,
+            interwiki,
+            macros,
+            parser,
+            web_api,
+            web_ui,
+        )
         from .models import WikiPage
 
         post_save.connect(
@@ -43,4 +66,7 @@ class WikiConfig(AppConfig):
         )
         post_delete.connect(
             _row_deleted, sender=WikiPage, dispatch_uid="tracjo.wiki.row_deleted"
+        )
+        environment_created.connect(
+            _environment_created, dispatch_uid="tracjo.wiki.default_pages"
         )

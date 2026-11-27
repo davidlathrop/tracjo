@@ -1,0 +1,16 @@
+{% load trac timeline mimeview %}{% trimblocks %}{% comment %}
+Generate an <author> or a <dc:creator> tag, based on the presence
+of an email or not in the author's information.
+
+Arguments:
+ - author: the author to be used
+{% endcomment %}
+{% if author %}
+{# Try our best to retrieve an email address if wanted and possible #}
+{% format_author author|author_email as formatted_author %}
+{% if '@' in formatted_author %}
+      <author>{{ formatted_author }}</author>
+{% else %}
+      <dc:creator>{{ formatted_author }}</dc:creator>
+{% endif %}
+{% endif %}

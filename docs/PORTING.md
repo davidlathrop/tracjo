@@ -23,12 +23,12 @@ expected next to this repository, in `../Trac-1.6`.
 | 1 | Platform core: components, config, cache, resources, permissions, accounts | done |
 | 2 | Web chrome: layout, navigation, notices, errors, dates, template tags, static assets | done |
 | 3 | Wiki rendering engine: parser, formatters, processors, macros and link resolvers | done |
-| 4 | Mimeview and attachments | Mimeview and diff utilities done; attachments in progress (`tracjo/attachments`) |
-| 5 | Wiki app: pages, history, diff, rename, built-in macros, import/export | in progress (`tracjo/wiki`: web UI, macros, admin command, default pages) |
-| 6 | Ticket core: models, custom fields, workflow, ticket pages | model layer in progress (`tracjo/tickets`: models, `TicketSystem`, workflow); ticket pages not started |
+| 4 | Mimeview and attachments | done |
+| 5 | Wiki app: pages, history, diff, rename, built-in macros, import/export | done |
+| 6 | Ticket core: models, custom fields, workflow, ticket pages | model layer done (models, `TicketSystem`, workflow); ticket pages not started |
 | 7 | Query, reports, batch modify | |
 | 8 | Roadmap, milestones, ticket admin panels | |
-| 9 | Site modules: timeline, search, preferences, about, general admin panels | about, preferences and general admin panels done; timeline and search not started |
+| 9 | Site modules: timeline, search, preferences, about, general admin panels | done |
 | 10 | Notifications | |
 | 11 | Version control core and Git | |
 | 12 | Version control web UI | |
@@ -138,7 +138,8 @@ Trac's operations become additional methods and managers:
 | `WikiPage(env, name, version)` | `WikiPage.fetch(name, version)`: the page at that version, or an unsaved instance with `exists == False` |
 | `Ticket(env, id)` raising `ResourceNotFound` | `Ticket.fetch(id)`, raising `ResourceNotFound` with Trac's message |
 | `page.save(author, comment, t)` | `page.save_changes(author, comment, t)` |
-| `page.delete(version)`, `milestone.delete(retarget_to)` | `page.remove(version)`, `milestone.remove(retarget_to)` |
+| `page.delete(version)` (the only Trac `delete` with arguments) | `page.remove(version)` |
+| `ticket.delete()`, `milestone.delete()`, `attachment.delete()`... | Django's `delete()`, overridden to do what Trac's does |
 | `insert()`, `update()`, `rename()`, `get_history()`, `select(env)` | same names; `select` is a classmethod or a manager method |
 | `model.resource`, `model.exists` | same |
 | change listener calls | Django signals declared in `<app>/signals.py` |
@@ -269,16 +270,49 @@ ported code must take into account:
   and `ISearchSource` (`tracjo/search/api.py`) exist ahead of the timeline
   and search pages, so that modules can implement them as they are ported.
   `search_to_q` replaces Trac's `search_to_sql`.
-- `[trac] permission_policies` must gain `DefaultWikiPolicy` (chunk 5),
-  `DefaultTicketPolicy` (chunk 6) and `LegacyAttachmentPolicy` (chunk 4) in
-  its default, in Trac's order, once those policies exist.
-- `tracjo/wiki/tests/test_formatter.py` lists five golden cases in
-  `EXPECTED_FAILURES`: two need the `[[MacroList]]` macro (chunk 5), three
-  need ticket link syntax (chunk 6). Delete the entries as those land.
-- No component defines `WIKI_VIEW` or `WIKI_CREATE` until chunk 5, so wiki
-  links render as forbidden for real users until then.
-- The attachment app must subscribe to the `wiki_page_deleted` and
-  `wiki_page_renamed` signals (delete and reparent attachments).
+- `[trac] permission_policies` defaults to `DefaultWikiPolicy,
+  DefaultPermissionPolicy, LegacyAttachmentPolicy`. Add `DefaultTicketPolicy`
+  after `DefaultWikiPolicy` with the ticket pages (chunk 6), as in Trac's
+  default; naming a component that does not exist is a configuration error.
+- All of Trac's golden wiki syntax cases pass (`tracjo/wiki/tests/
+  test_formatter.py`).
+- Tests that need modules not ported yet are strict expected failures
+  (`xfail(strict=True)`), which fail loudly once the module lands: remove
+  the marker then. Among them: the five owner/component workflow tests in
+  `tracjo/tickets/tests/test_default_workflow.py` (ticket pages, chunk 6),
+  the report, query and milestone cases of `tracjo/tickets/tests/
+  test_wikisyntax.py` (chunks 7 and 8). Find them all with
+  `grep -rn "xfail" tracjo`.
+- Stand-ins defined in test fixtures, to replace when the real component
+  lands: a component declaring `TICKET_BATCH_MODIFY` (chunk 7) and a
+  one-rule `AuthzPolicy` (chunk 13), in `tracjo/tickets/tests/`; a
+  permission policy in place of `AuthzPolicy` in the wiki functional tests.
+- `tracjo/wiki/tests/test_functional.py` drives Trac's functional scenarios
+  through a small form-filling test browser with real CSRF checks. Move it
+  to `tracjo/web/testing.py` when other apps port their functional tests.
+- Django's upload parser keeps only what follows the last backslash of an
+  uploaded file's name (`back\slash.txt` becomes `slash.txt`); Trac keeps
+  the whole name. One wiki scenario is an expected failure for this.
+- `diff_view.html` and `history_view.html` are generic Trac templates that
+  live in `tracjo/wiki/templates/`; move them to `tracjo/web/templates/`
+  when the ticket or version control pages need them.
+- `ticket_change.ticket` and `ticket_custom.ticket` are foreign keys without
+  database constraint, as in Trac's schema, so that databases holding rows
+  of deleted tickets can be imported. Django still cascades deletes.
+- Attachments follow their parent through signals: wiki page deleted or
+  renamed, ticket deleted, milestone deleted or renamed. Bulk deletes
+  through a queryset send no signal and leave the attachments behind:
+  delete tickets and milestones one by one.
+- No milestone resource manager exists until chunk 8: until then a
+  milestone cannot get attachments, and renaming one that has some
+  (imported data) fails and is rolled back.
+- `Ticket.get_changelog` must merge the ticket's attachments into the
+  changelog as Trac's UNION query does (TODO in `tracjo/tickets/models.py`),
+  then `test_changelog_with_attachment` can be ported (chunk 6).
+- Management commands report errors as `AdminCommandError: <message>` with
+  exit status 1 (`SubcommandCommand`); `trac-admin` prints the exception
+  class (`ResourceNotFound: ...`) and exits with status 2. Chunk 14 should
+  decide whether the interactive shell mimics Trac here.
 - Chunk 10 should take over `EMAIL_LOOKALIKE_PATTERN`, defined for now in
   `tracjo/wiki/parser.py`.
 - In templates, wiki text is rendered with `{% load wiki %}` and
@@ -303,9 +337,6 @@ ported code must take into account:
   eggs). The preference panel for the session key shows it read-only: an
   anonymous visitor can restore another session's settings by typing its
   key, but cannot rename their own.
-- `[trac] default_handler` defaults to `WikiModule`, which arrives with
-  chunk 5; until then the start page is a configuration error unless the
-  option names another handler (`AboutModule`).
 - Django 6.1 replaces the `EMAIL_*` settings with `MAILERS`; chunk 10 must
   send through `django.core.mail.mailers`.
 - Django's JSON serializer truncates datetimes to milliseconds, which would

@@ -1,0 +1,187 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  The parent resource is attachments.parent in 'list' mode and
+  attachment.resource.parent in the other modes.
+{% endcomment %}
+{% load i18n trac wiki %}
+
+{% block title %}
+{% if mode == 'new' %}
+{% blocktranslate trimmed with parent=attachment.resource.parent|name_of %}
+{{ parent }} – Attachment
+{% endblocktranslate %}
+{% elif mode == 'list' %}
+{% blocktranslate trimmed with parent=attachments.parent|name_of %}
+{{ parent }} – Attachments
+{% endblocktranslate %}
+{% else %}
+{% blocktranslate trimmed with filename=attachment.filename parent=attachment.resource.parent|name_of %}
+{{ filename }} on {{ parent }} – Attachment
+{% endblocktranslate %}
+{% endif %}
+{{ block.super }}
+{% endblock title %}
+
+{% block head %}
+    {{ block.super }}
+    {% if preview %}
+    <script>
+      jQuery(function($) {
+        $('#preview table.code').enableCollapsibleColumns(
+          $('#preview table.code thead th.content'));
+      });
+    </script>
+    {% endif %}
+{% endblock head %}
+
+{% block content %}
+    <div id="content" class="attachment">
+      {% if mode == 'new' %}
+      {% with parent=attachment.resource.parent %}
+      {% setblock parent_link %}<a href="{% url_of parent %}">{{ parent|name_of }}</a>{% endsetblock %}
+      <h1>{% blocktranslate trimmed with parent=parent_link %}
+        Add Attachment to {{ parent }}
+        {% endblocktranslate %}</h1>
+      <form id="attachment" class="mod" method="post"
+            enctype="multipart/form-data" action="{% href req.path_info %}">
+        {% csrf_token %}
+        <div class="field">
+          <label>File{% if max_size >= 0 %}
+            {% blocktranslate trimmed with value=max_size|pretty_size %}
+            (size limit {{ value }})
+            {% endblocktranslate %}{% endif %}:<br />
+            <input type="file" name="attachment"
+                   class="trac-disable-determinant" />
+          </label>
+        </div>
+        <fieldset id="changeinfo">
+          <legend>{% translate "Attachment Info" %}</legend>
+          {% if authname == 'anonymous' %}
+          <div class="field">
+            <label>{% translate "Your email or username:" %}<br />
+              <input type="text" name="author" class="trac-fullwidth"
+                     value="{{ attachment.author|default:author }}" />
+            </label>
+            {% if author == 'anonymous' %}
+            {% setblock preferences %}<a href="{% href 'prefs' %}" class="trac-target-new">{% translate "Preferences" %}</a>{% endsetblock %}
+            <p class="hint">
+              {% blocktranslate trimmed %}
+              E-mail address and name can be saved in the
+              {{ preferences }}.
+              {% endblocktranslate %}
+            </p>
+            {% endif %}
+          </div>
+          {% endif %}
+          <div class="field">
+            <label>{% translate "Description of the file (optional):" %}<br />
+              <input type="text" class="trac-fullwidth wikitext"
+                     name="description" value="{{ attachment.description|default_if_none:'' }}" />
+            </label>
+          </div>
+          {% if authname and authname != 'anonymous' %}
+          <div class="options">
+            <label>
+              <input type="checkbox" name="replace"{% if is_replace %} checked="checked"{% endif %}/>
+              {% translate "Replace existing attachment of the same name" %}
+            </label>
+          </div>
+          {% endif %}
+        </fieldset>
+        <div class="buttons">
+          <input type="hidden" name="action" value="new" />
+          <input type="hidden" name="realm" value="{{ parent.realm }}" />
+          <input type="hidden" name="id" value="{{ parent.id }}" />
+          <input type="submit" class="trac-disable trac-disable-on-submit"
+                 value="{% translate 'Add attachment' %}" />
+          <input type="submit" name="cancel" value="{% translate 'Cancel' %}" />
+        </div>
+      </form>
+      {% endwith %}
+
+      {% elif mode == 'delete' %}
+      {% with parent=attachment.resource.parent %}
+      <h1><a href="{% url_of parent %}">{{ parent|name_of }}</a>:
+        {{ attachment.filename }}</h1>
+      <p>
+        <strong>
+          {% translate "Are you sure you want to delete this attachment?" %}
+        </strong>
+        <br />
+        {% translate "This is an irreversible operation." %}
+      </p>
+      <div class="buttons">
+        <form method="post" action="{% href req.path_info %}">
+          {% csrf_token %}
+          <div id="delete">
+            <input type="hidden" name="action" value="delete" />
+            <input type="submit" class="trac-disable-on-submit"
+                   value="{% translate 'Delete attachment' %}" />
+            <input type="submit" name="cancel" value="{% translate 'Cancel' %}" />
+          </div>
+        </form>
+      </div>
+      {% endwith %}
+
+      {% elif mode == 'list' %}
+      {% with parent=attachments.parent %}
+      <h1><a href="{% url_of parent %}">{{ parent|name_of }}</a></h1>
+      {% with alist=attachments %}
+      {% include "list_of_attachments.html" %}
+      {% endwith %}
+      {% endwith %}
+
+      {% else %}
+      {% comment %} 'render' mode {% endcomment %}
+      {% with parent=attachment.resource.parent %}
+      <h1><a href="{% url_of parent %}">{{ parent|name_of }}</a>:
+        {{ attachment.filename }}</h1>
+      <table id="info">
+        <tr>
+          <th scope="col">
+            {% ngettext '%(num)d byte' '%(num)d bytes' attachment.size as bytes %}
+            {% setblock size %}<span title="{{ bytes }}">{{ attachment.size|pretty_size }}</span>{% endsetblock %}
+            {% authorinfo attachment.author as author %}
+            {% pretty_dateinfo attachment.date as pdate %}
+            {% blocktranslate trimmed with file=attachment.filename %}
+            File {{ file }}, {{ size }} (added by {{ author }}, {{ pdate }})
+            {% endblocktranslate %}
+          </th>
+        </tr>
+        <tr>
+          <td class="message searchable">
+            {% wiki_to_html context|child:parent attachment.description %}
+          </td>
+        </tr>
+      </table>
+
+      {% if preview %}
+      <div id="preview" class="searchable">
+        {% include "preview_file.html" %}
+      </div>
+      {% endif %}
+
+      {% if attachment and 'ATTACHMENT_DELETE' in perm|on:attachment.resource %}
+      <div class="buttons">
+        <form method="get" action="{% href req.path_info %}">
+          <div id="delete">
+            <input type="hidden" name="action" value="delete" />
+            <input type="submit" value="{% translate 'Delete attachment' %}" />
+          </div>
+        </form>
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% endif %}
+    </div>
+    {{ block.super }}
+{% endblock content %}

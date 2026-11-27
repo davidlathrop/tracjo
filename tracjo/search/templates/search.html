@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block title %}{% if query %}{% translate "Search Results" %}{% else %}{% translate "Search" %}{% endif %} {{ block.super }}{% endblock title %}
+
+{% block head %}
+    {{ block.super }}
+
+    {% if results %}
+    <meta name="startIndex" content="{{ results.span.0|add:1 }}"/>
+    <meta name="totalResults" content="{{ results.num_items }}"/>
+    <meta name="itemsPerPage" content="{{ results.max_per_page }}"/>
+    {% endif %}
+{% endblock head %}
+
+{% block content %}
+    <div id="content" class="search">
+
+      <h1><label for="q">{% translate "Search" %}</label></h1>
+      <form id="fullsearch" action="{% href 'search' %}" method="get">
+        <p>
+          <input type="text" id="q" name="q" class="trac-autofocus" size="40"{% if query is not None %}
+                 value="{{ query }}"{% endif %} />
+          <input type="hidden" name="noquickjump" value="1" />
+          <input type="submit" value="{% translate 'Search' %}" />
+        </p>
+        <p class="filters">
+          {% for filter in filters %}
+          <input type="checkbox" id="{{ filter.name }}" name="{{ filter.name }}"{% if filter.active %}
+                 checked="checked"{% endif %} />
+          <label for="{{ filter.name }}">{{ filter.label }}</label>
+          {% endfor %}
+        </p>
+      </form>
+
+      {% if results or quickjump %}
+      <hr />
+      {% if results %}
+      <h2>
+        {% translate "Results" %}
+        <span class="numresults">({{ results.displayed_items }})</span>
+      </h2>
+      {% endif %}
+
+      {% include "page_index.html" with paginator=results %}
+
+      <div>
+        <dl id="results">
+          {% if quickjump %}
+          <dt id="quickjump">
+            <a href="{{ quickjump.href }}">{% blocktranslate trimmed with name=quickjump.name %}
+              Quickjump to {{ name }}
+            {% endblocktranslate %}</a>
+          </dt>
+          <dd>{{ quickjump.description }}</dd>
+          {% endif %}
+          {% for result in results %}
+          <dt><a href="{{ result.href }}"
+                 class="searchable">{{ result.title }}</a></dt>
+          <dd class="searchable">{{ result.excerpt }}</dd>
+          {% if result.author %}
+          <dd>
+            {% authorinfo result.author as author %}
+            {% blocktranslate trimmed %}
+            By {{ author }}
+            {% endblocktranslate %} &mdash;
+            <span class="date">{{ result.date }}</span>
+          </dd>
+          {% else %}
+          <dd><span class="date">{{ result.date }}</span></dd>
+          {% endif %}
+          {% endfor %}
+        </dl>
+      </div>
+
+      {% include "page_index.html" with paginator=results %}
+
+      {% elif query %}
+      <div id="notfound">
+        {% translate "No matches found" %}.
+      </div>
+      {% endif %}
+
+      {% wikihelp 'TracSearch' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on searching.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+    {{ block.super }}
+{% endblock content %}

@@ -26,19 +26,11 @@ pytestmark = pytest.mark.django_db
 
 HERE = Path(__file__).parent
 
-_NO_MACROLIST = (
-    "needs the [[MacroList]] macro, which comes with the built-in macros "
-    "(chunk 5: wiki app)"
-)
 
-#: The golden cases that cannot match yet, with the reason.
+#: Golden cases that cannot pass yet, by file: {case title: reason}.
 EXPECTED_FAILURES = {
-    "wiki-tests.txt": {
-        ("Macro help shortcut (with content)", "html"): _NO_MACROLIST,
-        ("Macro help shortcut (no content)", "html"): _NO_MACROLIST,
-    },
-    "wikicreole-tests.txt": {
-    },
+    "wiki-tests.txt": {},
+    "wikicreole-tests.txt": {},
 }
 
 CASES = [

@@ -1,0 +1,134 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  The differences between two versions of a resource.
+
+  Arguments:
+   - resource: the resource the versions are of
+   - old_version, new_version: the versions compared
+   - change: the date, author and comment of the new version
+   - num_changes: the number of versions in between
+   - changes, diff, longcol, shortcol: see diff_div.html
+   - can_edit_comment: whether to offer to edit the comment
+   - url, old_url, new_url, name, diff_url, diff_action, diff_args:
+     optional, in place of what is derived from the resource
+{% endcomment %}
+{% load i18n trac wiki %}
+
+{% block title %}{{ title }} {{ block.super }}{% endblock title %}
+
+{% block head %}
+{{ block.super }}
+    <meta name="ROBOTS" content="NOINDEX, NOFOLLOW" />
+{% endblock head %}
+
+{% block content %}
+    <div id="content" class="{{ resource.realm }}">
+      <h1>
+        {% if not old_url %}{% url_of resource version=old_version as old_url %}{% endif %}
+        {% if not new_url %}{% url_of resource version=new_version as new_url %}{% endif %}
+        {% if not url %}{% url_of resource version=None as url %}{% endif %}
+        {% setblock new_link %}
+        <a href="{{ new_url }}">{% blocktranslate with version=new_version %}Version {{ version }}{% endblocktranslate %}</a>
+        {% endsetblock %}
+        {% setblock src_link %}
+        <a href="{{ url }}">{% if name %}{{ name }}{% else %}{{ resource|name_of }}{% endif %}</a>
+        {% endsetblock %}
+
+        {% if old_version %}
+        {% setblock old_link %}
+        <a href="{{ old_url }}">{% blocktranslate with version=old_version %}Version {{ version }}{% endblocktranslate %}</a>
+        {% endsetblock %}
+        {% elif old_version == 0 %}
+        {% setblock old_link %}
+        <a href="{{ old_url }}">{% translate "Initial Version" %}</a>
+        {% endsetblock %}
+        {% endif %}
+
+        {% if old_link %}
+        {% blocktranslate trimmed %}
+        Changes between {{ old_link }} and {{ new_link }} of {{ src_link }}
+        {% endblocktranslate %}
+        {% else %}
+        {% blocktranslate trimmed %}
+        Changes from {{ new_link }} of {{ src_link }}
+        {% endblocktranslate %}
+        {% endif %}
+      </h1>
+
+      <form method="post" id="prefs" action="{% if diff_url %}{{ diff_url }}{% else %}{% url_of resource %}{% endif %}">
+        <div>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="{{ diff_action|default:'diff' }}" />
+          {% for k, v in diff_args %}
+          <input type="hidden" name="{{ k }}" value="{{ v }}"/>
+          {% endfor %}
+          <input type="hidden" name="version" value="{{ new_version }}" />
+          <input type="hidden" name="old_version" value="{{ old_version }}" />
+          {% include "diff_options.html" %}
+        </div>
+      </form>
+      <dl id="overview">
+        <dt class="property time">{% translate "Timestamp:" %}</dt>
+        <dd class="time">
+          {% if num_changes > 1 %}
+          <em class="multi">{% translate "(multiple changes)" %}</em>
+          {% elif change.date %}
+          {% format_datetime change.date as date %}
+          {% dateinfo change.date as duration %}
+          {% blocktranslate trimmed %}
+          {{ date }} ({{ duration }} ago)
+          {% endblocktranslate %}
+          {% else %}
+          --
+          {% endif %}
+        </dd>
+        <dt class="property author">{% translate "Author:" %}</dt>
+        <dd class="author">
+          {% if num_changes > 1 %}
+          <em class="multi">{% translate "(multiple changes)" %}</em>
+          {% else %}
+          {% authorinfo change.author %}
+          {% endif %}
+        </dd>
+        {% if change.comment is not None %}
+        <dt class="property message">{% translate "Comment:" %}</dt>
+        <dd class="message">
+          {% if num_changes > 1 %}
+          <em class="multi">{% translate "(multiple changes)" %}</em>
+          {% else %}
+          {% if can_edit_comment %}
+          <span class="inlinebuttons">
+            <a href="{% url_of resource action='edit_comment' version=resource.version redirect_to='diff' %}">{% if prefs|get:'ui.use_symbols' %}✎{% else %}✎ {% translate "Edit" %}{% endif %}</a>
+          </span>
+          {% endif %}
+          {% wiki_to_html context|child:resource change.comment %}
+          {% endif %}
+        </dd>
+        {% endif %}
+      </dl>
+      <div class="diff">
+        <div class="legend" id="diff-legend">
+          <h3>{% translate "Legend:" %}</h3>
+          <dl>
+            <dt class="unmod"></dt><dd>{% translate "Unmodified" %}</dd>
+            <dt class="add"></dt><dd>{% translate "Added" %}</dd>
+            <dt class="rem"></dt><dd>{% translate "Removed" %}</dd>
+            <dt class="mod"></dt><dd>{% translate "Modified" %}</dd>
+          </dl>
+        </div>
+        {% with no_id=False %}
+        {% include "diff_div.html" %}
+        {% endwith %}
+      </div>
+    </div>
+    {{ block.super }}
+{% endblock content %}

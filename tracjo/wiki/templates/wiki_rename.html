@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2010-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac wiki %}
+
+{% block title %}{{ title }} {{ block.super }}{% endblock title %}
+
+{% block content %}
+    <div id="content" class="wiki">
+      {% href 'wiki' page.name as current_href %}
+      <h1>{% setblock name_link %}<a href="{{ current_href }}">{{ page.name }}</a>{% endsetblock %}{% blocktranslate with name=name_link %}Rename {{ name }}{% endblocktranslate %}
+      </h1>
+      <form id="rename-form" action="{{ current_href }}" method="post" class="mod">
+        {% csrf_token %}
+        <p>
+          <input type="hidden" name="action" value="rename" />
+          <strong>
+            {% blocktranslate trimmed %}
+            Renaming the page will rename all existing versions of the
+            page in place.
+            {% endblocktranslate %}
+            </strong><br />
+          {% blocktranslate trimmed %}
+          The complete history of the page will be moved to the new location.
+          {% endblocktranslate %}
+        </p>
+        <div class="field">
+          <label>{% translate "New name:" %}
+            <input type="text" name="new_name" class="trac-autofocus"
+                   size="40" value="{{ new_name }}" /></label>
+        </div>
+        <div class="field">
+          <label>
+            <input type="checkbox" id="redirect" name="redirect" />
+            {% translate "Leave a redirection page at the old location" %}
+          </label>
+        </div>
+        <div class="buttons">
+          <input type="submit" name="submit" class="trac-disable-on-submit"
+                 value="{% translate 'Rename page' %}" />
+          <input type="submit" name="cancel" value="{% translate 'Cancel' %}" />
+        </div>
+      </form>
+    </div>
+    {{ block.super }}
+{% endblock content %}

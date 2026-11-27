@@ -21,10 +21,10 @@ from .chrome import Chrome, add_notice
 
 __all__ = [
     "bad_request",
-    "error_title",
     "chrome",
     "default_handler",
     "error_response",
+    "error_title",
     "page_not_found",
     "permission_denied",
     "server_error",

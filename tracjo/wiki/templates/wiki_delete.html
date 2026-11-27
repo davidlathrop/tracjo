@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac wiki %}
+
+{% block title %}{{ title }} {{ block.super }}{% endblock title %}
+
+{% block content %}
+    {% href 'wiki' page.name as current_href %}
+    <div id="content" class="wiki">
+      <h1>
+        {% setblock name %}
+        <a href="{{ current_href }}">{{ page.name }}</a>
+        {% endsetblock %}
+        {% if what == 'multiple' %}
+        {% blocktranslate trimmed with from=old_version|add:1 to=new_version %}
+        Delete versions {{ from }} to {{ to }} of {{ name }}
+        {% endblocktranslate %}
+        {% elif what == 'single' %}
+        {% blocktranslate trimmed with version=new_version %}
+        Delete version {{ version }} of {{ name }}
+        {% endblocktranslate %}
+        {% else %}
+        {% blocktranslate trimmed %}
+        Delete {{ name }}
+        {% endblocktranslate %}
+        {% endif %}
+      </h1>
+
+      {% href 'wiki' page.name action='history' version=page.version as history_href %}
+      {% if what == 'multiple' %}
+      {% href 'wiki' page.name action='diff' version=new_version old_version=old_version|add:1 as diff_href %}
+      {% else %}
+      {% href 'wiki' page.name action='diff' version=new_version as diff_href %}
+      {% endif %}
+
+      {% pretty_dateinfo old_date as first_modified %}
+      {% pretty_dateinfo new_date as last_modified %}
+
+      <form id="delete-confirm" action="{{ current_href }}" method="post">
+        {% csrf_token %}
+
+        {% if what == 'multiple' %}
+        <p>
+          <strong>
+            {% setblock version %}
+            <a href="{{ diff_href }}">
+              {% blocktranslate with from=old_version|add:1 to=new_version %}versions {{ from }} to {{ to }}{% endblocktranslate %}
+            </a>
+            {% endsetblock %}
+            {% blocktranslate trimmed %}
+            Are you sure you want to delete {{ version }} of this page?
+            {% endblocktranslate %}
+          </strong>
+          <br />
+          {% setblock versions_link %}
+          <a href="{{ history_href }}">{% ngettext "%(num)d version" "%(num)d versions" num_versions %}</a>
+          {% endsetblock %}
+          {% blocktranslate trimmed with num_versions=versions_link %}
+          Removing {{ num_versions }} of the page, which was first
+          modified {{ first_modified }} and last modified {{ last_modified }}.
+          {% endblocktranslate %}
+        </p>
+        {% elif what == 'single' %}
+        <p>
+          <strong>
+            {% setblock version %}
+            <a href="{{ diff_href }}">{% blocktranslate with number=new_version %}version {{ number }}{% endblocktranslate %}</a>
+            {% endsetblock %}
+            {% blocktranslate trimmed %}
+            Are you sure you want to delete {{ version }} of this page?
+            {% endblocktranslate %}
+          </strong>
+          <br />
+          {% if num_versions == 1 %}
+          {% blocktranslate trimmed with created=last_modified %}
+          Created {{ created }}.
+          {% endblocktranslate %}
+          <br />
+          {% blocktranslate trimmed %}
+          This is the only version of the page,
+          so the page will be removed completely!
+          {% endblocktranslate %}
+          {% else %}
+          {% blocktranslate trimmed with modified=last_modified %}
+          Modified {{ modified }}.
+          {% endblocktranslate %}
+          {% endif %}
+        </p>
+        {% else %}
+        <p>
+          <strong>
+            {% translate "Are you sure you want to completely delete this page?" %}
+          </strong>
+          <br />
+          {% if num_versions == 1 %}
+          {% setblock version %}
+          <a href="{{ diff_href }}">{% translate "version" %}</a>
+          {% endsetblock %}
+          {% blocktranslate trimmed with created=last_modified %}
+          Removing the one and only {{ version }} of the page, which was
+          created {{ created }}.
+          {% endblocktranslate %}
+          {% else %}
+          {% setblock versions_link %}
+          <a href="{{ history_href }}">{% ngettext "%(num)d version" "%(num)d versions" num_versions %}</a>
+          {% endsetblock %}
+          {% blocktranslate trimmed with num_versions=versions_link created=first_modified modified=last_modified %}
+          Removing all {{ num_versions }} of the page, which was created
+          {{ created }} and last modified {{ modified }}.
+          {% endblocktranslate %}
+          {% endif %}
+        </p>
+        {% endif %}
+        {% if what == 'page' or num_versions == 1 %}
+        {% if attachments %}
+          <p>{% translate "The following attachments will also be deleted:" %}</p>
+          <ul>
+            {% for attachment in attachments %}
+            <li>
+              <a href="{% url_of attachment.resource %}"
+                 title="{% translate 'View attachment' %}">{{ attachment.filename }}</a>
+            </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% endif %}
+        <p><strong>{% translate "This is an irreversible operation." %}</strong></p>
+        <div class="buttons">
+          <input type="hidden" name="action" value="delete" />
+          {% if new_version %}
+          <input type="hidden" name="version" value="{{ new_version }}" />
+          {% endif %}
+          {% if old_version %}
+          <input type="hidden" name="old_version" value="{{ old_version }}" />
+          {% endif %}
+          <input type="submit" id="delete" class="trac-disable-on-submit"
+                 value="{% if what == 'multiple' %}{% translate 'Delete those versions' %}{% elif what == 'single' %}{% translate 'Delete this version' %}{% else %}{% translate 'Delete page' %}{% endif %}" />
+          <input type="submit" name="cancel" value="{% translate 'Cancel' %}" />
+        </div>
+      </form>
+
+      {% wikihelp 'WikiDeletePage' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on deleting wiki pages.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+    {{ block.super }}
+{% endblock content %}

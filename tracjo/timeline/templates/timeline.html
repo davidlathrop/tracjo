@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac timeline %}
+
+{% block title %}{% translate "Timeline" %} {{ block.super }}{% endblock title %}
+
+{% block content %}
+    <div id="content" class="timeline">
+
+      <h1>{% translate "Timeline" %}</h1>
+
+      <form id="prefs" method="get" action="{{ req.path }}">
+        <div>
+          {% setblock fromdate_input %}
+          <input type="text" id="fromdate" class="trac-datepicker" size="10"
+                 name="from" value="{% format_date fromdate %}" />
+          {% endsetblock %}
+          {% setblock daysback_input %}
+          <input type="text" size="3" name="daysback" value="{{ daysback }}" />
+          {% endsetblock %}
+          {% setblock authors_input %}
+          <input type="text" size="16" name="authors" value="{{ authors }}" />
+          {% endsetblock %}
+          {% blocktranslate trimmed with fromdate=fromdate_input daysback=daysback_input authors=authors_input %}
+          <label>View changes from {{ fromdate }}</label>
+          <br />
+          <label>going back {{ daysback }} days</label>
+          <br />
+          <label>by author {{ authors }}</label>
+          {% endblocktranslate %}
+        </div>
+        <fieldset>
+          {% for filter in filters %}
+          <label>
+            <input type="checkbox" name="{{ filter.name }}"{% if filter.enabled %}
+                   checked="checked"{% endif %}/> {{ filter.label }}
+          </label>
+          {% endfor %}
+        </fieldset>
+        <div class="buttons">
+          <input type="submit" name="update" value="{% translate 'Update' %}" />
+        </div>
+      </form>
+
+      {% for day in events|group_by_day %}
+      <h2>{% format_date day.date %}: {% if day.date == today %}{% translate "Today" %}{% elif day.date == yesterday %}{% translate "Yesterday" %}{% endif %}</h2>
+      {% for group in day.groups %}
+      <dl{% if group.unread %} class="unread"{% endif %}>
+        {% for event in group.events %}
+        {% event_highlight event precisedate precision as highlight %}
+        {% render_event event 'url' context as url %}
+        {% render_event event 'title' context as title %}
+        <dt class="{% classes event.kind highlight=highlight unread=group.unread %}">
+          <a href="{{ url }}">
+            {% setblock time %}<span class="time">{% format_time event.datetime 'short' %}</span>{% endsetblock %}
+            {% if event.author %}
+            {% authorinfo event.author as author %}
+            {% blocktranslate trimmed %}
+            {{ time }} {{ title }} by {{ author }}
+            {% endblocktranslate %}
+            {% else %}
+            {{ time }} {{ title }}
+            {% endif %}
+          </a>
+        </dt>
+        {% render_event event 'description' context as rendered %}
+        {% if rendered %}
+        <dd class="{% classes event.kind highlight=highlight %}">
+          {{ rendered }}
+        </dd>
+        {% endif %}
+        {% endfor %}
+      </dl>
+      {% endfor %}
+      {% endfor %}
+
+      {% wikihelp 'TracTimeline' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for information about the timeline view.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+    {{ block.super }}
+{% endblock content %}

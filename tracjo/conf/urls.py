@@ -14,10 +14,13 @@ urlpatterns = [
     path("", include("tracjo.accounts.urls")),
     path("", include("tracjo.web.urls")),
     path("", include("tracjo.mimeview.urls")),
+    path("", include("tracjo.attachments.urls")),
     path("", include("tracjo.wiki.urls")),
     path("", include("tracjo.prefs.urls")),
     path("", include("tracjo.admin.urls")),
     path("", include("tracjo.tickets.urls")),
+    path("", include("tracjo.timeline.urls")),
+    path("", include("tracjo.search.urls")),
 ]
 
 handler400 = "tracjo.web.views.bad_request"

@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2016-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac wiki %}
+
+{% block title %}{{ title }} {{ block.super }}{% endblock title %}
+
+{% block content %}
+    <div id="content" class="wiki">
+      {% href 'wiki' page.name as current_href %}
+      <h1>
+        {% setblock name %}
+        <a href="{{ current_href }}">{{ page.name }}</a>
+        {% endsetblock %}
+        {% blocktranslate trimmed with version=page.version %}
+        Edit comment for version {{ version }} of {{ name }}
+        {% endblocktranslate %}
+      </h1>
+      <form id="edit-comment-form" action="{{ current_href }}" method="post">
+        {% csrf_token %}
+        <p>
+          {% translate "Old comment:" %}
+          {% wiki_to_oneliner context page.comment|default:'--' %}
+        </p>
+        <div class="field">
+          <label>{% translate "New comment:" %}
+            <input type="hidden" name="action" value="edit_comment" />
+            <input type="text" class="trac-autofocus wikitext"
+                   name="new_comment" size="40"
+                   value="{{ page.comment|default_if_none:'' }}" />
+          </label>
+        </div>
+        <div class="buttons">
+          <input type="hidden" name="redirect_to" value="{{ redirect_to }}" />
+          <input type="hidden" name="version" value="{{ page.version }}" />
+          <input type="submit" name="submit" class="trac-disable-on-submit"
+                 value="{% translate 'Submit changes' %}" />
+          <input type="submit" name="cancel" value="{% translate 'Cancel' %}" />
+        </div>
+      </form>
+    </div>
+    {{ block.super }}
+{% endblock content %}

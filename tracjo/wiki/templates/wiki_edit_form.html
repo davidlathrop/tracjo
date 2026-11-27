@@ -1,0 +1,104 @@
+{% comment %} Copyright (C) 2009-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}{% load i18n trac wiki %}
+<form id="edit" class="mod" action="{% href 'wiki' page.name %}" method="post">
+  <fieldset{% if sidebyside %} class="sidebyside"{% endif %}>
+    {% csrf_token %}
+    <input type="hidden" name="from_editor" value="1" />
+    <input type="hidden" name="action" value="edit" />
+    <input type="hidden" name="version" value="{{ page.version }}" />
+    <input type="hidden" id="scroll_bar_pos" name="scroll_bar_pos"
+           value="{{ scroll_bar_pos }}" />
+    <div id="rows">
+      {% if not sidebyside %}
+      <label for="editrows">{% translate "Adjust edit area height:" %}</label>
+      <select size="1" name="editrows" id="editrows" tabindex="43">
+        {% edit_rows_choices as rows_choices %}
+        {% for rows in rows_choices %}
+        <option{% if rows == edit_rows %} selected="selected"{% endif %} value="{{ rows }}">{{ rows }}</option>
+        {% endfor %}
+      </select>
+      {% endif %}
+      <label for="sidebyside"
+             title="{% translate "Selecting and pressing 'Preview' enters a two-column [edit|preview] mode" %}">
+        {% translate "Edit side-by-side" %}
+      </label>
+      <input type="checkbox" name="sidebyside" id="sidebyside"{% if sidebyside %} checked="checked"{% endif %}/>
+    </div>
+    <textarea id="text"
+                 class="wikitext trac-autofocus trac-fullwidth{% if not sidebyside %} trac-resizable{% endif %}"
+                 name="text" cols="80" rows="{{ edit_rows }}">
+{{ page.text|default_if_none:"" }}</textarea>
+
+    {% wikihelp 'TracWiki' %}
+    {% setblock wikiformatting %}<a tabindex="42" href="{% href 'wiki' 'WikiFormatting' %}">WikiFormatting</a>{% endsetblock %}
+    {% blocktranslate trimmed %}
+    {{ note }} See {{ wikiformatting }} and {{ page }} for help on editing wiki
+    content.
+    {% endblocktranslate %}
+    {% endwikihelp %}
+  </fieldset>
+
+  <fieldset id="changeinfo">
+    <legend>{% translate "Change information" %}</legend>
+    <div id="changeinfo1">
+      {% if authname == 'anonymous' %}
+      <div class="field">
+        <label>{% translate "Your email or username:" %}<br />
+          <input id="author" type="text" class="trac-fullwidth" name="author"
+                 value="{{ author }}" />
+        </label>
+        {% if author == 'anonymous' %}
+        <p class="hint">
+          {% setblock preferences %}
+          <a class="trac-target-new" href="{% href 'prefs' %}">{% translate "Preferences" %}</a>
+          {% endsetblock %}
+          {% blocktranslate trimmed %}
+          E-mail address and name can be saved in the {{ preferences }}
+          {% endblocktranslate %}
+        </p>
+        {% endif %}
+      </div>
+      {% endif %}
+      <div class="field">
+        <label>{% translate "Comment about this change (optional):" %}<br />
+          <input id="comment" type="text" class="trac-fullwidth wikitext"
+                 name="comment" value="{{ comment }}" />
+        </label>
+      </div>
+    </div>
+    {% if 'WIKI_CHANGE_READONLY' in perm|on:page.resource %}
+    <div id="changeinfo2" class="options">
+      <label><input type="checkbox" name="readonly" id="readonly"{% if page.readonly %} checked="checked"{% endif %}/>
+        {% translate "Page is read-only" %}
+      </label>
+    </div>
+    {% endif %}
+  </fieldset>
+
+  <div class="buttons">
+    {% if action == 'collision' %}
+    <input type="submit" name="preview" value="{% translate 'Preview' %}"
+           disabled="disabled" />&nbsp;
+    <input type="submit" name="merge" value="{% translate 'Merge changes' %}"
+          {% accesskey "r" %}/>&nbsp;
+    <input type="submit" name="save" value="{% translate 'Submit changes' %}"
+           disabled="disabled" />&nbsp;
+    {% else %}
+    <input type="submit" name="preview" value="{% translate 'Preview Page' %}"
+          {% accesskey "p" %}/>&nbsp;
+    <input type="submit" name="diff" value="{% translate 'Review Changes' %}"
+          {% accesskey "r" %}/>&nbsp;
+    <input type="submit" id="save" name="save" class="trac-disable-on-submit"
+           value="{% translate 'Submit changes' %}" />&nbsp;
+    {% endif %}
+    <input type="submit" name="cancel" value="{% translate 'Cancel' %}" />
+  </div>
+</form>
