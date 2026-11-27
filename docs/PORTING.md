@@ -25,12 +25,12 @@ expected next to this repository, in `../Trac-1.6`.
 | 3 | Wiki rendering engine: parser, formatters, processors, macros and link resolvers | done |
 | 4 | Mimeview and attachments | done |
 | 5 | Wiki app: pages, history, diff, rename, built-in macros, import/export | done |
-| 6 | Ticket core: models, custom fields, workflow, ticket pages | model layer done (models, `TicketSystem`, workflow); ticket pages not started |
+| 6 | Ticket core: models, custom fields, workflow, ticket pages | model layer done (models, `TicketSystem`, workflow); ticket pages in progress |
 | 7 | Query, reports, batch modify | |
-| 8 | Roadmap, milestones, ticket admin panels | |
+| 8 | Roadmap, milestones, ticket admin panels | in progress |
 | 9 | Site modules: timeline, search, preferences, about, general admin panels | done |
 | 10 | Notifications | |
-| 11 | Version control core and Git | |
+| 11 | Version control core and Git | in progress (`tracjo/versioncontrol`, `tracjo/contrib/versioncontrol/git`) |
 | 12 | Version control web UI | |
 | 13 | Subversion and optional integrations (`tracopt`) | |
 | 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | |
@@ -216,6 +216,16 @@ resolves through Django's static files storage.
 **Text.** User-visible strings go through Django's gettext and keep Trac's
 wording and `%(name)s` placeholders, so that Trac's translations can be
 converted. Option documentation stays in wiki markup.
+
+**Ticket modules.** The ticket subsystem is one app, `tracjo.tickets`,
+whose modules are ported independently: `apps.py` imports the component
+modules listed in `OPTIONAL_MODULES` when they exist, and `urls.py`
+includes `urls_<module>.py` when it exists. A new module adds its own URL
+file and does not edit the shared ones.
+
+**Optional components.** Trac's `tracopt` is `tracjo.contrib`: its
+components are disabled by default, and `tracjo/contrib/apps.py` imports
+its modules only when the library they need is installed.
 
 **Commands.** One management command per `trac-admin` command group, with
 subcommands (`permission add`, `wiki export`). Output goes through
