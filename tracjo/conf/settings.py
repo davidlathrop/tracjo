@@ -171,6 +171,17 @@ AUTH_PASSWORD_VALIDATORS = [
     )
 ]
 
+# Django's hashers, then those of the htpasswd hashes imported from a Trac
+# environment (import_trac --htpasswd): Django replaces such a hash with one
+# of its own at the user's first login.
+PASSWORD_HASHERS = [
+    *global_settings.PASSWORD_HASHERS,
+    "tracjo.accounts.hashers.HtpasswdMD5PasswordHasher",
+    "tracjo.accounts.hashers.HtpasswdSHA1PasswordHasher",
+    "tracjo.accounts.hashers.HtpasswdCryptPasswordHasher",
+    "tracjo.accounts.hashers.HtpasswdBCryptPasswordHasher",
+]
+
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"

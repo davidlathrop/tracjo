@@ -33,7 +33,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 11 | Version control core and Git | done |
 | 12 | Version control web UI | done |
 | 13 | Subversion and optional integrations (`tracopt`) | done; the Subversion backend could not be run here (see the notes) |
-| 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | translations done; Trac environment importer in progress |
+| 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | translations and the Trac environment importer done; console, environment commands and deployment docs in progress |
 
 Chunks 0 to 4 are sequential. After that, wiki (5), tickets (6, 7, 8, 10)
 and version control (11, 12, 13) are independent; 9 can start after 3.
@@ -254,6 +254,24 @@ then has that component's `process_request` serve the request instead of
 the view (the ticket deleter takes over `/ticket/<id>?action=delete` this
 way).
 
+**Importing a Trac environment.** `tracjo-admin import_trac <trac-env>`
+(`tracjo/core/importer.py`) fills a new, empty environment from a Trac 1.6
+environment (schema version 45): the 16 domain tables row for row,
+keeping every id Trac has (tickets, reports, node changes, subscriptions)
+and resetting the sequences; authenticated sessions as user accounts with
+their preferences; `trac.ini` as configuration, with component names mapped
+by `TRAC_MODULES` and options that are Django settings reported instead of
+stored; attachments, `htdocs` and the files named by path options. It does
+not import anonymous sessions (nor their notification rules), plugins'
+tables, or users found only in the htpasswd file, and it does not store
+options equal to Tracjo's defaults (Trac writes its defaults into
+`trac.ini`, which would otherwise override settings such as `MAILERS`).
+With `--htpasswd`, users keep their passwords: `tracjo.accounts.hashers`
+verifies Apache's MD5, SHA1, crypt and (with the `bcrypt` package) bcrypt
+hashes, listed after Django's in `PASSWORD_HASHERS`, so Django replaces
+them with its own at the first login. Only SQLite sources and targets
+have been run.
+
 **Commands.** One management command per `trac-admin` command group, with
 subcommands (`permission add`, `wiki export`). Output goes through
 `self.stdout` and matches `trac-admin`'s, which the ported console tests
@@ -364,9 +382,6 @@ ported code must take into account:
   through `tracjo/tickets/sql.py`, which writes Trac's SQL for each backend
   (quoting, `CAST`, concatenation, `LIKE`/`ILIKE`, MySQL collations). Only
   SQLite has run it; PostgreSQL and MySQL are untested.
-- The importer of Trac environments (chunk 14) must keep report ids (they
-  are in URLs and `{N}` links) and reset the PostgreSQL sequence of the
-  `report` table afterwards.
 - The commit ticket updater (chunk 13) sends its notifications with
   `NotificationSystem().notify(TicketChangeEvent("changed", ticket, when,
   author, comment))`, as `TicketModule._notify` does.
@@ -424,8 +439,8 @@ ported code must take into account:
   them; the ticket pages keep the stored value when the submitted text is
   what the stored value displays as, so re-saving records no change.
 - `[ticket] preserve_newlines = default` means yes, Tracjo environments
-  being new. The importer of Trac environments (chunk 14) must set it to no
-  for databases created before Trac 0.11, as Trac's own default does.
+  being new; `import_trac` sets it to no for databases created before
+  Trac 0.11, as Trac's own default does.
 - Static files are served by Tracjo itself under `/chrome/`, as Trac does,
   unless `TRACJO_SERVE_STATIC` is false. The deployment documentation
   (chunk 14) must describe `collectstatic` and serving `STATIC_ROOT` from
