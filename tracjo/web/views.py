@@ -21,6 +21,7 @@ from .chrome import Chrome, add_notice
 
 __all__ = [
     "bad_request",
+    "error_title",
     "chrome",
     "default_handler",
     "error_response",
@@ -57,9 +58,21 @@ def chrome(request, path):
 # -- error pages
 
 
+def error_title(reason):
+    """Return the title of an error page: "Error: <reason>", unless the
+    reason already says it is an error ("Trac Error")."""
+    title = _("Error")
+    if not reason:
+        return title
+    reason = str(reason)
+    if title.lower() in reason.lower():
+        return reason
+    return _("Error: %(message)s", message=reason)
+
+
 def error_response(request, exception, status):
     """Render Trac's error page for an exception meant for the user."""
-    title = getattr(exception, "title", None) or _("Error")
+    title = error_title(getattr(exception, "title", None))
     message = getattr(exception, "message", None) or str(exception)
     log.warning(
         "[%s] %s: %s, %r, referrer %r",

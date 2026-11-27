@@ -159,8 +159,8 @@ def test_trac_error_page(client):
     response = client.get("/trac-error")
     html = text(response)
     assert response.status_code == 500
-    assert "<title>Custom Title – My Project</title>" in html
-    assert "<h1>Custom Title</h1>" in html
+    assert "<title>Error: Custom Title – My Project</title>" in html
+    assert "<h1>Error: Custom Title</h1>" in html
     assert '<p class="message">Something &lt;b&gt;went&lt;/b&gt; wrong</p>' in html
     assert '<div id="mainnav" class="nav">' in html
 
@@ -169,7 +169,7 @@ def test_not_found_page(client):
     response = client.get("/not-found")
     html = text(response)
     assert response.status_code == 404
-    assert "<h1>Invalid page</h1>" in html
+    assert "<h1>Error: Invalid page</h1>" in html
     assert "Page Missing does not exist." in html
 
 
@@ -177,7 +177,7 @@ def test_unknown_url(client):
     response = client.get("/no/such/page")
     html = text(response)
     assert response.status_code == 404
-    assert "<h1>Not Found</h1>" in html
+    assert "<h1>Error: Not Found</h1>" in html
     assert "No handler matched request to /no/such/page" in html
 
 
@@ -185,7 +185,7 @@ def test_forbidden_page_invites_to_log_in(client):
     response = client.get("/forbidden")
     html = text(response)
     assert response.status_code == 403
-    assert "<h1>Forbidden</h1>" in html
+    assert "<h1>Error: Forbidden</h1>" in html
     assert "TEST_NOPE privileges are required to perform this operation." in html
     assert (
         "You are currently not logged in. You may want to "
@@ -204,14 +204,14 @@ def test_forbidden_page_for_a_logged_in_user(client):
 def test_plain_django_permission_denied(client):
     response = client.get("/plain-forbidden")
     assert response.status_code == 403
-    assert "<h1>Forbidden</h1>" in text(response)
+    assert "<h1>Error: Forbidden</h1>" in text(response)
 
 
 def test_bad_request_page(client):
     response = client.get("/bad-request")
     html = text(response)
     assert response.status_code == 400
-    assert "<h1>Bad Request</h1>" in html
+    assert "<h1>Error: Bad Request</h1>" in html
     assert "Missing or invalid argument" in html
     assert client.get("/suspicious").status_code == 400
 

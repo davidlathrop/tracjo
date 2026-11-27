@@ -381,7 +381,7 @@ def test_logging_page(client, admin, env_dir):
 
     response = client.post("/admin/general/logging", {"log_type": "invalid"})
     assert response.status_code == 500
-    assert "<h1>Invalid log type</h1>" in text(response)
+    assert "<h1>Error: Invalid log type</h1>" in text(response)
     assert "Unknown log type invalid" in text(response)
 
 
