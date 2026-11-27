@@ -25,11 +25,11 @@ expected next to this repository, in `../Trac-1.6`.
 | 3 | Wiki rendering engine: parser, formatters, processors, macros and link resolvers | done |
 | 4 | Mimeview and attachments | done |
 | 5 | Wiki app: pages, history, diff, rename, built-in macros, import/export | done |
-| 6 | Ticket core: models, custom fields, workflow, ticket pages | model layer done (models, `TicketSystem`, workflow); ticket pages in progress |
+| 6 | Ticket core: models, custom fields, workflow, ticket pages | model layer done; ticket pages ported, to be committed with chunk 8 (they need `MILESTONE_VIEW`) |
 | 7 | Query, reports, batch modify | |
 | 8 | Roadmap, milestones, ticket admin panels | in progress |
 | 9 | Site modules: timeline, search, preferences, about, general admin panels | done |
-| 10 | Notifications | |
+| 10 | Notifications | in progress |
 | 11 | Version control core and Git | done |
 | 12 | Version control web UI | in progress |
 | 13 | Subversion and optional integrations (`tracopt`) | |
