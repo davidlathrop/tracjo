@@ -1,0 +1,64 @@
+{% load i18n trac wiki mimeview query %}{% trimblocks %}<?xml version="1.0"?>
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at http://trac.edgewall.com/license.html.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at http://trac.edgewall.org/.
+
+  The whitespace of the feed is that of Trac's: a line holding a one-line
+  comment gives an empty line, a line of block tags gives nothing.
+{% endcomment %}
+{# #}
+{# Timeline view - RSS flavor #}
+{# #}
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>{{ project.name }}: {{ title }}</title>
+    <link>{% abs_href 'report' report.id %}</link>
+    <description>Trac Report - {{ description }}</description>
+    <language>en-us</language>
+    {% if chrome.logo.src_abs %}
+    <image>
+      <title>{{ project.name }}</title>
+      <url>{{ chrome.logo.src_abs }}</url>
+      <link>{% if report.id != -1 %}{% abs_href 'report' report.id %}{% else %}{% abs_href 'report' '' %}{% endif %}</link>
+    </image>
+    {% endif %}
+    <generator>Tracjo v{{ trac.version }}</generator>
+
+    {% for group_value, row_group in row_groups %}
+    {% for row in row_group %}
+    <item>
+      {% for cell_group in row.cell_groups %}
+      {% for cell in cell_group %}
+      {% report_cell cell cell_group as c %}
+      {% if c.col == 'reporter' %}
+      {% include "author_or_creator.rss" with author=cell.value %}
+      {% elif c.col == 'time' or c.col == 'changetime' or c.col == 'created' or c.col == 'modified' %}
+      {# FIXME: we end up with multiple pubDate #}
+      {% if cell.value is not None %}
+      <pubDate>{{ cell.value|utimestamp_datetime|http_date }}</pubDate>
+      {% endif %}
+      {% elif c.col == 'summary' %}
+      <title>#{{ row.id }}: {{ cell.value }}</title>
+      {% elif c.col == 'description' %}
+      {% wiki_to_html context|child:row.resource cell.value as description_html %}
+      <description>{{ description_html|force_escape }}</description>
+      {% endif %}
+      {% endfor %}
+      {% endfor %}
+      {% if row.id %}
+      <link>{% abs_url_of row.resource %}</link>
+      <guid isPermaLink="false">{% abs_url_of row.resource %}</guid>
+      {% endif %}
+      <category>Report</category>
+    </item>
+    {% endfor %}
+    {% endfor %}
+
+  </channel>
+</rss>

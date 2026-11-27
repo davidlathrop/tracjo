@@ -14,11 +14,10 @@ scenarios independent of the ticket pages (being ported at the same time
 as them): Trac's tester creates them through ``/newticket`` and leaves the
 browser on the ticket page, which the scenarios here visit with
 `go_to_ticket` where they check it. `go_to_ticket` and `go_to_newticket`
-raise `NeedsTicketPages` while those pages don't exist, and
-`require_query_module` raises `NeedsQueryModule` before a scenario follows
-a link to a query: such scenarios are strict expected failures for that
-exception (`needs_ticket_pages`, `needs_query_module`) while the pages are
-not there, and ordinary tests once they are: remove the markers then.
+raise `NeedsTicketPages` while those pages don't exist: such scenarios are
+strict expected failures for that exception (`needs_ticket_pages`) while
+the pages are not there, and ordinary tests once they are: remove the
+markers then.
 """
 
 import html
@@ -65,11 +64,6 @@ class NeedsTicketPages(AssertionError):
     yet (chunk 6)."""
 
 
-class NeedsQueryModule(AssertionError):
-    """The scenario goes on with a link to the query module, which is not
-    ported yet (chunk 7)."""
-
-
 def _resolves(path):
     try:
         resolve(path)
@@ -78,9 +72,8 @@ def _resolves(path):
     return True
 
 
-#: Whether the ticket pages and the query module are there.
+#: Whether the ticket pages are there.
 TICKET_PAGES = _resolves("/newticket") and _resolves("/ticket/1")
-QUERY_MODULE = _resolves("/query")
 
 needs_ticket_pages = pytest.mark.xfail(
     not TICKET_PAGES,
@@ -88,27 +81,6 @@ needs_ticket_pages = pytest.mark.xfail(
     raises=NeedsTicketPages,
     strict=True,
 )
-
-needs_query_module = pytest.mark.xfail(
-    not QUERY_MODULE,
-    reason="the scenario follows a link to the query module (chunk 7), not ported yet",
-    raises=NeedsQueryModule,
-    strict=True,
-)
-
-needs_ticket_pages_and_query_module = pytest.mark.xfail(
-    not (TICKET_PAGES and QUERY_MODULE),
-    reason="the scenario goes on with the ticket pages (chunk 6) and their links "
-    "to the query module (chunk 7), not ported yet",
-    raises=(NeedsTicketPages, NeedsQueryModule),
-    strict=True,
-)
-
-
-def require_query_module():
-    """Raise `NeedsQueryModule` if the query module is not there."""
-    if not QUERY_MODULE:
-        raise NeedsQueryModule("/query")
 
 
 # -- the browser

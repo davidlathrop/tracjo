@@ -1,0 +1,109 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac wiki %}
+
+{% block title %}{% if action == 'new' and not report.sql|startswith:'query:' %}{% translate "Create New Report" %}{% else %}{% gettext 'Edit Report {%(id)s} %(title)s' id=report.id title=report.title %}{% endif %} {{ block.super }}{% endblock title %}
+
+{% block head %}
+{{ block.super }}
+    <script>
+      jQuery(function($) {
+        $("#description").autoPreview("{% href 'wiki_render' %}", {
+            realm: "report", id: "{{ report.id }}"
+          }, $("#preview").showOnPreview());
+      });
+    </script>
+{% endblock head %}
+
+{% block content %}
+    {% with is_query=report.sql|startswith:'query:' %}
+    <div id="content" class="report edit">
+      <h1>
+        {% if action == 'new' and not is_query %}
+        {% translate "New Report" %}
+        {% elif action == 'new' and is_query %}
+        {% translate "New Query" %}
+        {% else %}
+        {{ report.title }}
+        {% endif %}
+      </h1>
+      <form id="edit_report" method="post" action="{% href 'report' report.id %}">
+        <fieldset>
+          <legend>
+            {% if action == 'new' and not is_query %}
+            {% translate "Create Report:" %}
+            {% elif action == 'new' and is_query %}
+            {% translate "Create Query:" %}
+            {% elif is_query %}
+            {% translate "Modify Query:" %}
+            {% else %}
+            {% translate "Modify Report:" %}
+            {% endif %}
+          </legend>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="{{ action }}"/>
+          <div class="field">
+            <label for="title">{% translate "Title:" %}</label>
+            <input type="text" id="title" name="title"
+                   class="trac-fullwidth trac-autofocus"
+                   value="{{ report.title }}"/>
+          </div>
+          <div class="field">
+            <label for="description">{% translate "Description:" %}</label>
+            <textarea id="description" name="description" rows="10" cols="78"
+                      class="wikitext trac-fullwidth trac-resizable">
+{{ report.description }}</textarea>
+            <label for="description" class="trac-textarea-hint">
+              {% setblock wikiformatting %}<a tabindex="42" href="{% href 'wiki' 'WikiFormatting' %}">WikiFormatting</a>{% endsetblock %}
+              {% blocktranslate trimmed %}
+              You may use {{ wikiformatting }} here.
+              {% endblocktranslate %}
+            </label>
+          </div>
+          <div id="preview" class="trac-content trac-draft" style="display:none">
+          </div>
+          <div class="field">
+            {% if error %}
+            <div class="system-message">
+              <strong>{% translate "Error:" %}</strong> {{ error }}
+            </div>
+            {% endif %}
+            <label for="query">{% translate "Query:" %}</label>
+            <textarea id="query" name="query" rows="20" cols="78"
+                      class="trac-fullwidth trac-resizable">
+{{ report.sql }}</textarea>
+            <label for="query" class="trac-textarea-hint">
+              {% setblock trac_query %}<a tabindex="42" href="{% href 'wiki' 'TracQuery' %}#QueryLanguage">TracQuery</a>{% endsetblock %}
+              {% setblock query_prefix %}<code>query:</code>{% endsetblock %}
+              {% blocktranslate trimmed %}
+              Can be either SQL or, if starting with {{ query_prefix }},
+              a {{ trac_query }} expression.
+              {% endblocktranslate %}
+            </label>
+          </div>
+        </fieldset>
+        <div class="buttons">
+          <input type="submit" class="trac-disable-on-submit"
+                 value="{% if is_query %}{% translate 'Save query' %}{% else %}{% translate 'Save report' %}{% endif %}"/>
+          <input type="submit" name="cancel" value="{% translate 'Cancel' %}"/>
+        </div>
+      </form>
+
+      {% wikihelp 'TracReports' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using and creating reports.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+    {% endwith %}
+    {{ block.super }}
+{% endblock content %}

@@ -1,0 +1,296 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Query view
+{% endcomment %}
+{% load i18n trac wiki query %}
+
+{% block title %}{{ title }} {{ block.super }}{% endblock title %}
+
+{% block head %}
+{{ block.super }}
+    <script>
+      jQuery(function($) {
+        initializeFilters();
+        $("#group").change(function() {
+          $("#groupdesc").enable(this.selectedIndex != 0)
+        }).change();
+        $("fieldset legend.foldable").enableFolding(false);
+        /* Hide the filters for saved queries. */
+        if (window.location.href.search(/[?&]report=[0-9]+/) != -1)
+          $("#filters").toggleClass("collapsed");
+        /* Hide the columns by default. */
+        $("#columns").toggleClass("collapsed");
+      });
+    </script>
+{% endblock head %}
+
+{% block content %}
+    {% query_form as form %}
+    <div id="content" class="query">
+      <h1>{{ title }} <span class="numrows">({% ngettext '%(num)s match' '%(num)s matches' query.num_items %})</span></h1>
+
+      {% if description %}
+      <div id="description">
+        {% wiki_to_html context|child:report_resource description %}
+      </div>
+      {% endif %}
+
+      <form id="query" method="post" action="{% href 'query' %}">
+        {% csrf_token %}
+        <fieldset id="filters">
+          <legend class="foldable">{% translate "Filters" %}</legend>
+          <table>
+            {% for clause in form.clauses %}
+            <tbody>
+              <tr{% if forloop.first %} style="display: none"{% endif %}>
+                <td>
+                  <div class="trac-clause-lsep">&nbsp;<hr /></div>
+                  <div class="trac-clause-msep">{% translate "Or" %}</div>
+                  <div class="trac-clause-rsep">&nbsp;<hr /></div>
+                </td>
+              </tr>
+              <tr>
+                <td class="trac-clause">
+                  <table class="trac-clause">
+                    {% for filter in clause.filters %}
+                    <tbody>
+                      {% for line in filter.lines %}
+                      <tr class="{{ filter.name }}">
+                        <td>
+                          <div class="inlinebuttons">
+                            <input type="submit"
+                                   name="rm_filter_{{ filter.n_field_name }}_{{ line.index }}"
+                                   value="&ndash;"/>
+                          </div>
+                        </td>
+                        {% if line.first %}
+                        <th scope="row"><label id="label_{{ filter.n_field_name }}">{{ filter.field.label }}</label></th>
+                        {% if filter.mode_options is not None %}
+                        <td class="mode">
+                          <select name="{{ filter.n_field_name }}_mode">
+                            {% for mode in filter.mode_options %}
+                            <option{{ mode.attrs|htmlattr }}>{{ mode.name }}</option>
+                            {% endfor %}
+                          </select>
+                        </td>
+                        {% endif %}
+                        {% else %}
+                        <th colspan="{{ filter.or_colspan }}"><label>{% translate "or" %}</label></th>
+                        {% endif %}
+
+                        <td class="filter"{% if filter.wide %} colspan="2"{% endif %}>
+
+                          {% if filter.field.type == 'select' %}
+                          <select name="{{ filter.n_field_name }}">
+
+                            <option label="{% translate 'unset' %}"></option>
+                            {% for option in line.options %}
+                            <option{{ option.attrs|htmlattr }}>{{ option.name }}
+                            </option>
+                            {% endfor %}
+                            {% for ogroup in line.optgroups %}
+                            <optgroup label="{{ ogroup.label }}">
+                              {% for option in ogroup.options %}
+                              <option{{ option.attrs|htmlattr }}>{{ option.name }}
+                              </option>
+                              {% endfor %}
+                            </optgroup>
+                            {% endfor %}
+                          </select>
+
+                          {% elif filter.field.type == 'radio' %}
+                          {% for option in line.options %}
+                          <input type="checkbox"
+                                 id="_{{ filter.n_field_name }}_{{ option.value }}"{{ option.attrs|htmlattr }}/>
+                          <label for="_{{ filter.n_field_name }}_{{ option.value }}"
+                                 class="control">{{ option.label }}</label>
+                          {% endfor %}
+
+                          {% elif filter.field.type == 'checkbox' %}
+                          <input type="radio" id="_{{ filter.n_field_name }}_on"
+                                 value="1"{{ line.on_attrs|htmlattr }}/>
+                          <label for="_{{ filter.n_field_name }}_on" class="control">{% translate "yes" %}</label>
+                          <input type="radio" id="_{{ filter.n_field_name }}_off"
+                                 value="0"{{ line.off_attrs|htmlattr }}/>
+                          <label for="_{{ filter.n_field_name }}_off" class="control">{% translate "no" %}</label>
+
+                          {% elif filter.field.type == 'text' or filter.field.type == 'textarea' or filter.field.type == 'id' %}
+                          <input type="text" name="{{ filter.n_field_name }}"
+                                 value="{{ line.value }}" size="42"/>
+
+                          {% elif filter.field.type == 'time' %}
+                          {% setblock start_picker %}
+                          <input type="text" name="{{ filter.n_field_name }}"
+                                 value="{{ line.start }}" size="14"
+                                 class="trac-{{ line.picker }}picker" />
+                          {% endsetblock %}
+                          {% setblock end_picker %}
+                          <input type="text" name="{{ filter.n_field_name }}_end"
+                                 value="{{ line.end }}" size="14"
+                                 class="trac-{{ line.picker }}picker" />
+                          {% endsetblock %}
+                          {% blocktranslate trimmed with start=start_picker end=end_picker %}
+                          <label>between {{ start }}</label> <label>and {{ end }}</label>
+                          {% endblocktranslate %}
+                          {% endif %}
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                    {% endfor %}
+
+                    <tbody>
+                      <tr class="actions">
+                        <td class="and" colspan="2">
+                          &nbsp;<label for="add_filter_{{ clause.num }}">{% translate "And" %}</label>&nbsp;
+                          <select name="add_filter_{{ clause.num }}"
+                                  id="add_filter_{{ clause.num }}">
+                            <option label="{% translate 'field…' %}"></option>
+                            {% for option in clause.add_options %}
+                            <option{{ option.attrs|htmlattr }}>{{ option.label }}</option>
+                            {% endfor %}
+                          </select>
+                          <div class="inlinebuttons">
+                            <input type="submit" name="add_{{ clause.num }}"
+                                   value="+"/>
+                          </div>
+                        </td>
+                        {% if forloop.last %}
+                        <td class="or" colspan="2">
+                          <label for="add_clause">Or</label>&nbsp;
+                          <select name="add_clause_{{ clause.next_num }}"
+                                  id="add_clause">
+                            <option label="{% translate 'field…' %}"></option>
+                            {% for option in clause.add_options %}
+                            <option value="{{ option.attrs.value }}">{{ option.label }}</option>
+                            {% endfor %}
+                          </select>
+                          <div class="inlinebuttons">
+                            <input type="submit" name="add_{{ clause.next_num }}"
+                                   value="+" />
+                          </div>
+                        </td>
+                        {% endif %}
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </tbody>
+            {% endfor %}
+          </table>
+        </fieldset>
+
+        {# Allow the user to decide what columns to include in the output of the query #}
+        <fieldset id="columns">
+          <legend class="foldable">{% translate "Columns" %}</legend>
+          <div>
+            {% for column in form.columns %}
+            <label>
+              <input type="checkbox" name="col"{{ column.attrs|htmlattr }}/>
+              {{ column.label }}
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <p class="option">
+          <label for="group">{% translate "Group results by" %}</label>
+          <select name="group" id="group">
+            <option label="{% translate 'field…' %}"></option>
+            {% for option in form.group_options %}
+            <option{{ option.attrs|htmlattr }}>{{ option.label }}</option>
+            {% endfor %}
+          </select>
+          <input type="checkbox" name="groupdesc" id="groupdesc"{% if query.groupdesc %} checked="checked"{% endif %}/>
+          <label for="groupdesc">{% translate "descending" %}</label>
+        </p>
+
+        <p class="option">
+          {# Allow the user to decide what rows to include in the output of the query #}
+          {% translate "Show under each result:" %}
+          {% for row_option in form.rows %}
+          <label><input type="checkbox" name="row"{{ row_option.attrs|htmlattr }}/>
+            {{ row_option.label }}</label>
+          {% endfor %}
+        </p>
+
+        <p class="option">
+          <label for="max">{% translate "Max items per page" %}</label>
+          <input type="text" name="max" id="max" size="10"
+                 value="{{ query.max }}"/>
+        </p>
+
+        <div class="buttons">
+          {% if report_resource %}
+          <input type="hidden" name="report" value="{{ report_resource.id }}" />
+          {% endif %}
+          <input type="hidden" name="order" value="{{ query.order }}" />
+          {% if query.desc %}
+          <input type="hidden" name="desc" value="1" />
+          {% endif %}
+          <input type="submit" name="update" value="{% translate 'Update' %}" />
+        </div>
+        <hr />
+      </form>
+
+      {% include "query_results.html" %}
+      {% if tickets %}
+      {% include "batch_modify.html" %}
+      {% endif %}
+
+      {% report_buttons as buttons %}
+      <div id="trac-report-buttons" class="buttons">
+        {% if buttons.edit %}
+        <form method="get" id="trac-report-edit"
+              action="{% url_of report_resource %}">
+          <div>
+            <input type="hidden" name="action" value="edit" />
+            <input type="submit"
+                   title="{% gettext 'Edit report {%(id)s} corresponding to this query' id=report_resource.id %}"
+                   value="{% translate 'Edit query' %}" />
+          </div>
+        </form>
+        {% endif %}
+        {% if buttons.new or buttons.edit %}
+        <form method="get" id="trac-report-save"
+              action="{% if buttons.edit %}{% url_of report_resource %}{% else %}{% href 'report' %}{% endif %}">
+          <div>
+            <input type="hidden" name="action"
+                   value="{% if buttons.edit %}edit{% else %}new{% endif %}" />
+            <input type="hidden" name="query" value="{{ query.to_string }}" />
+            <input type="submit" value="{% translate 'Save query' %}"
+                   title="{% if buttons.edit %}{% gettext 'Save updated query in report {%(id)s}' id=report_resource.id %}{% else %}{% translate 'Create new report from current query' %}{% endif %}" />
+          </div>
+        </form>
+        {% endif %}
+        {% if buttons.delete %}
+        <form method="get" id="trac-report-delete"
+              action="{% url_of report_resource %}">
+          <div>
+            <input type="hidden" name="action" value="delete" />
+            <input type="submit"
+                   title="{% gettext 'Delete report {%(id)s} corresponding to this query' id=report_resource.id %}"
+                   value="{% translate 'Delete query' %}" />
+          </div>
+        </form>
+        {% endif %}
+      </div>
+
+      {% wikihelp 'TracQuery' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using queries.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+    {{ block.super }}
+{% endblock content %}

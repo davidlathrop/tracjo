@@ -21,7 +21,7 @@ does when an object is created or changed (validation, change history,
 renaming in the tickets, signals) is in `insert`, `update` and
 `Ticket.save_changes`. `delete()` does what Trac's ``delete`` does.
 
-Trac's ``Report`` model comes with the report module.
+Reports (``Report``) are shown by the report module, `tracjo.tickets.report`.
 """
 # ruff: noqa: DJ001 - Trac's text columns are nullable and empty values are
 # stored as NULL, which SQL written for Trac relies on.
@@ -39,7 +39,7 @@ from tracjo.core.config import config
 from tracjo.core.exceptions import TracError
 from tracjo.core.fields import UTimestampField
 from tracjo.core.resource import Resource, ResourceExistsError, ResourceNotFound
-from tracjo.utils import embedded_numbers, lazy, to_list
+from tracjo.utils import as_int, embedded_numbers, lazy, to_list
 from tracjo.utils.datefmt import (
     datetime_now,
     from_utimestamp,
@@ -61,6 +61,7 @@ __all__ = [
     "Milestone",
     "MilestoneCache",
     "Priority",
+    "Report",
     "Resolution",
     "Severity",
     "Status",
@@ -1965,6 +1966,115 @@ class Version(models.Model):
         self.name = simplify_whitespace(self.name)
         if not self.name:
             raise TracError(_("Invalid version name."))
+
+
+class Report(models.Model):
+    """A report, an SQL query or a saved custom query: one row of Trac's
+    ``report`` table (`tracjo.tickets.report` shows them)."""
+
+    author = models.TextField(null=True, blank=True)
+    title = models.TextField(null=True, blank=True)
+    query = models.TextField(null=True, blank=True)
+    description = models.TextField(null=True, blank=True)
+
+    class Meta:
+        db_table = "report"
+
+    realm = "report"
+
+    def __str__(self):
+        return self.title or ""
+
+    def __repr__(self):
+        return f"<{type(self).__name__} {self.id!r}>"
+
+    def save(self, *args, **kwargs):
+        with _empty_as_null(self, "author", "title", "query", "description"):
+            super().save(*args, **kwargs)
+
+    def delete(self, using=None, keep_parents=False):
+        """Delete the report."""
+        if not self.exists:
+            raise AssertionError("Cannot delete non-existent report")
+        deleted = super().delete(using=using, keep_parents=keep_parents)
+        self.id = None
+        return deleted
+
+    delete.alters_data = True
+
+    @classmethod
+    def from_db(cls, db, field_names, values, **kwargs):
+        report = super().from_db(db, field_names, values, **kwargs)
+        _nulls_to_empty(report, "title", "description", "query")
+        return report
+
+    def refresh_from_db(self, *args, **kwargs):
+        super().refresh_from_db(*args, **kwargs)
+        _nulls_to_empty(self, "title", "description", "query")
+
+    @classmethod
+    def fetch(cls, id=None):
+        """Return the report with that id, or a new one if `id` is `None`
+        (Trac's ``Report(env, id)``).
+
+        :raises ResourceNotFound: if `id` is not `None` and there is no
+                                  report with that id.
+        """
+        if id is None:
+            return cls()
+        id_as_int = as_int(id, None)
+        if id_as_int is not None:
+            report = cls.objects.filter(id=id_as_int).first()
+            if report is not None:
+                return report
+        raise ResourceNotFound(
+            _("Report {%(num)s} does not exist.", num=id), _("Invalid Report Number")
+        )
+
+    @property
+    def exists(self):
+        return self.id is not None
+
+    @property
+    def resource(self):
+        return Resource(self.realm, self.id)
+
+    def insert(self):
+        """Insert a new report.
+
+        :raises TracError: if `query` is empty
+        """
+        if self.exists:
+            raise AssertionError("Cannot insert existing report")
+        if not self.query:
+            raise TracError(_("Query cannot be empty."))
+
+        log.debug("Creating new report '%s'", self.id)
+        self.save(force_insert=True)
+
+    insert.alters_data = True
+
+    def update(self):
+        """Update a report.
+
+        :raises TracError: if `query` is empty
+        """
+        if not self.query:
+            raise TracError(_("Query cannot be empty."))
+        Report.objects.filter(id=self.id).update(
+            title=_to_null(self.title),
+            query=_to_null(self.query),
+            description=_to_null(self.description),
+        )
+
+    update.alters_data = True
+
+    @classmethod
+    def select(cls, sort="id", asc=True):
+        """The reports, ordered by title if `sort` is ``'title'``,
+        otherwise by id."""
+        order = "title" if sort == "title" else "id"
+        yield from cls.objects.order_by(order if asc else "-" + order)
 
 
 def invalidate_caches(milestones=True):

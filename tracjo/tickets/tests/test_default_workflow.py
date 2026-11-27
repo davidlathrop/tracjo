@@ -7,8 +7,9 @@ from django.urls import resolve
 
 from tracjo.core.components import Component, registry
 from tracjo.core.config import ConfigurationError, config
-from tracjo.perm.api import IPermissionPolicy, IPermissionRequestor, PermissionSystem
+from tracjo.perm.api import IPermissionPolicy, PermissionSystem
 from tracjo.tickets.api import TicketSystem
+from tracjo.tickets.batch import BatchModifyModule
 from tracjo.tickets.default_workflow import ConfigurableTicketWorkflow
 from tracjo.tickets.models import Component as TicketComponent
 from tracjo.tickets.models import Ticket
@@ -25,18 +26,9 @@ def _reload_workflow(ctlr):
 
 @pytest.fixture
 def batch_modify_permission():
-    """Define ``TICKET_BATCH_MODIFY``, which Trac's tests get from the batch
-    modification module (``BatchModifyModule``, chunk 7)."""
-
-    class BatchModifyPermissions(Component, IPermissionRequestor):
-        def get_permission_actions(self):
-            return [
-                "TICKET_BATCH_MODIFY",
-                ("TICKET_BATCH_MODIFY", ["TICKET_MODIFY"]),
-                ("TICKET_ADMIN", ["TICKET_BATCH_MODIFY"]),
-            ]
-
-    registry.enable_component(BatchModifyPermissions)
+    """Enable the batch modification module, which defines
+    ``TICKET_BATCH_MODIFY`` (Trac's tests enable ``BatchModifyModule``)."""
+    registry.enable_component(BatchModifyModule)
 
 
 # -- ConfigurableTicketWorkflowTestCase

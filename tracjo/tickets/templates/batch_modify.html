@@ -1,0 +1,82 @@
+{% comment %} Copyright (C) 2012-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Batch modification form for ticket queries, for the users who may
+  modify tickets in batch: `BatchModifyModule` sets `batch_modify`, the
+  `action_controls` of the workflow and the `query_href` to come back to.
+{% endcomment %}{% load i18n trac query %}
+{% if batch_modify %}
+<form id="batchmod_form" method="post" action="{% href 'batchmodify' %}">
+  {% csrf_token %}
+
+  <script>
+    jQuery(function($) {
+      initializeBatch();
+      $("#batchmod_value_comment").autoPreview("{% href 'wiki_render' %}", {
+          realm: "ticket"
+        }, $("#preview").showOnPreview());
+    });
+  </script>
+
+  <fieldset id="batchmod_fieldset">
+    <legend class="foldable">{% translate "Batch Modify" %}</legend>
+    <div>
+      <div>
+        <table>
+          <tr id="add_batchmod_field_row">
+            <td colspan="3">
+              <label class="batchmod_label" for="add_batchmod_field">{% translate "Change:" %}</label>
+              <select id="add_batchmod_field">
+                <option label="{% translate 'field…' %}"></option>
+                {% batch_fields as modifiable_fields %}
+                {% for field_name, label in modifiable_fields %}
+                <option value="{{ field_name }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div>
+        <label for="batchmod_value_comment">{% translate "Comment:" %}</label>
+        <textarea id="batchmod_value_comment" name="batchmod_value_comment"
+                  class="wikitext trac-fullwidth trac-resizable"
+                  rows="6" cols="78"></textarea>
+        <label for="batchmod_value_comment" class="trac-textarea-hint">
+          {% setblock wikiformatting %}<a tabindex="42" href="{% href 'wiki' 'WikiFormatting' %}">WikiFormatting</a>{% endsetblock %}
+          {% blocktranslate trimmed %}
+          You may use {{ wikiformatting }} here.
+          {% endblocktranslate %}
+        </label>
+      </div>
+      <div id="preview" class="trac-content trac-draft" style="display:none">
+      </div>
+
+      {% include "ticket_workflow.html" %}
+
+      <div class="buttons">
+        <input type="hidden" name="selected_tickets" value=""/>
+        <input type="hidden" name="query_href" value="{{ query_href }}"/>
+        <input type="submit" id="batchmod_submit" name="batchmod_submit"
+               class="trac-disable-on-submit" value="{% translate 'Change tickets' %}" />
+      </div>
+
+      {% wikihelp 'TracBatchModify' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using batch modify.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+
+  </fieldset>
+
+</form>
+{% endif %}

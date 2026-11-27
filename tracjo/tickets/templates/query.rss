@@ -1,0 +1,59 @@
+{% load i18n trac wiki mimeview query %}{% trimblocks %}<?xml version="1.0"?>
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at http://trac.edgewall.com/license.html.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at http://trac.edgewall.org/.
+
+  The whitespace of the feed is that of Trac's: a line holding a one-line
+  comment gives an empty line, a line of block tags gives nothing.
+{% endcomment %}
+{# #}
+{# Query view - RSS flavor #}
+{# #}
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  {# jinjacheck: "no DTD" OK #}
+  <channel>
+    <title>
+      {% blocktranslate trimmed with project=project.name %}
+      {{ project }}: Ticket Query
+      {% endblocktranslate %}
+    </title>
+    <link>{{ query_href }}</link>
+    <description>{{ project.descr }}</description>
+    <language>en-US</language>
+    {% if chrome.logo.src_abs %}
+    <image>
+      <title>{{ project.name }}</title>
+      <url>{{ chrome.logo.src_abs }}</url>
+      <link>{{ query_href }}</link>
+    </image>
+    {% endif %}
+    <generator>Tracjo {{ trac.version }}</generator>
+    {% for result in results %}
+    <item>
+      {% abs_href 'ticket' result.id as href %}
+      {% has_perm 'TICKET_VIEW' 'ticket' result.id as can_view %}
+      {% if can_view %}
+      <link>{{ href }}</link>
+      <guid isPermaLink="false">{{ href }}</guid>
+      <title>#{{ result.id }}: {{ result.summary }}</title>
+      {% if result.time %}
+      <pubDate>{{ result.time|http_date }}</pubDate>
+      {% endif %}
+      {% include "author_or_creator.rss" with author=result.reporter %}
+      {% ticket_context context result.id as ticket_ctx %}
+      {% wiki_to_html ticket_ctx result.description as description %}
+      <description>{{ description|force_escape }}</description>
+      <category>Results</category>
+      <comments>{{ href }}#changelog</comments>
+      {% endif %}
+    </item>
+    {% endfor %}
+
+ </channel>
+</rss>

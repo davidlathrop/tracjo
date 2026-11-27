@@ -33,12 +33,10 @@ from .roadmap_helpers import (
     login,
     logout,
     make_browser,
-    needs_query_module,
     needs_ticket_pages,
     permission_policies,
     random_unique_camel,
     remove_config,
-    require_query_module,
     revoke_perm,
     set_config,
 )
@@ -326,7 +324,6 @@ def test_milestone_rename(tc):
     tc.find("Milestone renamed")
 
 
-@needs_query_module
 def test_milestone_grouped_progress(tc):
     """Verify that grouped progress bar is displayed with proper
     owner/reporter and link obfuscation.
@@ -337,8 +334,6 @@ def test_milestone_grouped_progress(tc):
 
     # Owner should not be obfuscated.
     tc.submit(formname="stats", by="owner")  # the select submits its form
-    # The names of the groups and the progress bars link to queries.
-    require_query_module()
     tc.find(
         '<th scope="row">[ \t\n]+'
         '<a href="[^"]+">'
@@ -365,7 +360,6 @@ def test_milestone_grouped_progress(tc):
     login(tc, "admin")
 
 
-@needs_query_module
 def test_regression_ticket5602(tc):
     """Test for regression of https://trac.edgewall.org/ticket/5602"""
     # Create a set of tickets, and assign them all to a milestone
@@ -396,7 +390,6 @@ def test_regression_ticket5602(tc):
     tc.go("/roadmap")
     tc.follow(milestone)
 
-    require_query_module()
     tc.follow("closed:")
     tc.find("Resolution:[ \n]+fixed")
 

@@ -8,14 +8,15 @@ The environment is that of Trac's functional tests: see
 Trac's scenarios share an environment and sometimes depend on the
 scenarios played before: such scenarios set up what they need.
 
-Not ported here, as they are about other pages (see the report of chunk 6):
-the reports (``TestNewReport``, ``TestReportRealmDecoration``,
-``TestReportDynamicVariables``, ``TestReportSorting``,
-``RegressionTestTicket5930``, ``11176``, ``11590``, ``12919``) and the query
-(``TestTicketQueryOrClause``, ``RegressionTestRev5994``, ``7821group``,
-``7821var``), chunk 7; the roadmap, the milestones and the ticket admin
+Not here, as they are about other pages: the reports (``TestNewReport``,
+``TestReportRealmDecoration``, ``TestReportDynamicVariables``,
+``TestReportSorting``, ``RegressionTestTicket5930``, ``11176``, ``11590``,
+``12919``) and the query (``TestTicketQueryOrClause``,
+``RegressionTestRev5994``, ``7821group``, ``7821var``) are in
+`test_functional_query`; the roadmap, the milestones and the ticket admin
 panels (``TestMilestone*``, ``RegressionTestTicket5602``, ``6912a``,
-``6912b``, ``8247``, ``8861``, ``10010``, ``11028``), chunk 8.
+``6912b``, ``8247``, ``8861``, ``10010``, ``11028``) in
+`test_functional_milestone` and `test_functional_admin`.
 
 Deviations from Trac's scenarios:
 
@@ -56,11 +57,6 @@ from .web_ui_helpers import (
 )
 
 pytestmark = pytest.mark.django_db
-
-QUERY_MODULE = (
-    "needs the query module (chunk 7): without it, the values of the ticket "
-    "fields are not links to queries, and there is no query to navigate in"
-)
 
 
 @pytest.fixture(autouse=True)
@@ -405,7 +401,6 @@ def test_ticket_history_invalid_comment_version(tester, tc):
         tc.find("Version 0")
 
 
-@pytest.mark.xfail(strict=True, reason=QUERY_MODULE)
 def test_ticket_query_links(tester, tc):
     """Test ticket query links"""
     count = 3
@@ -438,7 +433,6 @@ def test_ticket_query_links(tester, tc):
     tc.find('class="missing">Next Ticket &rarr;')
 
 
-@pytest.mark.xfail(strict=True, reason=QUERY_MODULE)
 def test_ticket_query_links_query_module_disabled(tester, tc):
     """Ticket query links should not be present when the QueryModule
     is disabled."""
@@ -554,7 +548,6 @@ def test_ticket_custom_field_text_area_wiki_format(tester, tc):
     tc.find(rf'<td colspan="3" headers="h_newfield">\s*{wiki}\s*</td>')
 
 
-@pytest.mark.xfail(strict=True, reason=QUERY_MODULE)
 def test_ticket_custom_field_text_reference_format(tester, tc):
     """Test custom text field with `reference` format.
     Its contents are treated as a single value
@@ -572,7 +565,6 @@ def test_ticket_custom_field_text_reference_format(tester, tc):
     tc.find(rf'<td headers="h_newfield">\s*{querylink}\s*</td>')
 
 
-@pytest.mark.xfail(strict=True, reason=QUERY_MODULE)
 def test_ticket_custom_field_text_list_format(tester, tc):
     """Test custom text field with `list` format.
     Its contents are treated as a space-separated list of values
@@ -593,7 +585,6 @@ def test_ticket_custom_field_text_list_format(tester, tc):
     tc.find(rf'<td headers="h_newfield">\s*{querylinks}\s*</td>')
 
 
-@pytest.mark.xfail(strict=True, reason=QUERY_MODULE)
 def test_regression_ticket10828(tester, tc):
     """Test for regression of https://trac.edgewall.org/ticket/10828
     Rendered property changes should be described as lists of added and
@@ -935,7 +926,6 @@ def test_regression_ticket11996(tester, tc):
     tc.notfind('<option value="milestone3" selected="selected">')
 
 
-@pytest.mark.xfail(strict=True, reason=QUERY_MODULE)
 def test_regression_ticket12801(tester, tc):
     """Textarea fields with plain format preserve newlines.
     Test for regression https://trac.edgewall.org/ticket/12801

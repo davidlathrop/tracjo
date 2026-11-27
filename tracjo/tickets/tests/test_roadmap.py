@@ -13,6 +13,7 @@ from django.http import HttpResponseRedirect
 from django.urls import resolve
 
 from tracjo.attachments.models import Attachment
+from tracjo.core.components import registry
 from tracjo.core.config import config
 from tracjo.core.resource import (
     Resource,
@@ -764,7 +765,10 @@ def test_milestone_page_grouped_by(default_data, client):
     html = client.get("/milestone/milestone1").content.decode()
     assert "<h1>Milestone milestone1</h1>" in html
     assert '<option selected="selected" value="component">Component</option>' in html
-    assert '<a href="">component1</a>' in html
+    assert (
+        '<a href="/query?component=component1&amp;group=status&amp;'
+        'milestone=milestone1">component1</a>'
+    ) in html
     assert '<p class="percent">0 / 1</p>' in html
     assert '<p class="percent">1 / 1</p>' in html
     assert '<link rel="next" href="/milestone/milestone2"' in html
@@ -776,27 +780,22 @@ def test_milestone_page_grouped_by(default_data, client):
 
 
 def test_milestone_stats_data_without_query_module(default_data):
-    """The links of the progress bars lead to the query module, which is
-    not there before chunk 7."""
+    """The links of the progress bars lead to the query module, and there
+    are none when it is disabled."""
     req = MockRequest()
     stat = TicketGroupStats("ticket status", "tickets")
     stat.add_interval("closed", 1, {"status": ["closed"]}, "closed", True)
     data = milestone_stats_data(req, stat, "milestone1")
     assert data["stats"] is stat
-    if resolve_or_none("/query") is None:
-        assert data["stats_href"] is None
-        assert data["interval_hrefs"] == [None]
-    else:
-        assert data["stats_href"] == "/query?group=status&milestone=milestone1"
+    assert data["stats_href"] == "/query?group=status&milestone=milestone1"
+    assert data["interval_hrefs"] == [
+        "/query?group=status&milestone=milestone1&status=closed"
+    ]
 
-
-def resolve_or_none(path):
-    from django.urls import Resolver404
-
-    try:
-        return resolve(path)
-    except Resolver404:
-        return None
+    registry.disable_component("tracjo.tickets.query.QueryModule")
+    data = milestone_stats_data(req, stat, "milestone1")
+    assert data["stats_href"] is None
+    assert data["interval_hrefs"] == [None]
 
 
 def test_grouped_stats_data(default_data):

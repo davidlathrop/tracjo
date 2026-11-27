@@ -36,14 +36,9 @@ from tracjo.web.api import HTTPBadRequest
 from tracjo.web.chrome import Chrome
 
 from .helpers import db_query
-from .web_ui_helpers import data_of, make_request, process_request, query_module
+from .web_ui_helpers import data_of, make_request, process_request
 
 pytestmark = pytest.mark.django_db
-
-QUERY_MODULE = (
-    "needs the query module (chunk 7): without it, the values of the ticket "
-    "fields are not links to queries, as in Trac when QueryModule is disabled"
-)
 
 
 @pytest.fixture(autouse=True)
@@ -210,7 +205,6 @@ def test_ticket_module_as_default_handler(env):
     assert name == "newticket"
 
 
-@pytest.mark.xfail(strict=True, reason=QUERY_MODULE)
 def test_reporter_and_owner_full_name_is_displayed(env, insert_users):
     """Full name of reporter and owner are used in ticket properties."""
     insert_users([("user1", "User One", ""), ("user2", "User Two", "")])
@@ -232,7 +226,6 @@ def test_reporter_and_owner_full_name_is_displayed(env, insert_users):
     )
 
 
-@pytest.mark.xfail(strict=True, reason=QUERY_MODULE)
 def test_version_release_date_displayed(env):
     """Version release date is shown in ticket properties."""
     v1 = Version()
@@ -1195,20 +1188,17 @@ def _test_custom_field_with_ticketlink_query_option(ticketlink_query):
     assert "rendered" not in field
 
 
-@pytest.mark.xfail(strict=True, reason=QUERY_MODULE)
 def test_custom_field_custom_ticketlink_query_option(env):
     """Custom fields with default ticketlink_query."""
     ticketlink_query = "status=accepted"
     _test_custom_field_with_ticketlink_query_option(ticketlink_query)
 
 
-@pytest.mark.xfail(strict=True, reason=QUERY_MODULE)
 def test_custom_field_custom_ticketlink_query_option_none(env):
     """Custom fields with custom ticketlink_query."""
     _test_custom_field_with_ticketlink_query_option(None)
 
 
-@pytest.mark.xfail(strict=True, reason=QUERY_MODULE)
 def test_custom_field_custom_ticketlink_query_option_empty(env):
     """Custom fields with custom ticketlink_query."""
     _test_custom_field_with_ticketlink_query_option("")
@@ -1524,30 +1514,6 @@ def test_user_without_ticket_chg_milestone_can_change_milestone(
         )
         is None
     )
-
-
-# -- The query links, with a stand-in for the query module
-#
-# The expected failures above fail only for want of the query module
-# (chunk 7): with the ticket pages told that it is there, they pass.
-
-
-def test_reporter_and_owner_links_with_query_module(env, insert_users, monkeypatch):
-    query_module(monkeypatch)
-    test_reporter_and_owner_full_name_is_displayed(env, insert_users)
-
-
-def test_version_release_date_with_query_module(env, monkeypatch):
-    query_module(monkeypatch)
-    test_version_release_date_displayed(env)
-
-
-@pytest.mark.parametrize("ticketlink_query", ["status=accepted", None, ""])
-def test_custom_field_ticketlink_query_with_query_module(
-    env, monkeypatch, ticketlink_query
-):
-    query_module(monkeypatch)
-    _test_custom_field_with_ticketlink_query_option(ticketlink_query)
 
 
 # -- What Trac only checks with its functional tests, or not at all

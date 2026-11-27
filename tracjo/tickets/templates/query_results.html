@@ -1,0 +1,191 @@
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Generate table containing ticket query results.
+
+  Arguments:
+
+  - groups    - a list of (value, results) pairs, where:
+                 value     - is the value shared by all results in this group
+                 results   - is the list of corresponding tickets
+
+  - headers   - a sequence of header structure:
+                 .name     - field name for this header
+                 .label    - what to display for this header
+
+  - fields    - dict of field name to field structure:
+                 .label    - field label
+
+  - query     - the actual Query instance used to perform the query
+{% endcomment %}{% load i18n trac wiki query %}
+<div>
+  {% if paginator.has_more_pages %}
+  {% setblock numresults %}<span class="numresults">({{ paginator.displayed_items }})</span>{% endsetblock %}
+  <h2 class="report-result">{% blocktranslate with num=numresults %}Results {{ num }}{% endblocktranslate %}</h2>
+  {% endif %}
+  {% if paginator.show_index %}{% include "page_index.html" %}{% endif %}
+
+  <table class="listing tickets">
+    {% if groups %}
+    <caption class="trac-group">
+      {% with groupname=groups.0.0 results=groups.0.1 %}
+      {% if groupname is not None %}
+      <h2 class="report-result" >
+        {% if query.group == 'owner' or query.group == 'reporter' %}
+        {% authorinfo groupname as group_value %}
+        {% else %}
+        {% setblock group_value %}{% if groupname %}{{ groupname }}{% else %}{% translate "None" %}{% endif %}{% endsetblock %}
+        {% endif %}
+        {% setblock count %}<span class="numrows">
+      ({% ngettext '%(num)s match' '%(num)s matches' results|length %})
+    </span>{% endsetblock %}
+        {% blocktranslate trimmed with grouplabel=fields|get:query.group|get:'label' groupname=group_value %}
+        {{ grouplabel }}: {{ groupname }} {{ count }}
+        {% endblocktranslate %}
+      </h2>
+      {% endif %}
+      {% endwith %}
+    </caption>
+    {% endif %}
+    <thead class="trac-query-heading">
+      <tr class="trac-columns">
+        {% for header in headers %}
+        <th class="{% query_header_class header query %}">
+          <a title="{% query_header_title header query %}"
+             href="{{ header.href }}">{{ header.label }}</a>
+        </th>
+        {% endfor %}
+      </tr>
+    </thead>
+
+    {% for groupname, results in groups %}
+    {% if not forloop.first %}
+    <tbody class="trac-query-heading">
+      {% if groupname is not None %}
+      <tr class="trac-group">
+        <td class="trac-colspan" colspan="{{ headers|length }}">
+          <h2 class="report-result" >
+            {% if query.group == 'owner' or query.group == 'reporter' %}
+            {% authorinfo groupname as group_value %}
+            {% else %}
+            {% setblock group_value %}{% if groupname %}{{ groupname }}{% else %}{% translate "None" %}{% endif %}{% endsetblock %}
+            {% endif %}
+            {% setblock count %}<span class="numrows">
+      ({% ngettext '%(num)s match' '%(num)s matches' results|length %})
+    </span>{% endsetblock %}
+            {% blocktranslate trimmed with grouplabel=fields|get:query.group|get:'label' groupname=group_value %}
+            {{ grouplabel }}: {{ groupname }} {{ count }}
+            {% endblocktranslate %}
+          </h2>
+        </td>
+      </tr>
+      {% endif %}
+      <tr class="trac-columns">
+        {% for header in headers %}
+        <th class="{% query_header_class header query %}">
+          <a title="{% query_header_title header query %}"
+             href="{{ header.href }}">{{ header.label }}</a>
+        </th>
+        {% endfor %}
+      </tr>
+    </tbody>
+    {% endif %}
+    <tbody class="trac-query-results">
+      {% if not results %}
+      <tr class="even">
+        <td class="trac-colspan" colspan="{{ headers|length }}">{% translate "No tickets found" %}</td>
+      </tr>
+      {% endif %}
+      {% for result in results %}
+      {% ticket_context context result.id as ticket_context %}
+      {% if 'TICKET_VIEW' in perm|on:ticket_context.resource %}
+      <tr class="{% query_row_class result forloop.counter0 %}">
+        {% for header in headers %}
+        {% with name=header.name value=result|get:header.name %}
+        {% if name == 'id' %}
+        <td class="id"><a href="{{ result.href }}" title="{% translate 'View ticket' %}"{% if result.status == 'closed' %} class="closed"{% endif %}>#{{ result.id }}</a></td>
+        {% else %}
+        <td class="{{ name }}">
+          {% if name == 'summary' %}
+          <a href="{{ result.href }}" title="{% translate 'View ticket' %}">{{ value }}</a>
+          {% elif header.field.type == 'time' %}
+          {% pretty_dateinfo value header.field.format dateonly=True %}
+          {% elif header.field.type == 'checkbox' %}
+          {% if value %}{% translate "yes" %}{% else %}{% translate "no" %}{% endif %}
+          {% elif name == 'reporter' %}
+          {% authorinfo value %}
+          {% elif name == 'cc' %}
+          {% format_emails_in ticket_context value %}
+          {% elif name == 'owner' and value %}
+          {% authorinfo value %}
+          {% elif name == 'milestone' and value %}
+          {% realm_link 'milestone' value 'compact' %}
+          {% elif header.field.type == 'text' and header.field.format == 'wiki' %}
+          {% wiki_to_oneliner ticket_context value %}
+          {% elif header.field.type == 'textarea' and header.field.format == 'wiki' %}
+          {% wiki_to_html ticket_context value %}
+          {% elif header.field.type == 'textarea' %}
+          {% for line in value|splitlines %}
+          {% if not forloop.first %}
+          <br />
+          {% endif %}
+          {{ line }}
+          {% endfor %}
+          {% else %}
+          {{ value }}
+          {% endif %}
+        </td>
+        {% endif %}
+        {% endwith %}
+        {% endfor %}
+      </tr>
+      {% if ticket_context.resource in context %}
+      <tr class="fullrow">
+        <td class="trac-colspan" colspan="{{ headers|length }}">
+          <p class="meta"><em>{% translate "(this ticket)" %}</em></p>
+        </td>
+      </tr>
+      {% else %}
+      {% for r in row %}
+      {% with value=result|get:r field=fields|get:r %}
+      {% if value %}
+      <tr class="fullrow">
+        <th class="meta">{% if field %}{{ field.label }}{% else %}{{ r|default:'none' }}{% endif %}</th>
+        <td class="trac-colspan" colspan="{{ headers|length|add:-1 }}">
+          {% if field.format == 'wiki' %}
+          {% wiki_to_html ticket_context value %}
+          {% else %}
+          {% for line in value|splitlines %}
+          {% if not forloop.first %}
+          <br />
+          {% endif %}
+          {{ line }}
+          {% endfor %}
+          {% endif %}
+        </td>
+      </tr>
+      {% endif %}
+      {% endwith %}
+      {% endfor %}
+      {% endif %}
+      {% endif %}
+      {% endfor %}
+      {% if forloop.last and last_group_is_partial %}
+      <tr>
+        <td class="trac-colspan" colspan="{{ headers|length }}">
+          <i>{% translate "(more results for this group on next page)" %}</i>
+        </td>
+      </tr>
+      {% endif %}
+    </tbody>
+    {% endfor %}
+  </table>
+  {% if paginator.show_index %}{% include "page_index.html" %}{% endif %}
+</div>

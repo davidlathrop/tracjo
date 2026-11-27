@@ -78,11 +78,9 @@ from .roadmap_helpers import (
     logout,
     make_browser,
     needs_ticket_pages,
-    needs_ticket_pages_and_query_module,
     permission_policies,
     random_unique_camel,
     remove_config,
-    require_query_module,
     revoke_perm,
     set_config,
 )
@@ -1110,7 +1108,7 @@ def test_admin_version_default(tc):
     )
 
 
-@needs_ticket_pages_and_query_module
+@needs_ticket_pages
 def test_ticket_default_values(tc):
     """Test for regression of https://trac.edgewall.org/ticket/10772"""
 
@@ -1163,8 +1161,6 @@ def test_ticket_default_values(tc):
 
         find_prop("component")
         find_prop("milestone")
-        # The values of the fields are links to queries.
-        require_query_module()
         find_prop("priority", "major")
         find_prop("version")
 

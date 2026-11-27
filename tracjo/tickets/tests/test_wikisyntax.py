@@ -6,7 +6,6 @@ field from the configuration: both are restored after every test here.
 """
 # ruff: noqa: E501 - the test data is kept as it is in Trac
 
-import re
 from datetime import timedelta
 
 import pytest
@@ -19,11 +18,6 @@ from tracjo.utils.datefmt import datetime_now, format_datetime, pretty_timedelta
 from tracjo.wiki.testing import run_wikisyntax_test, wikisyntax_test_cases
 
 pytestmark = pytest.mark.django_db
-
-
-def _titles(data):
-    """The titles of the tests in `data`."""
-    return re.findall(r"^={30} (.*)$", data, re.MULTILINE)
 
 
 TICKET_TEST_CASES = """
@@ -209,23 +203,8 @@ trac:report:1
 ------------------------------
 """
 
-#: The tests of the report syntax that need the report module.
-REPORT_XFAIL = dict.fromkeys(
-    [
-        "report link shorthand form",
-        "escaping the above",
-        "report link with non-digits",
-        "InterTrac for reports",
-    ],
-    "needs the report module (ReportModule, chunk 7): the {N} and report: syntax",
-)
-
 
 def report_setup(tc):
-    # The ``report`` table comes with the report module (chunk 7).
-    if "report" not in connection.introspection.table_names():
-        return
-
     def create_report(tc, id):
         with connection.cursor() as cursor:
             cursor.execute(
@@ -449,11 +428,6 @@ New tickets: <span><a class="new" href="/ticket/2" title="This is another summar
 ------------------------------
 """
 
-QUERY_REASON = (
-    "needs the query module (QueryModule, chunk 7): the query: link resolver "
-    "and the [[TicketQuery]] macro"
-)
-
 
 def query2_setup(tc):
     insert_ticket(reporter="santa", summary="This is the summary", status="new")
@@ -579,22 +553,10 @@ def comment_setup(tc):
 
 CASES = [
     *wikisyntax_test_cases(TICKET_TEST_CASES, ticket_setup, __file__),
-    *wikisyntax_test_cases(
-        REPORT_TEST_CASES, report_setup, __file__, xfail=REPORT_XFAIL
-    ),
+    *wikisyntax_test_cases(REPORT_TEST_CASES, report_setup, __file__),
     *wikisyntax_test_cases(MILESTONE_TEST_CASES, milestone_setup, __file__),
-    *wikisyntax_test_cases(
-        QUERY_TEST_CASES,
-        ticket_setup,
-        __file__,
-        xfail=dict.fromkeys(_titles(QUERY_TEST_CASES), QUERY_REASON),
-    ),
-    *wikisyntax_test_cases(
-        QUERY2_TEST_CASES,
-        query2_setup,
-        __file__,
-        xfail=dict.fromkeys(_titles(QUERY2_TEST_CASES), QUERY_REASON),
-    ),
+    *wikisyntax_test_cases(QUERY_TEST_CASES, ticket_setup, __file__),
+    *wikisyntax_test_cases(QUERY2_TEST_CASES, query2_setup, __file__),
     *wikisyntax_test_cases(
         COMMENT_TEST_CASES, comment_setup, __file__, context=("ticket", 2)
     ),

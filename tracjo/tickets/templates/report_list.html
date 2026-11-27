@@ -1,0 +1,168 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2009-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac wiki ticket query %}
+
+{% block title %}{% translate "Available Reports" %} {{ block.super }}{% endblock title %}
+
+{% block head %}
+{{ block.super }}
+    <script>
+      jQuery(function($){
+        $("span.foldable").enableFolding(true);
+        $("#trac-toggle-description").click(function() {
+          if ($(this).checked())
+            $("div.description").parent().removeClass("collapsed");
+          else
+            $("div.description").parent().addClass("collapsed");
+        });
+      });
+    </script>
+{% endblock head %}
+
+{% block content %}
+    <div id="content" class="report">
+
+      <h1>{% translate "Available Reports" %}</h1>
+
+      <form id="prefs" method="get" action="{{ req.path }}">
+        <div>
+          <input id="trac-toggle-description" type="checkbox"/>
+          <label for="trac-toggle-description">{% translate "Show Descriptions" %}</label>
+        </div>
+      </form>
+
+      <div id="description"></div>
+
+      <div class="reports">
+        {% if saved_query_href %}
+        <div>
+          <form method="post" action="{% href 'report' %}">
+            <div class="inlinebuttons">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="clear"/>
+              <input type="submit" value="{% captioned_button 'x' 'Clear' %}"
+                     title="{% translate 'Forget last query' %}" class="trac-delete"/>
+            </div>
+          </form>
+          <h3>
+            <a href="{{ saved_query_href }}">
+              <em>{% translate "Return to Last Query" %}</em>
+            </a>
+          </h3>
+          <span class="foldable"></span>
+          <div class="description">
+            <p>
+              {% blocktranslate trimmed %}
+              Continue browsing through the current list of results,
+              from the last selected report or custom query.
+              {% endblocktranslate %}
+            </p>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if query_href %}
+        <div>
+          <h3><a href="{{ query_href }}"><em>{% translate "New Custom Query" %}</em></a></h3>
+          <span class="foldable"></span>
+          <div class="description">
+            <p>
+              {% blocktranslate trimmed %}
+              Compose a new ticket query by selecting filters and
+              columns to display.
+              {% endblocktranslate %}
+            </p>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if reports %}
+        <h2>{% translate "SQL reports and saved custom queries" %}
+          {% if sort == 'report' %}
+          {% setblock a_identifier %}<a class="{% if asc %}asc{% else %}desc{% endif %}" href="{% if asc %}{% href 'report' sort='report' asc='0' %}{% else %}{% href 'report' sort='report' asc='1' %}{% endif %}">{% translate "Identifier" %}</a>{% endsetblock %}
+          {% else %}
+          {% setblock a_identifier %}<a href="{% href 'report' sort='report' asc='1' %}">{% translate "Identifier" %}</a>{% endsetblock %}
+          {% endif %}
+          {% if sort == 'title' %}
+          {% setblock a_title %}<a class="{% if asc %}asc{% else %}desc{% endif %}" href="{% if asc %}{% href 'report' sort='title' asc='0' %}{% else %}{% href 'report' sort='title' asc='1' %}{% endif %}">{% translate "Title" %}</a>{% endsetblock %}
+          {% else %}
+          {% setblock a_title %}<a href="{% href 'report' sort='title' asc='1' %}">{% translate "Title" %}</a>{% endsetblock %}
+          {% endif %}
+          <span id="trac-sort-order">
+            {% blocktranslate trimmed %}
+            Sort by: {{ a_identifier }} {{ a_title }}
+            {% endblocktranslate %}
+          </span>
+        </h2>
+
+        {% for id, title, description, can_edit, can_delete in reports %}
+        <div>
+          {% if can_delete %}
+          <form method="get" action="{% href 'report' id %}">
+            <div class="inlinebuttons">
+              <input type="hidden" name="action" value="delete"/>
+              <input type="submit" value="{% captioned_button '–' 'Delete' %}"
+                     title="{% translate 'Delete report' %}" class="trac-delete"/>
+            </div>
+          </form>
+          {% endif %}
+          {% if can_edit %}
+          <form method="get" action="{% href 'report' id %}">
+            <div class="inlinebuttons">
+              <input type="hidden" name="action" value="edit"/>
+              <input type="submit" value="{% captioned_button '✎' 'Edit' %}"
+                     title="{% translate 'Edit report' %}"/>
+            </div>
+          </form>
+          {% endif %}
+          <h3>
+            <a title="{% translate 'View report' %}" href="{% href 'report' id %}">
+              {% if sort == 'title' %}
+              {{ title }} <em>{{ '{' }}{{ id }}}</em>
+              {% else %}
+              <em>{{ '{' }}{{ id }}}</em> {{ title }}
+              {% endif %}
+            </a>
+          </h3>
+          <span class="foldable"></span>
+          {% if description %}
+          <div class="description">
+            {% child_context context 'report' id as report_context %}
+            {% wiki_to_html report_context description %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <p>{% translate "No reports available." %}</p>
+        {% endif %}
+      </div>
+
+      {% if 'REPORT_CREATE' in perm|on:'report' %}
+      <div class="buttons">
+        <form action="{{ req.path }}" method="get" id="create_report">
+          <div>
+            <input type="hidden" name="action" value="new"/>
+            <input type="submit" value="{% translate 'Create new report' %}"/>
+          </div>
+        </form>
+      </div>
+      {% endif %}
+
+      {% wikihelp 'TracReports' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using and creating reports.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+    {{ block.super }}
+{% endblock content %}

@@ -26,7 +26,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 4 | Mimeview and attachments | done |
 | 5 | Wiki app: pages, history, diff, rename, built-in macros, import/export | done |
 | 6 | Ticket core: models, custom fields, workflow, ticket pages | done |
-| 7 | Query, reports, batch modify | in progress |
+| 7 | Query, reports, batch modify | done |
 | 8 | Roadmap, milestones, ticket admin panels | done |
 | 9 | Site modules: timeline, search, preferences, about, general admin panels | done |
 | 10 | Notifications | done |
@@ -295,10 +295,7 @@ ported code must take into account:
   test_formatter.py`).
 - Tests that need modules not ported yet are strict expected failures
   (`xfail(strict=True)`), which fail loudly once the module lands: remove
-  the marker then. Find them all with `grep -rn "xfail" tracjo`; most wait
-  for the query module and the reports (chunk 7): the query links of the
-  ticket pages, the report and query cases of `tracjo/tickets/tests/
-  test_wikisyntax.py`, three milestone scenarios.
+  the marker then. Find them all with `grep -rn "xfail" tracjo`.
 - Stand-ins defined in test fixtures, to replace when the real component
   lands: a component declaring `TICKET_BATCH_MODIFY` (chunk 7) and a
   one-rule `AuthzPolicy` (chunk 13), in `tracjo/tickets/tests/`; a
@@ -338,12 +335,13 @@ ported code must take into account:
   renamed, ticket deleted, milestone deleted or renamed. Bulk deletes
   through a queryset send no signal and leave the attachments behind:
   delete tickets and milestones one by one.
-- Query and reports (chunk 7) must provide `tracjo.tickets.query.QueryModule`
-  at exactly that path: the ticket pages and the roadmap link field values
-  and progress bars to queries only when it exists and is enabled. The query
-  writes the session keys `query_tickets` (space-separated ids) and
-  `query_href` to `request.prefs`, which the ticket pages read for their
-  prev/next links.
+- Reports run user-written SQL, and `Query` builds SQL as Trac does: both go
+  through `tracjo/tickets/sql.py`, which writes Trac's SQL for each backend
+  (quoting, `CAST`, concatenation, `LIKE`/`ILIKE`, MySQL collations). Only
+  SQLite has run it; PostgreSQL and MySQL are untested.
+- The importer of Trac environments (chunk 14) must keep report ids (they
+  are in URLs and `{N}` links) and reset the PostgreSQL sequence of the
+  `report` table afterwards.
 - The commit ticket updater (chunk 13) sends its notifications with
   `NotificationSystem().notify(TicketChangeEvent("changed", ticket, when,
   author, comment))`, as `TicketModule._notify` does.
@@ -359,7 +357,8 @@ ported code must take into account:
   `tracjo/web/templatetags/trac.py`: `zip_with` and `capitalize`
   (`tracjo/tickets/templatetags/roadmap.py`), `utimestamp`,
   `chrome_info_script`, `captioned_button` and `warnings`
-  (`tracjo/tickets/templatetags/ticket.py`).
+  (`tracjo/tickets/templatetags/ticket.py`), `splitlines`, `item` and
+  `child_context` (`tracjo/tickets/templatetags/query.py`).
 - Management commands report errors as `AdminCommandError: <message>` with
   exit status 1 (`SubcommandCommand`); `trac-admin` prints the exception
   class (`ResourceNotFound: ...`) and exits with status 2. Chunk 14 should

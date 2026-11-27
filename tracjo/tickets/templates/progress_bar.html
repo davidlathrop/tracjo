@@ -1,4 +1,4 @@
-{% comment %} Copyright (C) 2010-2023 Edgewall Software
+{% load mimeview %}{% trimblocks %}{% comment %} Copyright (C) 2010-2023 Edgewall Software
 
   This software is licensed as described in the file COPYING, which
   you should have received as part of this distribution. The terms
@@ -21,6 +21,7 @@
    - stats_href=None: link associated to the total
 {% endcomment %}
 {% load i18n trac roadmap %}
+
   <table class="progress"{% if style %} style="{{ style }}"{% endif %}>
     <tr>
       {% for interval, href in stats.intervals|with_hrefs:interval_hrefs %}

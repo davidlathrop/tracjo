@@ -33,7 +33,6 @@ __all__ = [
     "internal_error",
     "make_request",
     "process_request",
-    "query_module",
     "regex_owned_by",
     "render",
     "set_config",
@@ -88,16 +87,49 @@ def regex_owned_by(username):
     return f"(Owned by:(<[^>]*>|\\n| )*{username})"
 
 
-def query_module(monkeypatch):
-    """Have the ticket pages behave as if the query module (chunk 7) were
-    there and enabled: the values of the fields become links to queries."""
-    monkeypatch.setattr("tracjo.tickets.web_ui._query_module_enabled", lambda: True)
-
-
 class Form(_Form):
     """A form of the current page. A form sent with ``GET`` to an action
     with a fragment (``action="#comment"``) goes to the URL of the action
-    with the query, then the fragment, as in a browser."""
+    with the query, then the fragment, as in a browser.
+
+    As with twill's ``formvalue``, the value ``+value`` or ``-value`` given
+    to a group of checkboxes checks or unchecks the one of that value and
+    leaves the others as they are."""
+
+    def __init__(self, browser, form):
+        super().__init__(browser, form)
+        self.toggles = {}
+
+    def set(self, name, value):
+        field = self.field(name)
+        if (
+            field.get("type") == "checkbox"
+            and isinstance(value, str)
+            and value[:1] in ("+", "-")
+        ):
+            self.toggles.setdefault(field["name"], {})[value[1:]] = value[0] == "+"
+            return
+        super().set(name, value)
+
+    def data(self, button=None):
+        if not self.toggles:
+            return super().data(button)
+        fields = []
+        for field in self.fields:
+            toggles = self.toggles.get(field.get("name"), {})
+            checked = toggles.get(field.get("value", "on"))
+            if field.get("type") == "checkbox" and checked is not None:
+                field = dict(field)
+                if checked:
+                    field["checked"] = "checked"
+                else:
+                    field.pop("checked", None)
+            fields.append(field)
+        saved, self.fields = self.fields, fields
+        try:
+            return super().data(button)
+        finally:
+            self.fields = saved
 
     def submit(self, button=None):
         if self.attrs.get("method", "get").lower() == "post":
