@@ -46,7 +46,7 @@
         <select id="pygment_theme" name="style">
           <option value="">{% blocktranslate with default=default_style.title %}Default: {{ default }}{% endblocktranslate %}</option>
           {% for style in styles %}
-          <option value="{{ style }}"{% if selection == style %} selected="selected"{% endif %}>{{ style.title }}</option>
+          <option{% if selection == style %} selected="selected"{% endif %} value="{{ style }}">{{ style.title }}</option>
           {% endfor %}
         </select>
       </label>

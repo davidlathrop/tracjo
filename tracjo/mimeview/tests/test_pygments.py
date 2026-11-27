@@ -612,7 +612,7 @@ def test_preference_panel_template(renderer, req, prefs_template):
     assert "<head/>" in html
     assert "window.switchStyleSheet = function(title) {" in html
     assert '<option value="">Default: Trac</option>' in html
-    assert '<option value="emacs" selected="selected">Emacs</option>' in html
+    assert '<option selected="selected" value="emacs">Emacs</option>' in html
     assert '<option value="trac">Trac</option>' in html
     assert html.count("<option") == len(data["styles"]) + 1
     assert (

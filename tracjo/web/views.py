@@ -13,6 +13,7 @@ from django.template import loader
 from django.views.decorators.csrf import requires_csrf_token
 
 from tracjo.core.exceptions import TracBaseError
+from tracjo.core.loader import get_plugin_info
 from tracjo.core.sysinfo import get_system_info
 from tracjo.utils.html import find_element, tag
 from tracjo.utils.translation import _, tag_
@@ -176,6 +177,24 @@ def server_error(request):
         try:
             data["system_info"] = get_system_info()
             data["interface"] = Chrome().get_interface_customization_files()
+            plugins = [
+                p
+                for p in get_plugin_info()
+                if any(
+                    c["enabled"]
+                    for m in p["modules"].values()
+                    for c in m["components"].values()
+                )
+            ]
+            # The report of the error for the admin Trac, with what
+            # administrators see (Trac's description for them).
+            data["description"] = _admin_error_description(
+                request,
+                data["traceback"],
+                data["system_info"],
+                plugins,
+                data["interface"],
+            )
         except Exception:
             log.exception("Error while collecting the system information")
     elif exc is not None:
@@ -183,12 +202,67 @@ def server_error(request):
     return _render_error(request, data, 500)
 
 
+def _request_args_text(request):
+    try:
+        return pformat(dict(request.args))
+    except Exception:
+        return ""
+
+
+def _admin_error_description(request, tb_text, system_info, plugins, interface):
+    """Return the text of a ticket reporting the error, with the system
+    information that administrators see, as Trac writes it."""
+    na = _("N/A")
+    bold_code = "|| '''`%s`''' || `%s` ||\n"
+    sys_info = "".join(
+        bold_code % (name, value.replace("\n", "` [[br]] `") if value else na)
+        for name, value in system_info
+    )
+    enabled_plugins = "".join(
+        bold_code % (p["name"], p["version"] or na) for p in plugins
+    )
+    interface_files = "".join(
+        "|| **{}** || {} ||\n".format(kind, ", ".join(f"`{f}`" for f in files))
+        for kind, files in sorted(interface.items())
+    )
+    return _(
+        "==== How to Reproduce\n"
+        "\n"
+        "While doing a %(method)s operation on `%(path_info)s`, "
+        "Trac issued an internal error.\n"
+        "\n"
+        "''(please provide additional details here)''\n"
+        "\n"
+        "Request parameters:\n"
+        "{{{\n"
+        "%(req_args)s\n"
+        "}}}\n"
+        "\n"
+        "User agent: `#USER_AGENT#`\n"
+        "\n"
+        "==== System Information\n"
+        "%(sys_info)s\n"
+        "==== Enabled Plugins\n"
+        "%(enabled_plugins)s\n"
+        "==== Interface Customization\n"
+        "%(interface_customization)s\n"
+        "==== Python Traceback\n"
+        "{{{\n"
+        "%(traceback)s}}}"
+    ) % {
+        "method": request.method,
+        "path_info": request.path_info,
+        "req_args": _request_args_text(request),
+        "sys_info": sys_info,
+        "enabled_plugins": enabled_plugins,
+        "interface_customization": interface_files,
+        "traceback": tb_text,
+    }
+
+
 def _error_description(request, exc_type, exc, tb):
     """Return the text of a ticket reporting the error to the administrators."""
-    try:
-        args = pformat(dict(request.args))
-    except Exception:
-        args = ""
+    args = _request_args_text(request)
     return _(
         "==== How to Reproduce\n"
         "\n"

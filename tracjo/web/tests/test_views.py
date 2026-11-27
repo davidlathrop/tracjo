@@ -339,13 +339,6 @@ def test_internal_error_for_admin():
     assert "a ticket at the admin Trac to report" not in html
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="error.html does not offer administrators the form creating a "
-    "ticket in the admin Trac (Trac's 'This is probably a local installation "
-    "issue. You should create a ticket at the admin Trac to report the "
-    'issue.\' with action="{admin_trac_url}/newticket#")',
-)
 def test_internal_error_with_admin_trac_url_for_admin():
     response = raise_exception(admin=True, admin_trac_url="http://example.org/admin")
     html = text(response)
@@ -354,6 +347,14 @@ def test_internal_error_with_admin_trac_url_for_admin():
     assert "This is probably a local installation issue." in html
     assert "a ticket at the admin Trac to report" in html
     assert ' action="http://example.org/admin/newticket#"' in html
+    # The report carries what administrators see, as Trac's does.
+    description = html.split('<textarea name="description"', 1)[1]
+    description = description.split("</textarea>", 1)[0]
+    assert "==== System Information" in description
+    assert "`Django`" in description
+    assert "==== Enabled Plugins" in description
+    assert "==== Python Traceback" in description
+    assert "Traceback (most recent call last):" in description
 
 
 def test_internal_error_without_admin_trac_url_for_admin():

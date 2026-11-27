@@ -72,7 +72,26 @@
       <p>{% translate "The action that triggered the error was:" %}</p>
       <pre>{{ request.method }}: {{ request.path_info }}</pre>
       {% else %}
+      {% if project.admin_href and project.admin_trac_url != '.' and description %}
+      <form class="newticket" method="get" action="{{ project.admin_trac_url }}/newticket#">
+        <p>
+          {% setblock create_a_ticket %}
+          <input type="hidden" name="summary" value="{{ message }}" />
+          <textarea name="description" rows="3" cols="10">{{ description }}</textarea>
+          <span class="inlinebuttons">
+            <input type="submit" name="create" value="{% translate 'Create' %}" />
+          </span>
+          {% endsetblock %}
+          {% blocktranslate trimmed %}
+          This is probably a local installation issue. You should
+          {{ create_a_ticket }} a ticket at the admin Trac to report the
+          issue.
+          {% endblocktranslate %}
+        </p>
+      </form>
+      {% else %}
       <p>{% translate "This is probably a local installation issue." %}</p>
+      {% endif %}
       {% if traceback %}
       <h2>{% translate "Python Traceback" %}</h2>
       <div id="traceback">
