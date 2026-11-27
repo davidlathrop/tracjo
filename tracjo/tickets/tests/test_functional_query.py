@@ -1,7 +1,7 @@
 """The scenarios of ``trac/ticket/tests/functional/main.py`` that are about
 the custom query and the reports, played with Django's test client through
-the browser of `web_ui_helpers` (real CSRF checks, forms filled in and sent
-as a browser does): ``TestTicketQueryOrClause``, ``RegressionTestRev5994``,
+the browser of `tracjo.web.testing` (real CSRF checks, forms filled in and
+sent as a browser does): ``TestTicketQueryOrClause``, ``RegressionTestRev5994``,
 ``RegressionTestTicket7821group``, ``7821var``, ``TestNewReport``,
 ``TestReportRealmDecoration``, ``TestReportDynamicVariables``,
 ``TestReportSorting``, ``RegressionTestTicket5930``, ``11176``, ``11590`` and
@@ -14,30 +14,24 @@ new one.
 
 Deviations from Trac's scenarios:
 
-- ``RegressionTestTicket11176`` uses a permission policy standing in for
-  tracopt's ``AuthzPolicy`` (chunk 13), with its rules given as a list of
-  sections where Trac writes an authz file.
 - Django writes ``'`` as ``&#x27;`` in HTML, where Trac writes ``&#39;``.
 """
 
-import fnmatch
 import re
 import textwrap
 
 import pytest
-from django.test import Client
 
-from tracjo.core.components import Component, registry
-from tracjo.core.config import config
-from tracjo.perm.api import IPermissionPolicy, PermissionSystem
+from tracjo.contrib.perm.testing import (
+    disable_authz_permpolicy,
+    enable_authz_permpolicy,
+)
 from tracjo.tickets.models import Ticket
 from tracjo.tickets.report import insert_default_reports
-from tracjo.utils import to_list
 from tracjo.utils.text import unicode_quote
-from tracjo.wiki.tests.test_functional import random_sentence
+from tracjo.web.testing import Browser, random_sentence
 
 from .web_ui_helpers import (
-    Browser,
     FunctionalTester,
     internal_error,
     set_config,
@@ -115,7 +109,7 @@ class QueryTester(FunctionalTester):
 @pytest.fixture
 def tester():
     """The tester, with its browser logged in as ``admin``."""
-    tester = QueryTester(Browser(Client(enforce_csrf_checks=True)))
+    tester = QueryTester(Browser())
     tester.login("admin")
     return tester
 
@@ -124,84 +118,6 @@ def tester():
 def tc(tester):
     """The browser."""
     return tester.tc
-
-
-@pytest.fixture
-def authz_policy():
-    """Enable a permission policy standing in for tracopt's ``AuthzPolicy``
-    (``enable_authz_permpolicy``): its rules are set with the returned
-    function, from the text of an authz file. As tracopt's, the policy
-    takes the first section matching the resource (``realm:id@version``,
-    with wildcards), then the first entry of that section for the user;
-    no permission listed denies them all."""
-    sections = []
-
-    def set_rules(authz_content):
-        sections.clear()
-        for line in textwrap.dedent(authz_content).strip().splitlines():
-            line = line.strip()
-            if line.startswith("["):
-                sections.append((line.strip("[]"), []))
-            elif "=" in line:
-                who, perms = (part.strip() for part in line.split("=", 1))
-                sections[-1][1].append((who, to_list(perms)))
-
-    def normalise_resource(resource):
-        def to_descriptor(resource):
-            id = resource.id
-            return "{}:{}@{}".format(
-                resource.realm or "*",
-                id if id is not None else "*",
-                resource.version or "*",
-            )
-
-        def flatten(resource):
-            if not resource:
-                return ["*:*@*"]
-            descriptor = to_descriptor(resource)
-            if not resource.realm and resource.id is None:
-                return [descriptor]
-            parent = resource.parent
-            while parent and resource.realm == parent.realm:
-                parent = parent.parent
-            if parent:
-                return [*flatten(parent), descriptor]
-            return [descriptor]
-
-        return "/".join(flatten(resource))
-
-    class AuthzPolicy(Component, IPermissionPolicy):
-        def check_permission(self, action, username, resource, perm):
-            if username and username != "anonymous":
-                valid_users = ["*", "authenticated", "anonymous", username]
-            else:
-                valid_users = ["*", "anonymous"]
-            resource_key = normalise_resource(resource)
-            permissions = None
-            for section, entries in sections:
-                glob = section if "@" in section else section + "@*"
-                if fnmatch.fnmatchcase(resource_key, glob):
-                    for who, perms in entries:
-                        if who in valid_users:
-                            permissions = perms
-                            break
-                    if permissions is not None:
-                        break
-            if permissions is None:
-                return None
-            if permissions == []:
-                return False
-            ps = PermissionSystem()
-            for permission in permissions:
-                deny = permission.startswith("!")
-                if action in ps.expand_actions([permission.lstrip("!")]):
-                    return not deny
-            return None
-
-    registry.enable_component(AuthzPolicy)
-    policies = config.get("trac", "permission_policies")
-    set_config("trac", "permission_policies", "AuthzPolicy, " + policies)
-    return set_rules
 
 
 def test_ticket_query_or_clause(tester, tc):
@@ -464,11 +380,11 @@ def test_regression_ticket5930(tester, tc):
     # up in the report?
 
 
-def test_regression_ticket11176(tester, tc, authz_policy):
+def test_regression_ticket11176(tester, tc, tmp_path):
     """Test for regression of https://trac.edgewall.org/ticket/11176
     Fine-grained permission checks should be enforced on the Report list
     page, the report pages and query pages."""
-    authz_policy(
+    enable_authz_permpolicy(
         """
         [ticket:*]
         anonymous = TICKET_VIEW
@@ -480,7 +396,8 @@ def test_regression_ticket11176(tester, tc, authz_policy):
         anonymous = REPORT_VIEW
         [report:*]
         anonymous =
-        """
+        """,
+        directory=tmp_path,
     )
     tester.go_to_front()
     tester.logout()
@@ -524,6 +441,7 @@ def test_regression_ticket11176(tester, tc, authz_policy):
             tc.find(r"<h1>Error: Forbidden</h1>")
     finally:
         tester.login("admin")
+        disable_authz_permpolicy()
 
 
 def test_regression_ticket11590(tester, tc):

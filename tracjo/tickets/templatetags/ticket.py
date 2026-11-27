@@ -15,13 +15,9 @@ from django.utils.safestring import mark_safe
 
 from tracjo.core.resource import Resource
 from tracjo.utils import as_int, datefmt
-from tracjo.utils.html import tag
-from tracjo.utils.presentation import captioned_button as _captioned_button
 from tracjo.utils.presentation import groupattr, htmlattr
 from tracjo.utils.text import empty
-from tracjo.utils.translation import gettext
 from tracjo.web.chrome import Chrome
-from tracjo.web.chrome import chrome_info_script as _chrome_info_script
 
 register = template.Library()
 
@@ -30,61 +26,6 @@ def _safe(value):
     if hasattr(value, "__html__"):
         return mark_safe(value.__html__())
     return value
-
-
-# -- generic helpers (candidates for ``tracjo/web/templatetags/trac.py``)
-
-
-@register.filter
-def utimestamp(value):
-    """Convert a datetime to microseconds since the epoch (Trac's
-    ``to_utimestamp``)."""
-    return datefmt.to_utimestamp(value)
-
-
-@register.simple_tag(takes_context=True)
-def chrome_info_script(context):
-    """Render the scripts loading the style sheets, scripts and script data
-    of the request, for a fragment of page loaded by a script (Trac's
-    ``chrome_info_script(req)``)."""
-    return _safe(_chrome_info_script(context["request"]))
-
-
-@register.simple_tag(takes_context=True)
-def captioned_button(context, symbol, text):
-    """The label of a button: the symbol, followed by the translated text
-    unless the user prefers symbols only (Trac's ``captioned_button``)."""
-    return _captioned_button(context["request"], symbol, gettext(text))
-
-
-@register.simple_tag
-def warnings(messages, id="warning", close_message=True):
-    """Render a list of warnings in a box, as Trac's ``jmacros.warnings``:
-    ``{% warnings chrome.warnings 'trac-preview-warning' close_message=False %}``.
-    """
-    if not messages:
-        return ""
-    if len(messages) == 1:
-        content = messages[0]
-    else:
-        content = tag.ul(tag.li(message) for message in messages)
-    return _safe(
-        tag.div(
-            tag.a(
-                tag.span(gettext("close")),
-                class_="trac-close-msg",
-                href="#",
-                title=gettext("Hide this warning"),
-            )
-            if close_message
-            else None,
-            tag.strong(gettext("Warning:")),
-            " ",
-            content,
-            id=id,
-            class_="warning system-message",
-        )
-    )
 
 
 # -- the ticket page

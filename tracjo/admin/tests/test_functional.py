@@ -16,10 +16,14 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 
 from tracjo.accounts.models import User
-from tracjo.core.components import Component, registry
+from tracjo.contrib.perm.testing import (
+    disable_authz_permpolicy,
+    enable_authz_permpolicy,
+)
+from tracjo.core.components import registry
 from tracjo.core.config import config
 from tracjo.core.log import LOGGER_NAME
-from tracjo.perm.api import IPermissionPolicy, PermissionSystem
+from tracjo.perm.api import PermissionSystem
 from tracjo.perm.models import PermissionRule
 from tracjo.utils.text import unicode_to_base64
 
@@ -57,26 +61,6 @@ def admin(client):
     return user
 
 
-@pytest.fixture
-def resource_policy():
-    """A permission policy granting permissions on resources, as Trac's
-    authz policy does in its functional tests. Returns its rules, a dict
-    mapping `(realm, id)` to `{username: action}`."""
-    rules = {}
-
-    class ResourcePolicy(Component, IPermissionPolicy):
-        def check_permission(self, action, username, resource, perm):
-            if resource is not None:
-                granted = rules.get((resource.realm, resource.id), {})
-                if granted.get(username) == action:
-                    return True
-            return None
-
-    registry.enable_component(ResourcePolicy)
-    set_config("trac", "permission_policies", "ResourcePolicy, DefaultPermissionPolicy")
-    return rules
-
-
 def go_to_admin(client, panel=None):
     response = client.get("/admin" + (f"/general/{panel}" if panel else ""))
     assert response.status_code == 200
@@ -96,9 +80,11 @@ def checkbox_value(subject, action):
     return f"{unicode_to_base64(subject)}:{unicode_to_base64(action)}"
 
 
-def check_authorization(resource_policy, href, perms, h2_text):
-    """Check permissions required to access an administration panel.
+def check_authorization(authz_dir, href, perms, h2_text):
+    """Check permissions required to access an administration panel
+    (``AuthorizationTestCaseSetup.test_authorization``).
 
+    :param authz_dir: the directory of the authz file
     :param href: the relative href of the administration panel
     :param perms: list or tuple of permissions required to access
                   the administration panel
@@ -113,7 +99,6 @@ def check_authorization(resource_policy, href, perms, h2_text):
         rf"<h2>[ \t\n]*{h2_text}[ \t\n]*"
         r'( <span class="trac-count">\(\d+\)</span>)?[ \t\n]*</h2>'
     )
-    realm, _, id_ = href.strip("/").partition("/")
 
     def assert_no_panels():
         response = client.get(href)
@@ -129,11 +114,14 @@ def check_authorization(resource_policy, href, perms, h2_text):
         ps.revoke_permission("user", perm)
 
         assert_no_panels()
-        resource_policy[(realm, id_)] = {"user": perm}
+        enable_authz_permpolicy(
+            {href.strip("/").replace("/", ":", 1): {"user": perm}},
+            directory=authz_dir,
+        )
         response = client.get(href)
         assert response.status_code == 200
         assert h2.search(text(response))
-        resource_policy.clear()
+        disable_authz_permpolicy()
     assert_no_panels()
 
 
@@ -221,10 +209,10 @@ def test_basic_settings_page(client, admin):
     assert '<html lang="fr">' in html
 
 
-def test_basic_settings_authorization(resource_policy, actions):
+def test_basic_settings_authorization(tmp_path, actions):
     """Check permissions required to access Basic Settings panel."""
     check_authorization(
-        resource_policy, "/admin/general/basics", "TRAC_ADMIN", "Basic Settings"
+        tmp_path, "/admin/general/basics", "TRAC_ADMIN", "Basic Settings"
     )
 
 
@@ -296,11 +284,9 @@ def test_logging_none(client, admin, env_dir):
     assert config.get("logging", "log_type") == "none"
 
 
-def test_logging_authorization(resource_policy):
+def test_logging_authorization(tmp_path):
     """Check permissions required to access Logging panel."""
-    check_authorization(
-        resource_policy, "/admin/general/logging", "TRAC_ADMIN", "Logging"
-    )
+    check_authorization(tmp_path, "/admin/general/logging", "TRAC_ADMIN", "Logging")
 
 
 def test_logging_to_file(client, admin, env_dir):
@@ -388,10 +374,10 @@ def test_logging_page(client, admin, env_dir):
 # -- Permissions
 
 
-def test_permissions_authorization(resource_policy):
+def test_permissions_authorization(tmp_path):
     """Check permissions required to access Permissions panel."""
     check_authorization(
-        resource_policy,
+        tmp_path,
         "/admin/general/perm",
         ("PERMISSION_GRANT", "PERMISSION_REVOKE"),
         "Manage Permissions and Groups",
@@ -747,10 +733,10 @@ def test_plugin_settings(client, admin, env_dir):
     assert "Install Plugin" in html
 
 
-def test_plugins_authorization(resource_policy):
+def test_plugins_authorization(tmp_path):
     """Check permissions required to access Logging panel."""
     check_authorization(
-        resource_policy, "/admin/general/plugin", "TRAC_ADMIN", "Manage Plugins"
+        tmp_path, "/admin/general/plugin", "TRAC_ADMIN", "Manage Plugins"
     )
 
 

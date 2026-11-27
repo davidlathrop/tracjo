@@ -1,7 +1,7 @@
 """The scenarios of ``trac/versioncontrol/tests/functional.py`` that drive
 the repository browser, the changeset and log pages, the timeline and the
 search, played with Django's test client and the form-filling browser of
-the wiki's functional tests.
+`tracjo.web.testing`.
 
 Trac's functional environment has a Subversion repository, to which the
 scenarios commit with ``svn``. Here the default repository is a Git
@@ -38,15 +38,14 @@ import re
 from datetime import datetime, timedelta
 
 import pytest
-from django.test import Client
 
 from tracjo.accounts.models import User
 from tracjo.contrib.versioncontrol.git.tests.helpers import GIT_BIN
 from tracjo.perm.api import PermissionSystem
 from tracjo.perm.apps import insert_default_permissions
 from tracjo.utils.datefmt import utc
+from tracjo.web.testing import Browser, random_page
 from tracjo.wiki.admin import WikiAdmin
-from tracjo.wiki.tests.test_functional import Browser, random_page
 
 pytestmark = [
     pytest.mark.django_db,
@@ -80,7 +79,7 @@ def environment(settings, tmp_path, git_environment):
 @pytest.fixture
 def tc():
     """The browser, logged in as ``admin``."""
-    browser = Browser(Client(enforce_csrf_checks=True))
+    browser = Browser()
     login(browser.client, "admin")
     return browser
 

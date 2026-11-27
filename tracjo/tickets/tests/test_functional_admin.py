@@ -12,16 +12,11 @@ are not there), and ``admin``, who has ``TRAC_ADMIN``, logged in.
 Deviations from Trac's scenarios:
 
 - Tickets are created and resolved with the models; the checks of the
-  ticket pages come where Trac's scenarios make them, and the scenarios
-  that make them are strict expected failures until the ticket pages
-  exist (`needs_ticket_pages`).
+  ticket pages come where Trac's scenarios make them.
 - Dates are written in the format of Django's English locale, which
   `format_datetime` gives for ``locale="en"`` (Trac's tests use Babel's
   English format).
 - Django writes ``"`` as ``&quot;`` in HTML, where Trac writes ``&#34;``.
-- The checks of authorization use a permission policy defined by the test
-  in place of ``AuthzPolicy`` (``tracopt.perm.authz_policy`` is not ported
-  yet), with the same rules.
 - ``TestAdminVersionDetailTime`` clears the date field and closes the date
   picker with the keyboard, which a browser without JavaScript need not do.
 - ``TestAdminPriorityRenumber`` reads the order numbers from the priority
@@ -38,8 +33,10 @@ from datetime import timedelta
 
 import pytest
 
-from tracjo.core.components import Component, registry
-from tracjo.perm.api import IPermissionPolicy
+from tracjo.contrib.perm.testing import (
+    disable_authz_permpolicy,
+    enable_authz_permpolicy,
+)
 from tracjo.tickets.models import Milestone, Priority, Ticket
 from tracjo.utils.datefmt import (
     datetime_now,
@@ -48,6 +45,7 @@ from tracjo.utils.datefmt import (
     localtz,
     utc,
 )
+from tracjo.web.testing import Browser, random_unique_camel
 
 from .roadmap_helpers import (
     INTERNAL_ERROR,
@@ -76,10 +74,7 @@ from .roadmap_helpers import (
     grant_perm,
     login,
     logout,
-    make_browser,
-    needs_ticket_pages,
     permission_policies,
-    random_unique_camel,
     remove_config,
     revoke_perm,
     set_config,
@@ -102,36 +97,15 @@ def environment(settings, tmp_path, default_data):
 @pytest.fixture
 def tc():
     """The browser, logged in as ``admin``."""
-    browser = make_browser()
+    browser = Browser()
     login(browser, "admin")
     return browser
 
 
-@pytest.fixture
-def resource_policy():
-    """A permission policy granting permissions on resources, as Trac's
-    authz policy does in its functional tests. Returns its rules, a dict
-    mapping `(realm, id)` to `{username: action}`."""
-    rules = {}
-
-    class ResourcePolicy(Component, IPermissionPolicy):
-        def check_permission(self, action, username, resource, perm):
-            if resource is not None:
-                granted = rules.get((resource.realm, resource.id), {})
-                if granted.get(username) == action:
-                    return True
-            return None
-
-    registry.enable_component(ResourcePolicy)
-    set_config(
-        "trac", "permission_policies", "ResourcePolicy, " + permission_policies()
-    )
-    return rules
-
-
-def check_authorization(tc, resource_policy, href, perms, h2_text):
+def check_authorization(tc, authz_dir, href, perms, h2_text):
     """Check permissions required to access an administration panel
-    (``AuthorizationTestCaseSetup.test_authorization``).
+    (``AuthorizationTestCaseSetup.test_authorization``); the authz file is
+    written in `authz_dir`.
 
     :param href: the relative href of the administration panel
     :param perms: list or tuple of permissions required to access
@@ -148,7 +122,6 @@ def check_authorization(tc, resource_policy, href, perms, h2_text):
         r"<h2>[ \t\n]*%s[ \t\n]*"
         r'( <span class="trac-count">\(\d+\)</span>)?[ \t\n]*</h2>'
     )
-    realm, _sep, id_ = href.strip("/").partition("/")
     try:
         for perm in perms:
             try:
@@ -162,11 +135,14 @@ def check_authorization(tc, resource_policy, href, perms, h2_text):
             try:
                 tc.go(href)
                 tc.find("No administration panels available")
-                resource_policy[(realm, id_)] = {"user": perm}
+                enable_authz_permpolicy(
+                    {href.strip("/").replace("/", ":", 1): {"user": perm}},
+                    directory=authz_dir,
+                )
                 tc.go(href)
                 tc.find(h2 % h2_text)
             finally:
-                resource_policy.clear()
+                disable_authz_permpolicy()
     finally:
         go_to_front(tc)
         logout(tc)
@@ -198,12 +174,12 @@ def test_admin_component(tc):
     create_component(tc)
 
 
-def test_admin_component_authorization(tc, resource_policy):
+def test_admin_component_authorization(tc, tmp_path):
     """Check permissions required to access the Ticket Components
     panel."""
     check_authorization(
         tc,
-        resource_policy,
+        tmp_path,
         "/admin/ticket/components",
         "TICKET_ADMIN",
         "Manage Components",
@@ -234,7 +210,6 @@ def test_admin_component_non_removal(tc):
     tc.find("No component selected")
 
 
-@needs_ticket_pages
 def test_admin_component_default(tc):
     """Admin set default component"""
     name = add_component()
@@ -326,12 +301,12 @@ def test_admin_milestone(tc):
     tc.find("No date set")
 
 
-def test_admin_milestone_authorization(tc, resource_policy):
+def test_admin_milestone_authorization(tc, tmp_path):
     """Check permissions required to access the Ticket Milestone
     panel."""
     check_authorization(
         tc,
-        resource_policy,
+        tmp_path,
         "/admin/ticket/milestones",
         "TICKET_ADMIN",
         "Manage Milestones",
@@ -497,7 +472,6 @@ def test_admin_milestone_detail_due(tc):
     tc.find(name + "(<[^>]*>|\\s)*" + re.escape(duedate_string), re.S)
 
 
-@needs_ticket_pages
 def test_admin_milestone_detail_rename(tc):
     """Admin rename milestone"""
     name1 = add_milestone()
@@ -559,7 +533,6 @@ def test_admin_milestone_completed_future(tc):
     tc.find(name)
 
 
-@needs_ticket_pages
 def test_admin_milestone_completed_retarget(tc):
     """Admin milestone completed and verify that tickets are retargeted
     to the selected milestone"""
@@ -616,7 +589,6 @@ def test_admin_milestone_completed_retarget(tc):
     tc.find("Ticket retargeted after milestone closed")
 
 
-@needs_ticket_pages
 def test_admin_milestone_remove(tc):
     """Admin remove milestone"""
     name = add_milestone()
@@ -668,7 +640,6 @@ def test_admin_milestone_non_removal(tc):
     tc.find("No milestone selected")
 
 
-@needs_ticket_pages
 def test_admin_milestone_defaults(tc):
     """Admin set default ticket milestone, default retarget milestone
     and clear defaults."""
@@ -756,12 +727,12 @@ def test_admin_priority(tc):
     create_priority(tc)
 
 
-def test_admin_priority_authorization(tc, resource_policy):
+def test_admin_priority_authorization(tc, tmp_path):
     """Check permissions required to access the Ticket Priority
     panel."""
     check_authorization(
         tc,
-        resource_policy,
+        tmp_path,
         "/admin/ticket/priority",
         "TICKET_ADMIN",
         "Manage Priorities",
@@ -891,12 +862,12 @@ def test_admin_resolution(tc):
     create_resolution(tc)
 
 
-def test_admin_resolution_authorization(tc, resource_policy):
+def test_admin_resolution_authorization(tc, tmp_path):
     """Check permissions required to access the Ticket Resolutions
     panel."""
     check_authorization(
         tc,
-        resource_policy,
+        tmp_path,
         "/admin/ticket/resolution",
         "TICKET_ADMIN",
         "Manage Resolutions",
@@ -925,12 +896,12 @@ def test_admin_severity(tc):
     create_severity(tc)
 
 
-def test_admin_severity_authorization(tc, resource_policy):
+def test_admin_severity_authorization(tc, tmp_path):
     """Check permissions required to access the Ticket Severities
     panel."""
     check_authorization(
         tc,
-        resource_policy,
+        tmp_path,
         "/admin/ticket/severity",
         "TICKET_ADMIN",
         "Manage Severities",
@@ -959,11 +930,11 @@ def test_admin_type(tc):
     create_type(tc)
 
 
-def test_admin_type_authorization(tc, resource_policy):
+def test_admin_type_authorization(tc, tmp_path):
     """Check permissions required to access the Ticket Types
     panel."""
     check_authorization(
-        tc, resource_policy, "/admin/ticket/type", "TICKET_ADMIN", "Manage Ticket Types"
+        tc, tmp_path, "/admin/ticket/type", "TICKET_ADMIN", "Manage Ticket Types"
     )
 
 
@@ -990,10 +961,10 @@ def test_admin_version(tc):
     create_version(tc, releasetime="")
 
 
-def test_admin_version_authorization(tc, resource_policy):
+def test_admin_version_authorization(tc, tmp_path):
     """Check permissions required to access the Versions panel."""
     check_authorization(
-        tc, resource_policy, "/admin/ticket/versions", "TICKET_ADMIN", "Manage Versions"
+        tc, tmp_path, "/admin/ticket/versions", "TICKET_ADMIN", "Manage Versions"
     )
 
 
@@ -1087,7 +1058,6 @@ def test_admin_version_non_removal(tc):
     tc.find("No version selected")
 
 
-@needs_ticket_pages
 def test_admin_version_default(tc):
     """Admin set default version"""
     name = create_version(tc)
@@ -1108,7 +1078,6 @@ def test_admin_version_default(tc):
     )
 
 
-@needs_ticket_pages
 def test_ticket_default_values(tc):
     """Test for regression of https://trac.edgewall.org/ticket/10772"""
 

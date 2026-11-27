@@ -2,10 +2,8 @@
 ``trac/versioncontrol/web_ui/tests/browser.py``).
 
 The repositories are mock repositories, as in Trac's tests, built with
-`Mock` by a connector which the tests enable. Trac's tests use
-``AuthzPolicy`` (``tracopt.perm.authz_policy``, chunk 13) with the rules of
-`AUTHZ_POLICY`; here a stand-in applies the same rules
-(`authz_policy_stub`).
+`Mock` by a connector which the tests enable. As in Trac's tests,
+`AuthzPolicy` applies the rules of `AUTHZ_POLICY`.
 
 The requests go to the view of the browser, as given by the URL
 configuration, where Trac's tests call ``match_request`` and
@@ -21,6 +19,7 @@ from datetime import datetime
 import pytest
 from django.urls import resolve
 
+from tracjo.contrib.perm.testing import enable_authz_permpolicy
 from tracjo.core.components import Component, registry
 from tracjo.core.config import config
 from tracjo.core.exceptions import TracError
@@ -40,7 +39,7 @@ from tracjo.versioncontrol.api import (
 from tracjo.versioncontrol.web_ui.browser import BrowserModule, IPropertyRenderer
 from tracjo.web.testing import MockPerm, MockRequest
 
-from ..helpers import Mock, authz_policy_stub
+from ..helpers import Mock
 
 pytestmark = pytest.mark.django_db
 
@@ -87,7 +86,7 @@ def get_navigation_items(req):
 
 
 @pytest.fixture(autouse=True)
-def environment():
+def environment(tmp_path):
     """The mock connector and the property renderer of Trac's test, the
     permission policies with the authz rules, and the repositories."""
 
@@ -164,9 +163,9 @@ def environment():
 
     registry.enable_component(MockRepositoryConnector)
     registry.enable_component(MockPropertyRenderer)
-    registry.enable_component(authz_policy_stub(AUTHZ_POLICY))
-    config.set(
-        "trac", "permission_policies", "AuthzPolicyStub, DefaultPermissionPolicy"
+    config.set("trac", "permission_policies", "AuthzPolicy, DefaultPermissionPolicy")
+    enable_authz_permpolicy(
+        AUTHZ_POLICY, filename="authz_policy.conf", directory=tmp_path
     )
     provider = DbRepositoryProvider()
     provider.add_repository("(default)", "/", "mock")

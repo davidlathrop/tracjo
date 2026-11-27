@@ -69,6 +69,7 @@ from tracjo.web.api import (
     IRequestHandler,
     arg_list_to_args,
     handled_by,
+    is_xhr,
     parse_arg_list,
 )
 from tracjo.web.chrome import (
@@ -660,7 +661,7 @@ class TicketModule(
 
         data["fields"] = fields
 
-        if _is_xhr(req):
+        if is_xhr(req):
             data["preview_mode"] = True
             # Trac gives the template the `chrome_info_script` function to
             # call: the template has the ``{% chrome_info_script %}`` tag.
@@ -680,7 +681,7 @@ class TicketModule(
         id = req.args.getint("id")
         version = req.args.getint("version", None)
 
-        if _is_xhr(req) and "preview_comment" in req.args:
+        if is_xhr(req) and "preview_comment" in req.args:
             context = web_context(req, self.realm, id, version)
             escape_newlines = self.must_preserve_newlines
             rendered = str(
@@ -834,7 +835,7 @@ class TicketModule(
             req, ticket, data, get_reporter_id(req, "author"), field_changes
         )
 
-        if _is_xhr(req):
+        if is_xhr(req):
             data["preview_mode"] = bool(data["change_preview"]["fields"])
             data["chrome_info_script"] = True
             _discard_messages(req)
@@ -2352,11 +2353,6 @@ class DefaultTicketPolicy(Component, IPermissionPolicy):
 
 
 # -- Helpers
-
-
-def _is_xhr(req):
-    """Whether the request was made by a script (Trac's ``req.is_xhr``)."""
-    return req.headers.get("X-Requested-With") == "XMLHttpRequest"
 
 
 def _discard_messages(req):

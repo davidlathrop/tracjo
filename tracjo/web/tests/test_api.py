@@ -16,6 +16,7 @@ from tracjo.web.api import (
     handler_of,
     is_valid_default_handler,
     is_valid_header,
+    is_xhr,
     parse_arg_list,
     send_file,
 )
@@ -156,6 +157,15 @@ def test_is_valid_default_handler():
     assert is_valid_default_handler(Valid())
     assert not is_valid_default_handler(Invalid())
     assert not is_valid_default_handler(None)
+
+
+@pytest.mark.django_db
+def test_is_xhr():
+    """Requests made by a script say so with ``X-Requested-With`` (Trac's
+    ``req.is_xhr``)."""
+    assert not is_xhr(MockRequest())
+    assert is_xhr(MockRequest(headers={"X-Requested-With": "XMLHttpRequest"}))
+    assert not is_xhr(MockRequest(headers={"X-Requested-With": "Other"}))
 
 
 # -- headers

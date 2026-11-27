@@ -1,11 +1,11 @@
 """The scenarios of ``trac/wiki/tests/functional.py``, which drive a
 browser through the wiki pages, played with Django's test client.
 
-`Browser` stands in for the browser of Trac's functional tests: it loads
-a page, fills in one of its forms and submits it the way a browser does,
-with the CSRF token of the form (the client enforces the checks), and
-follows the redirects. The helpers after it are those of Trac's
-``FunctionalTester``, under their names.
+The browser of Trac's functional tests is `tracjo.web.testing.Browser`:
+it loads a page, fills in one of its forms and submits it the way a
+browser does, with the CSRF token of the form (the client enforces the
+checks), and follows the redirects. The helpers of this module are those
+of Trac's ``FunctionalTester``, under their names.
 
 The environment is that of Trac's functional tests: the default pages and
 permissions of a new environment, Trac's default permission policies
@@ -15,9 +15,9 @@ permissions of a new environment, Trac's default permission policies
 Deviations from Trac's scenarios:
 
 - Django writes ``'`` as ``&#x27;`` in HTML, where Trac writes ``&#39;``.
-- ``RegressionTestTicket8976`` uses a permission policy defined by the
-  test in place of ``AuthzPolicy`` (``tracopt.perm.authz_policy`` is not
-  ported yet), with the same rules.
+- In ``RegressionTestTicket8976``, the last edit is refused (403): the
+  form posts version 3, which the user may not view. Trac's scenario only
+  checks the URL the browser ends on.
 - Where a page differs from what Trac's scenario looks for because of
   code outside the wiki pages (`KNOWN_DIFFERENCES`), the scenario is
   marked with `known_difference`, a strict expected failure: there,
@@ -30,27 +30,34 @@ The tests after ``test_regression_ticket11302`` have no counterpart in
 Trac's scenarios.
 """
 
-import html
-import itertools
-import random
 import re
-import urllib.parse
-from html.parser import HTMLParser
 
 import pytest
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 from django.urls import resolve
 
 from tracjo.accounts.models import User
 from tracjo.attachments.models import Attachment
+from tracjo.contrib.perm.testing import (
+    disable_authz_permpolicy,
+    enable_authz_permpolicy,
+)
 from tracjo.core.components import Component, registry
 from tracjo.core.config import config
-from tracjo.perm.api import IPermissionPolicy, PermissionSystem
+from tracjo.perm.api import PermissionSystem
 from tracjo.perm.apps import insert_default_permissions
 from tracjo.utils.html import tag
 from tracjo.utils.translation import tag_
 from tracjo.web.main import RequestDispatcher
+from tracjo.web.testing import (
+    Browser,
+    KnownDifference,
+    known_difference,
+    random_page,
+    random_sentence,
+    random_unique_camel,
+    random_word,
+)
 from tracjo.web.views import default_handler
 from tracjo.wiki.admin import WikiAdmin
 from tracjo.wiki.api import IWikiPageManipulator
@@ -67,11 +74,6 @@ PERMISSION_POLICIES = (
 
 
 # -- what differs because of code outside the wiki pages
-
-
-class KnownDifference(AssertionError):
-    """A page is what Trac's scenario expects, but for differences whose
-    cause is outside the wiki pages."""
 
 
 def _pygments_escapes_quotes():
@@ -101,333 +103,6 @@ BACKSLASH = (
 KNOWN_DIFFERENCES = {
     "&quot;123&quot;": (r'<span class="s2">"123"</span>', PYGMENTS_QUOTES),
 }
-
-
-def known_difference(*reasons, condition=True):
-    """Mark a scenario that ends with `KnownDifference`."""
-    return pytest.mark.xfail(
-        condition, reason="; ".join(reasons), raises=KnownDifference, strict=True
-    )
-
-
-# -- the browser
-
-
-class _PageParser(HTMLParser):
-    """Collect the forms of a page, with their fields, and the links."""
-
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.forms = []
-        self.links = []
-        self._form = None
-        self._textarea = None
-        self._select = None
-        self._option = None
-        self._link = None
-
-    def handle_starttag(self, tag, attrs):
-        attrs = {name: "" if value is None else value for name, value in attrs}
-        if tag == "form":
-            self._form = {"attrs": attrs, "fields": []}
-            self.forms.append(self._form)
-        elif tag == "a":
-            self._link = [attrs.get("href"), ""]
-            self.links.append(self._link)
-        elif self._form is None:
-            return
-        elif tag == "input":
-            self._form["fields"].append({"tag": "input", **attrs})
-        elif tag == "textarea":
-            self._textarea = {"tag": "textarea", **attrs, "value": ""}
-            self._form["fields"].append(self._textarea)
-        elif tag == "select":
-            self._select = {"tag": "select", **attrs, "options": []}
-            self._form["fields"].append(self._select)
-        elif tag == "option" and self._select is not None:
-            self._option = {**attrs, "text": ""}
-            self._select["options"].append(self._option)
-
-    def handle_endtag(self, tag):
-        if tag == "form":
-            self._form = None
-        elif tag == "a":
-            self._link = None
-        elif tag == "textarea" and self._textarea is not None:
-            # A browser drops the line break that follows <textarea>.
-            value = self._textarea["value"]
-            self._textarea["value"] = value.removeprefix("\n")
-            self._textarea = None
-        elif tag == "select":
-            self._select = None
-        elif tag == "option":
-            self._option = None
-
-    def handle_data(self, data):
-        if self._textarea is not None:
-            self._textarea["value"] += data
-        if self._option is not None:
-            self._option["text"] += data
-        if self._link is not None:
-            self._link[1] += data
-
-
-class Form:
-    """A form of the current page, filled in as in a browser."""
-
-    def __init__(self, browser, form):
-        self.browser = browser
-        self.attrs = form["attrs"]
-        self.fields = form["fields"]
-        self.values = {}
-        self.files = {}
-
-    def field(self, name):
-        """The field whose name or id is `name`."""
-        for field in self.fields:
-            if name in (field.get("name"), field.get("id")):
-                return field
-        raise AssertionError(f"no field {name!r} in the form {self.attrs}")
-
-    def set(self, name, value):
-        """Set the value of a field: a string, or a boolean for a checkbox
-        (``tc.formvalue``)."""
-        self.values[self.field(name)["name"]] = value
-
-    def set_file(self, name, filename, content):
-        """Choose the file of a file field (``tc.formfile``)."""
-        self.files[self.field(name)["name"]] = SimpleUploadedFile(filename, content)
-
-    def data(self, button=None):
-        """The name-value pairs that a browser sends, in the order of the
-        page, when `button` (a name or an id) is clicked, by default the
-        first submit button that is enabled."""
-        if button is not None:
-            clicked = self.field(button)
-            assert "disabled" not in clicked, f"{button!r} is disabled"
-        else:
-            clicked = next(
-                (
-                    field
-                    for field in self.fields
-                    if field.get("type") == "submit" and "disabled" not in field
-                ),
-                None,
-            )
-        data = []
-        for field in self.fields:
-            name = field.get("name")
-            if not name or "disabled" in field:
-                continue
-            kind = field.get("type", "text") if field["tag"] == "input" else None
-            if field["tag"] == "select":
-                options = field["options"]
-                chosen = [o for o in options if "selected" in o] or options[:1]
-                value = chosen[0].get("value", chosen[0]["text"]) if chosen else None
-                value = self.values.get(name, value)
-                if value is not None:
-                    data.append((name, value))
-            elif kind in ("submit", "image", "button", "reset"):
-                if field is clicked:
-                    data.append((name, field.get("value", "")))
-            elif kind in ("checkbox", "radio"):
-                value = field.get("value", "on")
-                if name in self.values:
-                    wanted = self.values[name]
-                    checked = wanted is True or wanted == value
-                else:
-                    checked = "checked" in field
-                if checked:
-                    data.append((name, value))
-            elif kind != "file":
-                data.append((name, self.values.get(name, field.get("value", ""))))
-        return data
-
-    def submit(self, button=None):
-        """Submit the form, with a click on `button` if given, and load
-        the page that the browser ends on."""
-        data = self.data(button)
-        method = self.attrs.get("method", "get").lower()
-        action = urllib.parse.urljoin(
-            self.browser.url, html.unescape(self.attrs.get("action") or "")
-        )
-        if method == "post":
-            post = {}
-            for name, value in data:
-                post.setdefault(name, []).append(value)
-            post.update(self.files)
-            return self.browser._load(self.browser.client.post(action, post), action)
-        path = action.partition("?")[0]
-        return self.browser.go(
-            path + ("?" + urllib.parse.urlencode(data) if data else "")
-        )
-
-
-class Browser:
-    """What Trac's functional tests ask of their browser: the current page,
-    its forms and its links."""
-
-    def __init__(self, client):
-        self.client = client
-        self.url = None
-        self.html = ""
-        self.response = None
-        #: Whether `find` may accept the `KNOWN_DIFFERENCES`.
-        self.allow_differences = False
-        self.differences = []
-        self._forms = []
-        self._links = []
-
-    def go(self, url):
-        """Load the page at `url` (``tc.go``)."""
-        return self._load(self.client.get(url), url)
-
-    def _load(self, response, url):
-        while response.status_code in (301, 302, 303):
-            url = response.url
-            response = self.client.get(url)
-        self.response = response
-        self.url = url
-        if response.streaming:
-            content = b"".join(response.streaming_content)
-        else:
-            content = response.content
-        self.html = content.decode("utf-8")
-        parser = _PageParser()
-        parser.feed(self.html)
-        self._forms = parser.forms
-        self._links = parser.links
-        return self.html
-
-    @property
-    def status_code(self):
-        return self.response.status_code
-
-    def find(self, regex, flags=0):
-        """Check that the page matches `regex` (``tc.find``)."""
-        if re.search(regex, self.html, flags):
-            return
-        if self.allow_differences and regex in KNOWN_DIFFERENCES:
-            substitute, reason = KNOWN_DIFFERENCES[regex]
-            if re.search(substitute, self.html, flags):
-                self.known_difference(reason)
-                return
-        raise AssertionError(f"{regex!r} not found on {self.url}")
-
-    def notfind(self, regex, flags=0):
-        """Check that the page doesn't match `regex` (``tc.notfind``)."""
-        assert not re.search(regex, self.html, flags), (regex, self.url)
-        if regex in KNOWN_DIFFERENCES:
-            substitute, _reason = KNOWN_DIFFERENCES[regex]
-            assert not re.search(substitute, self.html, flags), (regex, self.url)
-
-    def known_difference(self, reason):
-        """Record a difference with Trac's page, for `check_differences`."""
-        assert self.allow_differences, "the scenario must be a known_difference"
-        if reason not in self.differences:
-            self.differences.append(reason)
-
-    def check_differences(self):
-        """Raise `KnownDifference` if differences were recorded."""
-        if self.differences:
-            raise KnownDifference("; ".join(self.differences))
-
-    def assert_url(self, url, regexp=True):
-        """Check the URL of the page (``tc.url``)."""
-        if regexp:
-            assert re.match(url, self.url), (url, self.url)
-        else:
-            assert self.url == url
-
-    def follow(self, regex):
-        """Follow the first link whose text matches `regex` (``tc.follow``)."""
-        for href, text in self._links:
-            if href is not None and re.search(regex, text):
-                return self.go(urllib.parse.urljoin(self.url, href))
-        raise AssertionError(f"no link matching {regex!r} on {self.url}")
-
-    def form(self, name):
-        """The form whose id or name is `name`."""
-        for form in self._forms:
-            if name in (form["attrs"].get("id"), form["attrs"].get("name")):
-                return Form(self, form)
-        raise AssertionError(f"no form {name!r} on {self.url}")
-
-    def form_of(self, button):
-        """The form that holds the field `button`."""
-        for form in self._forms:
-            for field in form["fields"]:
-                if button in (field.get("name"), field.get("id")):
-                    return Form(self, form)
-        raise AssertionError(f"no field {button!r} on {self.url}")
-
-    def submit(self, button=None, formname=None, **values):
-        """Fill in fields and submit a form (``tc.formvalue`` and
-        ``tc.submit``): the form `formname`, or the one holding `button`,
-        with a click on `button`."""
-        form = self.form(formname) if formname else self.form_of(button)
-        for name, value in values.items():
-            form.set(name, value)
-        return form.submit(button)
-
-
-# -- content (``trac.tests.contentgen``)
-
-WORDS = [
-    "alpha",
-    "bravo",
-    "charlie",
-    "delta",
-    "echo",
-    "foxtrot",
-    "golf",
-    "hotel",
-    "india",
-    "juliet",
-    "kilo",
-    "lima",
-    "mike",
-    "november",
-    "oscar",
-    "papa",
-    "quebec",
-    "romeo",
-    "sierra",
-    "tango",
-    "uniform",
-    "victor",
-    "whiskey",
-    "xray",
-    "yankee",
-    "zulu",
-]
-_used_names = set()
-_counter = itertools.count()
-
-
-def random_word():
-    return random.choice(WORDS)
-
-
-def random_unique_camel():
-    """Return a CamelCase name that has not been returned before."""
-    while True:
-        name = "".join(word.capitalize() for word in random.sample(WORDS, 3))
-        if name not in _used_names:
-            _used_names.add(name)
-            return name
-
-
-def random_sentence(words=8):
-    return " ".join(random_word() for _ in range(words)).capitalize() + "."
-
-
-def random_page(paragraphs=3):
-    """Return wiki text, different every time."""
-    text = "\n\n".join(
-        " ".join(random_sentence() for _ in range(3)) for _ in range(paragraphs)
-    )
-    return f"{text} {next(_counter)}"
 
 
 # -- the environment and the tester (``FunctionalTester``)
@@ -463,7 +138,7 @@ def environment(settings, tmp_path):
 @pytest.fixture
 def tc(request):
     """The browser, logged in as ``admin``."""
-    browser = Browser(Client(enforce_csrf_checks=True))
+    browser = Browser(known_differences=KNOWN_DIFFERENCES)
     marker = request.node.get_closest_marker("xfail")
     browser.allow_differences = bool(
         marker and marker.kwargs.get("raises") is KnownDifference
@@ -906,34 +581,7 @@ def test_restructured_text_code_block(tc):
     tc.check_differences()
 
 
-@pytest.fixture
-def authz_policy():
-    """A permission policy granting or denying permissions on resources,
-    as Trac's ``AuthzPolicy`` does with the rules of the test: a dict
-    mapping `(realm, id, version)` to `{username: {action: bool}}`, where
-    `*` matches everybody."""
-    rules = {}
-
-    class AuthzPolicyStub(Component, IPermissionPolicy):
-        def check_permission(self, action, username, resource, perm):
-            if resource is None or resource.id is None:
-                return None
-            # The rules of a version first, then those of the resource,
-            # which apply to all its versions (``[wiki:Page]`` is
-            # ``[wiki:Page@*]``).
-            for version in (resource.version, None):
-                granted = rules.get((resource.realm, resource.id, version), {})
-                for user in (username, "*"):
-                    if action in granted.get(user, {}):
-                        return granted[user][action]
-            return None
-
-    registry.enable_component(AuthzPolicyStub)
-    set_config("trac", "permission_policies", "AuthzPolicyStub, " + PERMISSION_POLICIES)
-    return rules
-
-
-def test_regression_ticket8976(tc, authz_policy):
+def test_regression_ticket8976(tc, tmp_path):
     """Test for regression of https://trac.edgewall.org/ticket/8976
     Test fine grained permissions policy on wiki for specific page
     versions."""
@@ -942,43 +590,50 @@ def test_regression_ticket8976(tc, authz_policy):
     edit_wiki_page(tc, name)
     tc.client.logout()
     login(tc.client, "user")
-    go_to_wiki(tc, name, 1)
-    tc.notfind(r"\bError: Forbidden\b")
-    go_to_wiki(tc, name, 2)
-    tc.notfind(r"\bError: Forbidden\b")
-    go_to_wiki(tc, name, 3)
-    tc.notfind(r"\bError: Forbidden\b")
-    go_to_wiki(tc, name, 4)
-    tc.find(r"\bTrac Error\b")
-    go_to_wiki(tc, name)
-    tc.notfind(r"\bError: Forbidden\b")
-    # [wiki:<name>@1] * = !WIKI_VIEW
-    # [wiki:<name>@2] * = WIKI_VIEW
-    # [wiki:<name>@3] * = !WIKI_VIEW
-    # [wiki:<name>] * = WIKI_VIEW
-    authz_policy.update(
-        {
-            ("wiki", name, 1): {"*": {"WIKI_VIEW": False}},
-            ("wiki", name, 2): {"*": {"WIKI_VIEW": True}},
-            ("wiki", name, 3): {"*": {"WIKI_VIEW": False}},
-            ("wiki", name, None): {"*": {"WIKI_VIEW": True}},
-        }
-    )
-    go_to_wiki(tc, name, 1)
-    tc.find(r"\bError: Forbidden\b")
-    go_to_wiki(tc, name, 2)
-    tc.notfind(r"\bError: Forbidden\b")
-    go_to_wiki(tc, name, 3)
-    tc.find(r"\bError: Forbidden\b")
-    go_to_wiki(tc, name, 4)
-    tc.find(r"\bTrac Error\b")
-    go_to_wiki(tc, name)
-    tc.notfind(r"\bError: Forbidden\b")
-    edit_wiki_page(tc, name)
-    # As with Trac's code, the change is refused: the form posts version 3,
-    # which the user may not view. Trac's scenario only checks the URL.
-    assert tc.status_code == 403
-    assert WikiPage.fetch(name).version == 3
+    try:
+        go_to_wiki(tc, name, 1)
+        tc.notfind(r"\bError: Forbidden\b")
+        go_to_wiki(tc, name, 2)
+        tc.notfind(r"\bError: Forbidden\b")
+        go_to_wiki(tc, name, 3)
+        tc.notfind(r"\bError: Forbidden\b")
+        go_to_wiki(tc, name, 4)
+        tc.find(r"\bTrac Error\b")
+        go_to_wiki(tc, name)
+        tc.notfind(r"\bError: Forbidden\b")
+        enable_authz_permpolicy(
+            f"""
+            [wiki:{name}@1]
+            * = !WIKI_VIEW
+            [wiki:{name}@2]
+            * = WIKI_VIEW
+            [wiki:{name}@3]
+            * = !WIKI_VIEW
+            [wiki:{name}]
+            * = WIKI_VIEW
+            """,
+            directory=tmp_path,
+        )
+        go_to_wiki(tc, name, 1)
+        tc.find(r"\bError: Forbidden\b")
+        go_to_wiki(tc, name, 2)
+        tc.notfind(r"\bError: Forbidden\b")
+        go_to_wiki(tc, name, 3)
+        tc.find(r"\bError: Forbidden\b")
+        go_to_wiki(tc, name, 4)
+        tc.find(r"\bTrac Error\b")
+        go_to_wiki(tc, name)
+        tc.notfind(r"\bError: Forbidden\b")
+        edit_wiki_page(tc, name)
+        # As with Trac's code, the change is refused: the form posts
+        # version 3, which the user may not view. Trac's scenario only
+        # checks the URL.
+        assert tc.status_code == 403
+        assert WikiPage.fetch(name).version == 3
+    finally:
+        tc.client.logout()
+        login(tc.client, "admin")
+        disable_authz_permpolicy()
     tc.check_differences()
 
 

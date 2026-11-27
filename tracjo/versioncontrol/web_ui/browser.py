@@ -48,6 +48,7 @@ from tracjo.web.api import (
     INavigationContributor,
     IRequestHandler,
     handled_by,
+    is_xhr,
 )
 from tracjo.web.chrome import (
     add_ctxtnav,
@@ -66,7 +67,6 @@ from .util import (
     get_changes,
     get_existing_node,
     get_path_links,
-    is_xhr,
     render_zip,
 )
 

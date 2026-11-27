@@ -1,7 +1,7 @@
 """The scenarios of ``trac/ticket/tests/functional/main.py`` that are about
 the ticket pages, played with Django's test client through the browser of
-`web_ui_helpers` (real CSRF checks, forms filled in and sent as a browser
-does).
+`tracjo.web.testing` (real CSRF checks, forms filled in and sent as a
+browser does).
 
 The environment is that of Trac's functional tests: see
 `setup_functional_environment`. Each scenario starts from a new one, where
@@ -32,7 +32,6 @@ Deviations from Trac's scenarios:
 import re
 
 import pytest
-from django.test import Client
 
 from tracjo.core.components import Component, registry
 from tracjo.perm.api import PermissionSystem
@@ -41,14 +40,14 @@ from tracjo.tickets.models import Component as TicketComponent
 from tracjo.tickets.models import Ticket
 from tracjo.utils.html import tag
 from tracjo.utils.translation import tag_
-from tracjo.wiki.tests.test_functional import (
+from tracjo.web.testing import (
+    Browser,
     random_sentence,
     random_unique_camel,
     random_word,
 )
 
 from .web_ui_helpers import (
-    Browser,
     FunctionalTester,
     internal_error,
     regex_owned_by,
@@ -68,7 +67,7 @@ def environment(basic_workflow, settings, tmp_path):
 @pytest.fixture
 def tester():
     """The tester, with its browser logged in as ``admin``."""
-    tester = FunctionalTester(Browser(Client(enforce_csrf_checks=True)))
+    tester = FunctionalTester(Browser())
     tester.login("admin")
     return tester
 

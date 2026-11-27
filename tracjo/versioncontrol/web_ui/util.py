@@ -24,7 +24,6 @@ __all__ = [
     "get_changes",
     "get_existing_node",
     "get_path_links",
-    "is_xhr",
     "make_log_graph",
     "render_zip",
 ]
@@ -40,11 +39,6 @@ class content_closing:
     def __exit__(self, *exc_info):
         if hasattr(self.content, "close"):
             self.content.close()
-
-
-def is_xhr(req):
-    """Whether the request was made by a script (Trac's ``req.is_xhr``)."""
-    return req.headers.get("X-Requested-With") == "XMLHttpRequest"
 
 
 def get_changes(repos, revs, log=None):

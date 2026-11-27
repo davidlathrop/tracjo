@@ -1,6 +1,6 @@
 """The scenarios of ``trac/versioncontrol/tests/functional.py`` that concern
 the "Repositories" administration panel, played with Django's test client
-and the form-filling browser of the wiki's functional tests.
+and the form-filling browser of `tracjo.web.testing`.
 
 Trac's functional environment has Subversion repositories; here the
 repositories are Git ones, the Git connector being enabled and the default
@@ -10,9 +10,6 @@ Deviations from Trac's scenarios:
 
 - Django writes ``"`` as ``&quot;`` in HTML (error messages), where Trac
   writes ``&#34;``.
-- ``TestAdminRepositoryAuthorization`` uses a permission policy defined by
-  the test in place of ``AuthzPolicy`` (``tracopt.perm.authz_policy`` is
-  not ported yet), with the same rules.
 - ``RegressionTestTicket11584`` creates an empty Git repository instead of
   a Subversion one.
 
@@ -27,14 +24,17 @@ import subprocess
 
 import pytest
 from django.core.management import call_command
-from django.test import Client
 
 from tracjo.accounts.models import User
-from tracjo.core.components import Component, registry
+from tracjo.contrib.perm.testing import (
+    disable_authz_permpolicy,
+    enable_authz_permpolicy,
+)
+from tracjo.core.components import registry
 from tracjo.core.config import config
-from tracjo.perm.api import IPermissionPolicy, PermissionSystem
+from tracjo.perm.api import PermissionSystem
 from tracjo.versioncontrol.api import RepositoryManager
-from tracjo.wiki.tests.test_functional import Browser
+from tracjo.web.testing import Browser
 
 from .helpers import set_config
 
@@ -80,7 +80,7 @@ def environment(monkeypatch):
 @pytest.fixture
 def tc():
     """The browser, logged in as ``admin``."""
-    browser = Browser(Client(enforce_csrf_checks=True))
+    browser = Browser()
     login(browser.client, "admin")
     return browser
 
@@ -98,31 +98,11 @@ def go_to_repository_admin(tc):
     tc.assert_url(PANEL, regexp=False)
 
 
-@pytest.fixture
-def resource_policy():
-    """A permission policy granting permissions on resources, as Trac's
-    authz policy does in its functional tests: a dict mapping `(realm,
-    id)` to `{username: action}`."""
-    rules = {}
-
-    class ResourcePolicy(Component, IPermissionPolicy):
-        def check_permission(self, action, username, resource, perm):
-            if resource is not None:
-                granted = rules.get((resource.realm, resource.id), {})
-                if granted.get(username) == action:
-                    return True
-            return None
-
-    registry.enable_component(ResourcePolicy)
-    set_config("trac", "permission_policies", "ResourcePolicy, DefaultPermissionPolicy")
-    return rules
-
-
-def test_admin_repository_authorization(resource_policy):
+def test_admin_repository_authorization(tmp_path):
     """Check permissions required to access the Version Control
     Repositories panel."""
     href, perm, h2_text = PANEL, "VERSIONCONTROL_ADMIN", "Manage Repositories"
-    tc = Browser(Client(enforce_csrf_checks=True))
+    tc = Browser()
     login(tc.client, "user")
     h2 = (
         rf"<h2>[ \t\n]*{h2_text}[ \t\n]*"
@@ -139,10 +119,12 @@ def test_admin_repository_authorization(resource_policy):
 
     tc.go(href)
     tc.find("No administration panels available")
-    resource_policy[("admin", "versioncontrol/repository")] = {"user": perm}
+    enable_authz_permpolicy(
+        {href.strip("/").replace("/", ":", 1): {"user": perm}}, directory=tmp_path
+    )
     tc.go(href)
     tc.find(h2)
-    resource_policy.clear()
+    disable_authz_permpolicy()
     tc.go(href)
     tc.find("No administration panels available")
 

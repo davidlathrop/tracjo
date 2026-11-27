@@ -14,11 +14,12 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from django.http import HttpResponseRedirect
 
+from tracjo.contrib.perm.config_perm_provider import ExtraPermissionsProvider
 from tracjo.core.components import Component, registry
 from tracjo.core.config import config
 from tracjo.core.exceptions import TracError
 from tracjo.core.resource import Resource, ResourceNotFound
-from tracjo.perm.api import IPermissionRequestor, PermissionCache, PermissionSystem
+from tracjo.perm.api import PermissionCache, PermissionSystem
 from tracjo.tickets.api import ITicketActionController, ITicketManipulator, TicketSystem
 from tracjo.tickets.models import Milestone, Ticket, Version, invalidate_caches
 from tracjo.tickets.testing import insert_ticket
@@ -1276,23 +1277,12 @@ def test_ticket_custom_field_max_size_is_zero(default_data):
 
 @pytest.fixture
 def policy_env(db):
+    """The environment of Trac's ``DefaultTicketPolicyTestCase``, which
+    enables ``tracopt.perm.*`` for ``ExtraPermissionsProvider``."""
+    registry.enable_component(ExtraPermissionsProvider)
     config.set(
         "trac", "permission_policies", "DefaultTicketPolicy,DefaultPermissionPolicy"
     )
-
-
-@pytest.fixture
-def extra_permission():
-    """Define ``TICKET_CHG_MILESTONE``, as Trac's tests do with
-    ``[extra-permissions] _perms`` and ``ExtraPermissionsProvider``
-    (``tracopt.perm.config_perm_provider``, chunk 13), whose stand-in this
-    is."""
-
-    class ExtraPermissionsProvider(Component, IPermissionRequestor):
-        def get_permission_actions(self):
-            return ["TICKET_CHG_MILESTONE"]
-
-    registry.enable_component(ExtraPermissionsProvider)
 
 
 def _insert_policy_ticket(reporter):
@@ -1479,11 +1469,10 @@ def test_user_without_milestone_view_cannot_change_milestone(policy_env):
     )
 
 
-def test_user_with_ticket_chg_milestone_can_change_milestone(
-    policy_env, extra_permission
-):
+def test_user_with_ticket_chg_milestone_can_change_milestone(policy_env):
     """User with TICKET_CHG_MILESTONE can change the ticket milestone."""
     action = "TICKET_CHG_MILESTONE"
+    config.set("extra-permissions", "_perms", action)
     perm_sys = PermissionSystem()
     perm_sys.grant_permission("user1", action)
     perm_cache, resource = _test_change_milestone("user1")
@@ -1498,11 +1487,10 @@ def test_user_with_ticket_chg_milestone_can_change_milestone(
     )
 
 
-def test_user_without_ticket_chg_milestone_can_change_milestone(
-    policy_env, extra_permission
-):
+def test_user_without_ticket_chg_milestone_can_change_milestone(policy_env):
     """User without MILESTONE_VIEW cannot change the ticket milestone."""
     action = "TICKET_CHG_MILESTONE"
+    config.set("extra-permissions", "_perms", action)
     perm_sys = PermissionSystem()
     perm_cache, resource = _test_change_milestone("user1")
 

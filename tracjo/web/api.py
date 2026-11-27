@@ -46,6 +46,7 @@ __all__ = [
     "handler_of",
     "is_valid_default_handler",
     "is_valid_header",
+    "is_xhr",
     "parse_arg_list",
     "send_file",
 ]
@@ -374,6 +375,11 @@ def arg_list_to_args(arg_list):
         else:
             args[name] = value
     return args
+
+
+def is_xhr(request):
+    """Whether the request was made by a script (Trac's ``req.is_xhr``)."""
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
 
 
 # -- Responses

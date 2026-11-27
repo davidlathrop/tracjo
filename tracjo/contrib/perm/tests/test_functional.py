@@ -1,6 +1,6 @@
 """The functional scenarios of Trac that enable `AuthzPolicy` (with
 ``enable_authz_permpolicy``), played with Django's test client through the
-browser of the ticket scenarios (real CSRF checks, forms filled in as a
+browser of `tracjo.web.testing` (real CSRF checks, forms filled in as a
 browser does), with the real policy reading a real authz file:
 
 - ``RegressionTestTicket8976`` (``trac/wiki/tests/functional.py``);
@@ -11,9 +11,9 @@ browser does), with the real policy reading a real authz file:
   ``trac/ticket/tests/functional/admin.py`` and
   ``trac/versioncontrol/tests/functional.py``).
 
-The same scenarios are also played in the tests of the wiki, the reports
-and the administration panels, with permission policies standing in for
-`AuthzPolicy`.
+The same scenarios are also played, with `AuthzPolicy` too, in the
+functional tests of the wiki, the reports and the administration panels;
+here they are together, in one environment: that of the ticket scenarios.
 
 The environment is that of Trac's functional tests (see
 `setup_functional_environment`); each scenario starts from a new one, and
@@ -32,7 +32,6 @@ import os
 import re
 
 import pytest
-from django.test import Client
 
 from tracjo.contrib.perm.testing import (
     disable_authz_permpolicy,
@@ -43,11 +42,11 @@ from tracjo.core.config import config
 from tracjo.perm.api import PermissionSystem
 from tracjo.tickets.default_workflow import load_workflow_config_snippet
 from tracjo.tickets.tests.web_ui_helpers import (
-    Browser,
     FunctionalTester,
     setup_functional_environment,
 )
 from tracjo.utils import create_file
+from tracjo.web.testing import Browser
 from tracjo.wiki.models import WikiPage
 from tracjo.wiki.tests.test_functional import (
     create_wiki_page,
@@ -68,7 +67,7 @@ def environment(settings, tmp_path):
 @pytest.fixture
 def tester():
     """The tester, with its browser logged in as ``admin``."""
-    tester = FunctionalTester(Browser(Client(enforce_csrf_checks=True)))
+    tester = FunctionalTester(Browser())
     tester.login("admin")
     return tester
 

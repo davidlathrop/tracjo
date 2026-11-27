@@ -20,12 +20,15 @@ from tracjo.core import resource as resource_api
 from tracjo.utils import datefmt, presentation
 from tracjo.utils import html as html_utils
 from tracjo.utils import text as text_utils
+from tracjo.utils.translation import gettext
+from tracjo.web.api import is_xhr as _is_xhr
 from tracjo.web.chrome import Chrome, accesskey, chrome_resource_path
+from tracjo.web.chrome import chrome_info_script as _chrome_info_script
 
 register = template.Library()
 
 
-# -- URLs
+# -- URLs, resources and rendering contexts
 
 
 @register.simple_tag(takes_context=True)
@@ -89,6 +92,34 @@ def resource_link(context, resource, format="default"):
     """Render a link to a `Resource`."""
     rendering_context = context.get("context")
     return _safe(resource_api.render_resource_link(rendering_context, resource, format))
+
+
+@register.simple_tag
+def resource_child(resource, realm, id=False, version=False):
+    """Return a resource having `resource` as parent, as Trac's
+    ``resource.child(realm, id, version=...)``."""
+    return resource.child(realm, id, version)
+
+
+@register.simple_tag
+def child_context(context, realm=None, id=False, version=False, parent=False):
+    """Derive a rendering context, as Trac's ``context.child(realm, id,
+    parent=...)``: ``{% child_context context 'source' '/'
+    parent=repos.resource as ctx %}``. A `parent` that the template could
+    not resolve (the resource of a missing repository) is no parent."""
+    if parent == "":
+        parent = None
+    return context.child(realm, id, version=version, parent=parent)
+
+
+# -- requests
+
+
+@register.filter
+def is_xhr(request):
+    """Whether the request was made by a script (``req.is_xhr`` in Trac's
+    templates): ``{% if not req|is_xhr %}``."""
+    return request is not None and _is_xhr(request)
 
 
 # -- permissions
@@ -168,6 +199,22 @@ def accesskey_tag(context, key):
     return mark_safe(presentation.htmlattr({"accesskey": key}))
 
 
+@register.simple_tag(takes_context=True)
+def captioned_button(context, symbol, text):
+    """The label of a button: the symbol, followed by the translated text
+    unless the user prefers symbols only (Trac's ``captioned_button``):
+    ``value="{% captioned_button '✎' 'Edit' %}"``."""
+    return presentation.captioned_button(context["request"], symbol, gettext(text))
+
+
+@register.simple_tag(takes_context=True)
+def chrome_info_script(context):
+    """Render the scripts loading the style sheets, scripts and script data
+    of the request, for a fragment of page loaded by a script (Trac's
+    ``chrome_info_script(req)``)."""
+    return _safe(_chrome_info_script(context["request"]))
+
+
 class SetBlockNode(template.Node):
     def __init__(self, name, nodelist):
         self.name = name
@@ -217,6 +264,36 @@ def system_messages(context):
             if text not in target:
                 target.append(text)
     return {"warnings": warnings, "notices": notices}
+
+
+@register.simple_tag
+def warnings(messages, id="warning", close_message=True):
+    """Render a list of warnings in a box, as Trac's ``jmacros.warnings``:
+    ``{% warnings chrome.warnings 'trac-preview-warning' close_message=False %}``.
+    """
+    if not messages:
+        return ""
+    if len(messages) == 1:
+        content = messages[0]
+    else:
+        content = html_utils.tag.ul(html_utils.tag.li(message) for message in messages)
+    return _safe(
+        html_utils.tag.div(
+            html_utils.tag.a(
+                html_utils.tag.span(gettext("close")),
+                class_="trac-close-msg",
+                href="#",
+                title=gettext("Hide this warning"),
+            )
+            if close_message
+            else None,
+            html_utils.tag.strong(gettext("Warning:")),
+            " ",
+            content,
+            id=id,
+            class_="warning system-message",
+        )
+    )
 
 
 # -- dates
@@ -287,6 +364,13 @@ def from_utimestamp(value):
     return datefmt.from_utimestamp(value)
 
 
+@register.filter
+def utimestamp(value):
+    """Convert a datetime to microseconds since the epoch (Trac's
+    ``to_utimestamp``)."""
+    return datefmt.to_utimestamp(value)
+
+
 # -- authors
 
 
@@ -349,6 +433,20 @@ def startswith(text, prefix):
 
 
 @register.filter
+def capitalize(text):
+    """Python's ``str.capitalize``, which Trac's templates use: the first
+    character in upper case, the others in lower case (Django's
+    ``capfirst`` leaves the others alone)."""
+    return str(text).capitalize()
+
+
+@register.filter
+def splitlines(value):
+    """The lines of a text (Python's ``str.splitlines``)."""
+    return value.splitlines() if value else []
+
+
+@register.filter
 def get(mapping, key):
     """Look up a key that is not a valid template identifier:
     ``{{ interface|get:'site-templates' }}``."""
@@ -356,6 +454,35 @@ def get(mapping, key):
         return mapping.get(key)
     except AttributeError:
         return None
+
+
+@register.filter
+def item(mapping, key):
+    """Look up a key of a dict, which may start with an underscore and
+    not be a valid template variable: ``{{ row|item:'__color__' }}``."""
+    try:
+        return mapping[key]
+    except KeyError, TypeError:
+        return None
+
+
+@register.filter
+def zip_with(items, others):
+    """Pair the items of two lists, as Trac's templates do with
+    ``others[loop.index0]``: ``{% for milestone, mstats in
+    milestones|zip_with:milestone_stats %}``."""
+    others = list(others or ())
+    return [
+        (item, others[index] if index < len(others) else None)
+        for index, item in enumerate(items or ())
+    ]
+
+
+@register.filter
+def none_if(value, other):
+    """`None` if `value` equals `other`, `value` otherwise:
+    ``{% href 'browser' path order=order|none_if:'name' %}``."""
+    return None if value == other else value
 
 
 @register.filter

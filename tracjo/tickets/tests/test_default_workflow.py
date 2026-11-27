@@ -5,9 +5,10 @@ from types import SimpleNamespace
 import pytest
 from django.urls import resolve
 
-from tracjo.core.components import Component, registry
+from tracjo.contrib.perm.testing import enable_authz_permpolicy
+from tracjo.core.components import registry
 from tracjo.core.config import ConfigurationError, config
-from tracjo.perm.api import IPermissionPolicy, PermissionSystem
+from tracjo.perm.api import PermissionSystem
 from tracjo.tickets.api import TicketSystem
 from tracjo.tickets.batch import BatchModifyModule
 from tracjo.tickets.default_workflow import ConfigurableTicketWorkflow
@@ -800,36 +801,16 @@ def test_owner_is_self_no_state_change_and_multiple_operations(to_self):
 # -- RestrictOwnerTestCase
 
 
-@pytest.fixture
-def authz_rules():
-    """The rules of a permission policy standing in for tracopt's
-    ``AuthzPolicy`` (chunk 13), which Trac's tests read from an authz
-    file: ``rules["ticket:1"] = {"user4": ["!TICKET_MODIFY"]}`` is the
-    file ``[ticket:1]`` / ``user4 = !TICKET_MODIFY``. Empty, the policy
-    decides nothing, as an empty authz file does."""
-    rules = {}
-
-    class AuthzPolicy(Component, IPermissionPolicy):
-        def check_permission(self, action, username, resource, perm):
-            if resource is None:
-                return None
-            permissions = rules.get(f"{resource.realm}:{resource.id}", {}).get(username)
-            if permissions is None:
-                return None
-            ps = PermissionSystem()
-            for permission in permissions:
-                deny = permission.startswith("!")
-                if action in ps.expand_actions([permission.lstrip("!")]):
-                    return not deny
-            return None
-
-    registry.enable_component(AuthzPolicy)
-    return rules
+#: The name of the authz file of Trac's ``RestrictOwnerTestCase``.
+AUTHZ_FILE = "trac-authz-policy"
 
 
 @pytest.fixture
-def restrict_owner(authz_rules, insert_users):
+def restrict_owner(insert_users, tmp_path):
+    """The environment of Trac's ``RestrictOwnerTestCase``: `AuthzPolicy`
+    first in the chain, with an empty authz file in `tmp_path`."""
     config.set("trac", "permission_policies", "AuthzPolicy, DefaultPermissionPolicy")
+    enable_authz_permpolicy("", filename=AUTHZ_FILE, directory=tmp_path)
     config.set("ticket", "restrict_owner", True)
 
     perm_sys = PermissionSystem()
@@ -867,12 +848,19 @@ def test_set_owner(restrict_owner):
     assert 'value="user4">user4</option>' in str(ctrl[1])
 
 
-def test_set_owner_fine_grained_permissions(restrict_owner, authz_rules):
+def test_set_owner_fine_grained_permissions(restrict_owner, tmp_path):
     """Fine-grained permission checks when populating the restricted
     owners list (#10833).
     """
     config.set("trac", "show_full_names", False)
-    authz_rules["ticket:1"] = {"user4": ["!TICKET_MODIFY"]}
+    enable_authz_permpolicy(
+        """
+        [ticket:1]
+        user4 = !TICKET_MODIFY
+        """,
+        filename=AUTHZ_FILE,
+        directory=tmp_path,
+    )
 
     ctrl = restrict_owner.ctlr.render_ticket_action_control(
         restrict_owner.req1, restrict_owner.ticket, "reassign"

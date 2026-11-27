@@ -61,6 +61,7 @@ its pages match the reference instance (`scripts/reference-trac.sh`).
 | `add_warning`, `add_notice` | same; stored as Django messages, so they survive redirects |
 | `req.redirect(url)` | `return redirect(url)` |
 | `req.send_file`, `req.check_modified` | `send_file(request, ...)`, `check_modified(request, ...)` in `tracjo.web.api` |
+| `req.is_xhr` | `is_xhr(request)` in `tracjo.web.api`; `req\|is_xhr` in templates |
 | `req.form_token`, `__FORM_TOKEN` | Django CSRF: `{% csrf_token %}`, `csrfmiddlewaretoken` |
 | `IRequestHandler.match_request` | URL pattern; the view is tagged `@handled_by(Component)` |
 | `IRequestHandler.process_request` returning `(template, data)` | view returning `TemplateResponse(request, template, data)` |
@@ -72,6 +73,8 @@ its pages match the reference instance (`scripts/reference-trac.sh`).
 | `_("... %(x)s", x=...)`, `tag_`, `ngettext` | `tracjo.utils.translation` (same calling conventions, Django gettext underneath) |
 | `trac.util.datefmt`, pytz, Babel | `tracjo.utils.datefmt` on `zoneinfo` and Django's formats |
 | `MockRequest(env, ...)` in tests | `tracjo.web.testing.MockRequest(...)` |
+| twill's `tc` in functional tests, `trac.tests.contentgen` | `tracjo.web.testing.Browser`, `random_page`... |
+| `self._testenv.enable_authz_permpolicy(...)` | `tracjo.contrib.perm.testing.enable_authz_permpolicy(...)` |
 | `PermissionSystem(env)`, `req.perm` | `tracjo.perm.api.PermissionSystem()`, `request.perm` |
 | `PermissionError` | `tracjo.perm.api.PermissionDenied` (a Django `PermissionDenied`: 403) |
 | `ResourceNotFound` | same name, also a Django `Http404` |
@@ -216,7 +219,9 @@ Markup built in Python with `tag` or returned by the wiki formatter is
 output with plain `{{ value }}`: it implements `__html__`, so Django does
 not escape it again. Logic that Jinja2 allowed in templates (dict literals,
 method calls with arguments, comprehensions) moves into the view or a
-template tag in `tracjo/web/templatetags/trac.py`.
+template tag: in `tracjo/web/templatetags/trac.py` when it is generic
+(`zip_with`, `item`, `child_context`, `warnings`...), in the library of
+the app (`{% load ticket %}`) when it serves only that app's pages.
 
 **Static files.** Trac's `htdocs` are in `tracjo/web/static/common/`; other
 apps use `static/<prefix>/`. `add_stylesheet(request, "common/css/x.css")`
@@ -291,7 +296,11 @@ check.
 original names where they still apply. Component classes used by tests are
 defined inside fixtures and enabled with `registry.enable_component`; the
 autouse fixture in `tracjo/conftest.py` deregisters them and empties the
-process-level caches after every test.
+process-level caches after every test. Trac's functional scenarios are
+played with Django's test client through `tracjo.web.testing.Browser`, a
+form-filling browser with real CSRF checks; where Trac's tests use
+`AuthzPolicy` or `ExtraPermissionsProvider`, so do Tracjo's (the authz
+file is written with `tracjo/contrib/perm/testing.py`).
 
 **Style.** `ruff format` and `ruff check` must pass.
 
@@ -342,19 +351,6 @@ ported code must take into account:
 - Tests that need modules not ported yet are strict expected failures
   (`xfail(strict=True)`), which fail loudly once the module lands: remove
   the marker then. Find them all with `grep -rn "xfail" tracjo`.
-- Some tests written before `AuthzPolicy` and `ExtraPermissionsProvider`
-  existed use stand-ins for them: `authz_rules` in `tracjo/tickets/tests/
-  test_default_workflow.py`, `extra_permission` in `tracjo/tickets/tests/
-  test_web_ui.py`, `authz_policy_stub` in `tracjo/versioncontrol/tests/`,
-  `authz_policy` fixtures in the wiki and query functional tests, and the
-  `resource_policy` fixtures of the admin, ticket admin and version control
-  functional tests. Switch them to the real components with the helpers of
-  `tracjo/contrib/perm/testing.py` (`enable_authz_permpolicy`).
-- `tracjo/wiki/tests/test_functional.py` drives Trac's functional scenarios
-  through a small form-filling test browser with real CSRF checks. The
-  ticket, roadmap and version control tests import or copy it
-  (`tracjo/tickets/tests/web_ui_helpers.py`, `roadmap_helpers.py`): move it
-  to `tracjo/web/testing.py` and make them use it from there.
 - Django's upload parser keeps only what follows the last backslash of an
   uploaded file's name (`back\slash.txt` becomes `slash.txt`); Trac keeps
   the whole name. One wiki scenario is an expected failure for this.
@@ -374,10 +370,6 @@ ported code must take into account:
 - Version control API changes beyond the dropped `env`: `BlameAnnotator`
   takes only the rendering context, and `render_zip` returns a streaming
   response instead of raising `RequestDone`.
-- Helpers written for one app that belong in `tracjo/web`: `is_xhr`
-  (`tracjo.versioncontrol.web_ui.util`; the ticket pages have their own
-  `_is_xhr`), and the `child_context`, `resource_child` and `none_if`
-  template filters (`tracjo/versioncontrol/templatetags/versioncontrol.py`).
 - The `changeset added|modified` command (the commit hook entry point)
   prints exactly what `trac-admin` prints and exits with status 2 on
   invalid arguments, as hooks may rely on it.
@@ -400,12 +392,6 @@ ported code must take into account:
 - `tracjo-admin version ...` is routed to the ticket `version` command by
   `tracjo/console.py`, because Django answers `version` itself;
   `tracjo-admin version` alone and `--version` still print Django's version.
-- Generic template filters written for one app that belong in
-  `tracjo/web/templatetags/trac.py`: `zip_with` and `capitalize`
-  (`tracjo/tickets/templatetags/roadmap.py`), `utimestamp`,
-  `chrome_info_script`, `captioned_button` and `warnings`
-  (`tracjo/tickets/templatetags/ticket.py`), `splitlines`, `item` and
-  `child_context` (`tracjo/tickets/templatetags/query.py`).
 - Errors of a command: `tracjo-admin console` prints them as `trac-admin`
   does (`Error: ...`, `ResourceNotFound: ...`, status 2); a command run
   directly (`tracjo-admin wiki remove X`) prints Django's

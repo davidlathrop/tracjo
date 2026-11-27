@@ -1,6 +1,6 @@
 """The scenarios of ``trac/ticket/tests/functional/default_workflow.py``:
 the controls of the workflow actions on the ticket page, played with
-Django's test client through the browser of `web_ui_helpers`.
+Django's test client through the browser of `tracjo.web.testing`.
 
 The environment is that of Trac's functional tests (see
 `setup_functional_environment`); each scenario starts from a new one, so
@@ -9,13 +9,12 @@ the configuration changes that Trac's scenarios undo in ``tearDown`` or
 """
 
 import pytest
-from django.test import Client
 
 from tracjo.accounts.api import get_known_users
 from tracjo.perm.api import PermissionSystem
+from tracjo.web.testing import Browser
 
 from .web_ui_helpers import (
-    Browser,
     FunctionalTester,
     set_config,
     setup_functional_environment,
@@ -33,7 +32,7 @@ def environment(basic_workflow, settings, tmp_path):
 @pytest.fixture
 def tester():
     """The tester, with its browser logged in as ``admin``."""
-    tester = FunctionalTester(Browser(Client(enforce_csrf_checks=True)))
+    tester = FunctionalTester(Browser())
     tester.login("admin")
     return tester
 

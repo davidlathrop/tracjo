@@ -1,10 +1,7 @@
 """What the tests of the ticket pages share: requests given to the ticket
-pages as Trac's tests give them to ``TicketModule``, and the browser of the
-functional scenarios."""
-
-import html
-import re
-import urllib.parse
+pages as Trac's tests give them to ``TicketModule``, and the environment
+and the tester of the functional scenarios, which drive the browser of
+`tracjo.web.testing`."""
 
 from django.http import HttpResponseRedirect
 from django.urls import resolve
@@ -15,20 +12,15 @@ from tracjo.perm.api import PermissionSystem
 from tracjo.perm.apps import insert_default_permissions
 from tracjo.tickets.apps import insert_default_data
 from tracjo.tickets.web_ui import TicketModule
-from tracjo.web.testing import MockPerm, MockRequest
-
-# The browser of the wiki scenarios, which PORTING.md plans to move to
-# tracjo/web/testing.py: until then it is taken from there.
-from tracjo.wiki.tests.test_functional import Browser as _Browser
-from tracjo.wiki.tests.test_functional import Form as _Form
-from tracjo.wiki.tests.test_functional import (
+from tracjo.web.testing import (
+    MockPerm,
+    MockRequest,
     random_page,
     random_sentence,
     random_word,
 )
 
 __all__ = [
-    "Browser",
     "FunctionalTester",
     "internal_error",
     "make_request",
@@ -87,118 +79,6 @@ def regex_owned_by(username):
     return f"(Owned by:(<[^>]*>|\\n| )*{username})"
 
 
-class Form(_Form):
-    """A form of the current page. A form sent with ``GET`` to an action
-    with a fragment (``action="#comment"``) goes to the URL of the action
-    with the query, then the fragment, as in a browser.
-
-    As with twill's ``formvalue``, the value ``+value`` or ``-value`` given
-    to a group of checkboxes checks or unchecks the one of that value and
-    leaves the others as they are."""
-
-    def __init__(self, browser, form):
-        super().__init__(browser, form)
-        self.toggles = {}
-
-    def set(self, name, value):
-        field = self.field(name)
-        if (
-            field.get("type") == "checkbox"
-            and isinstance(value, str)
-            and value[:1] in ("+", "-")
-        ):
-            self.toggles.setdefault(field["name"], {})[value[1:]] = value[0] == "+"
-            return
-        super().set(name, value)
-
-    def data(self, button=None):
-        if not self.toggles:
-            return super().data(button)
-        fields = []
-        for field in self.fields:
-            toggles = self.toggles.get(field.get("name"), {})
-            checked = toggles.get(field.get("value", "on"))
-            if field.get("type") == "checkbox" and checked is not None:
-                field = dict(field)
-                if checked:
-                    field["checked"] = "checked"
-                else:
-                    field.pop("checked", None)
-            fields.append(field)
-        saved, self.fields = self.fields, fields
-        try:
-            return super().data(button)
-        finally:
-            self.fields = saved
-
-    def submit(self, button=None):
-        if self.attrs.get("method", "get").lower() == "post":
-            return super().submit(button)
-        data = self.data(button)
-        action = urllib.parse.urljoin(
-            self.browser.url, html.unescape(self.attrs.get("action") or "")
-        )
-        url, fragment = urllib.parse.urldefrag(action)
-        url = url.partition("?")[0]
-        if data:
-            url += "?" + urllib.parse.urlencode(data)
-        if fragment:
-            url += "#" + fragment
-        return self.browser.go(url)
-
-
-class Browser(_Browser):
-    """The browser of the wiki scenarios, with what the ticket scenarios
-    ask of theirs:
-
-    - the fragment of the URL is kept over a redirect to a URL without one,
-      as browsers do: the form creating a ticket is sent to
-      ``/newticket#ticket`` and the browser ends on ``/ticket/1#ticket``;
-    - forms sent with ``GET`` keep the fragment of their action (`Form`);
-    - links are found by their text or their URL (``tc.follow``);
-    - the target of a link can be downloaded (``tc.download_link``).
-    """
-
-    def form(self, name):
-        form = super().form(name)
-        return Form(self, {"attrs": form.attrs, "fields": form.fields})
-
-    def form_of(self, button):
-        form = super().form_of(button)
-        return Form(self, {"attrs": form.attrs, "fields": form.fields})
-
-    def _load(self, response, url):
-        fragment = urllib.parse.urldefrag(url).fragment
-        redirected = response.status_code in (301, 302, 303)
-        html = super()._load(response, url)
-        if redirected and fragment and "#" not in self.url:
-            self.url += "#" + fragment
-        return html
-
-    def _find_link(self, regex):
-        pattern = re.compile(regex)
-        for href, text in self._links:
-            if href is not None and (pattern.search(text) or pattern.search(href)):
-                return href
-        raise AssertionError(f"no link matching {regex!r} on {self.url}")
-
-    def follow(self, regex):
-        """Follow the first link whose text or URL matches `regex`."""
-        return self.go(urllib.parse.urljoin(self.url, self._find_link(regex)))
-
-    def download_link(self, regex):
-        """Download the target of the first link whose text or URL matches
-        `regex`, without leaving the page: return the status code and the
-        content."""
-        url = urllib.parse.urljoin(self.url, self._find_link(regex))
-        response = self.client.get(url, follow=True)
-        if response.streaming:
-            content = b"".join(response.streaming_content)
-        else:
-            content = response.content
-        return response.status_code, content
-
-
 # -- the functional scenarios
 
 
@@ -229,7 +109,7 @@ def setup_functional_environment(settings, tmp_path):
 
 class FunctionalTester:
     """The helpers of Trac's ``FunctionalTester`` that the ticket scenarios
-    use, driving a `Browser`, under their names."""
+    use, driving a `tracjo.web.testing.Browser`, under their names."""
 
     def __init__(self, tc):
         self.tc = tc

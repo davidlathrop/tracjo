@@ -3,6 +3,7 @@ from datetime import timedelta
 import pytest
 
 from tracjo.accounts.models import User
+from tracjo.contrib.perm.testing import enable_authz_permpolicy
 from tracjo.core.components import Component, registry
 from tracjo.core.config import ConfigurationError, config
 from tracjo.core.resource import Resource
@@ -609,22 +610,50 @@ def test_format_author_show_full_names(users):
     assert users.format_author(request, "user1") == "user1"
 
 
-def test_format_author_email_view_for_resource(users):
-    from tracjo.perm.api import IPermissionPolicy
+@pytest.fixture
+def authz_users(users, tmp_path):
+    """The permissions of Trac's ``FormatAuthorTestCase`` and
+    ``AuthorInfoTestCase``: ``user1`` has ``EMAIL_VIEW``, ``user2`` has it
+    on ``WikiStart`` only, through `AuthzPolicy`."""
+    system = PermissionSystem()
+    system.revoke_permission("user2", "EMAIL_VIEW")
+    system.grant_permission("user1", "EMAIL_VIEW")
+    config.set("trac", "permission_policies", "AuthzPolicy, DefaultPermissionPolicy")
+    enable_authz_permpolicy(
+        """
+        [wiki:WikiStart]
+        user2 = EMAIL_VIEW
+        [wiki:TracGuide]
+        user2 =
+        """,
+        directory=tmp_path,
+    )
+    return users
 
-    class ResourcePolicy(Component, IPermissionPolicy):
-        def check_permission(self, action, username, resource, perm):
-            if action == "EMAIL_VIEW":
-                return bool(resource and resource.id == "open")
-            return None
 
-    registry.enable_component(ResourcePolicy)
-    config.set("trac", "permission_policies", "ResourcePolicy")
-    request = MockRequest(authname="user1")
-    address = "who@example.org"
-    assert users.format_author(request, address, Resource("wiki", "open")) == address
-    assert users.format_author(request, address, Resource("wiki", "closed")) == "who@…"
-    assert users.format_author(request, address) == "who@…"
+def test_format_author_email_view_for_resource(authz_users):
+    request = MockRequest(authname="user2")
+    address = "user@domain.com"
+    format_author = authz_users.format_author
+    assert format_author(request, address, Resource("wiki", "WikiStart")) == address
+    assert format_author(request, address, Resource("wiki", "TracGuide")) == ("user@…")
+    assert format_author(request, address) == "user@…"
+
+
+def test_authorinfo_email_view_for_resource(authz_users):
+    request = MockRequest(authname="user2")
+    address = "user@domain.com"
+
+    def authorinfo(page):
+        return str(
+            authz_users.authorinfo(request, address, resource=Resource("wiki", page))
+        )
+
+    assert authorinfo("WikiStart") == '<span class="trac-author">user@domain.com</span>'
+    assert authorinfo("TracGuide") == '<span class="trac-author">user@…</span>'
+    assert str(authz_users.authorinfo_short(address)) == (
+        '<span class="trac-author">user</span>'
+    )
 
 
 def test_format_emails(users):

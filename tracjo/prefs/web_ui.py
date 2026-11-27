@@ -36,6 +36,7 @@ from tracjo.web.api import (
     IRequestHandler,
     handled_by,
     is_valid_default_handler,
+    is_xhr,
 )
 from tracjo.web.chrome import add_notice, add_stylesheet, add_warning
 from tracjo.web.main import RequestDispatcher
@@ -81,7 +82,7 @@ class PreferencesModule(Component, INavigationContributor, IRequestHandler):
 
     def process_request(self, request, panel_id=None):
         if (
-            request.headers.get("X-Requested-With") == "XMLHttpRequest"
+            is_xhr(request)
             and request.method == "POST"
             and "save_prefs" in request.args
         ):

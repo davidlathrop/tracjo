@@ -1,6 +1,6 @@
 """The Subversion scenarios of ``trac/versioncontrol/tests/functional.py``,
-played with Django's test client and the form-filling browser of the
-wiki's functional tests, on Subversion repositories, with Trac's
+played with Django's test client and the form-filling browser of
+`tracjo.web.testing`, on Subversion repositories, with Trac's
 expectations (numbered revisions, ``/log?revs=1-2``, the revision 0 of an
 empty repository). They need the bindings and ``svnadmin``, and are
 skipped without them.
@@ -35,15 +35,14 @@ import pytest
 pytest.importorskip("svn.core", reason="no Subversion bindings")
 
 from django.core.management import call_command
-from django.test import Client
 
 from tracjo.accounts.models import User
 from tracjo.perm.api import PermissionSystem
 from tracjo.perm.apps import insert_default_permissions
 from tracjo.utils.datefmt import utc
 from tracjo.versioncontrol.tests.helpers import set_config
+from tracjo.web.testing import Browser, random_page
 from tracjo.wiki.admin import WikiAdmin
-from tracjo.wiki.tests.test_functional import Browser, random_page
 
 from .helpers import SVNADMIN, revision_dump, svn_date
 
@@ -140,7 +139,7 @@ def login(client, username):
 @pytest.fixture
 def tc():
     """The browser, logged in as ``admin``."""
-    browser = Browser(Client(enforce_csrf_checks=True))
+    browser = Browser()
     login(browser.client, "admin")
     return browser
 

@@ -4,10 +4,7 @@ Where Trac's tests make a request without naming its user, the request
 gets a permission cache allowing everything (``MockPerm``): that is what
 Trac's ``MockRequest`` does.
 
-Trac's ``TimelinePermissionsTestCase`` grants the permission with the
-``AuthzPolicy`` of ``tracopt``, which is not ported yet; here a policy
-defined by the test decides the same way. The tests after
-``test_rss`` have no counterpart in Trac.
+The tests after ``test_rss`` have no counterpart in Trac.
 """
 
 from datetime import datetime, timedelta
@@ -17,9 +14,10 @@ from xml.dom import minidom
 import pytest
 from django.urls import resolve
 
+from tracjo.contrib.perm.testing import enable_authz_permpolicy
 from tracjo.core.components import Component, registry
 from tracjo.core.config import config
-from tracjo.perm.api import IPermissionPolicy, PermissionDenied, PermissionSystem
+from tracjo.perm.api import PermissionDenied, PermissionSystem
 from tracjo.timeline.web_ui import TimelineModule, timeline
 from tracjo.utils.datefmt import (
     datetime_now,
@@ -133,21 +131,19 @@ def test_absolute_iso8601_dateonly(req):
 
 
 @pytest.fixture
-def authz_policy():
-    """What the ``[timeline:*]`` section of Trac's test says: ``user1 =
-    TIMELINE_VIEW`` and ``user2 =``."""
-
-    class TimelinePolicy(Component, IPermissionPolicy):
-        def check_permission(self, action, username, resource, perm):
-            if resource and resource.realm == "timeline":
-                if username == "user1":
-                    return True if action == "TIMELINE_VIEW" else None
-                if username == "user2":
-                    return False
-            return None
-
-    registry.enable_component(TimelinePolicy)
-    config.set("trac", "permission_policies", "TimelinePolicy, DefaultPermissionPolicy")
+def authz_policy(tmp_path):
+    """The environment of Trac's ``TimelinePermissionsTestCase``:
+    `AuthzPolicy` first in the chain, with the rules of the test."""
+    config.set("trac", "permission_policies", "AuthzPolicy, DefaultPermissionPolicy")
+    enable_authz_permpolicy(
+        """
+        [timeline:*]
+        user1 = TIMELINE_VIEW
+        user2 =
+        """,
+        filename="authz_policy.conf",
+        directory=tmp_path,
+    )
 
 
 def get_navigation_items(req):

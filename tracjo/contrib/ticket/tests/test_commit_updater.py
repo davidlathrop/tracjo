@@ -39,8 +39,8 @@ from tracjo.versioncontrol.tests.conftest import (  # noqa: F401 - a fixture
     git_environment,
 )
 from tracjo.versioncontrol.tests.helpers import Mock
+from tracjo.web.testing import random_sentence
 from tracjo.wiki.testing import run_wikisyntax_test, wikisyntax_test_cases
-from tracjo.wiki.tests.test_functional import random_sentence
 
 pytestmark = pytest.mark.django_db
 

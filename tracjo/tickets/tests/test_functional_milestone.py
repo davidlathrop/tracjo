@@ -1,6 +1,6 @@
 """The scenarios of the roadmap and the milestones in
 ``trac/ticket/tests/functional/main.py``, played with Django's test client
-(see `roadmap_helpers`).
+and the browser of `tracjo.web.testing` (see `roadmap_helpers`).
 
 The environment and the deviations from Trac's scenarios are those of
 `test_functional_admin`. Also, `logout` leaves the browser where it is,
@@ -20,6 +20,7 @@ import pytest
 from tracjo.attachments.models import Attachment
 from tracjo.tickets.models import Milestone, Ticket
 from tracjo.utils.datefmt import datetime_now, format_datetime, localtz, utc
+from tracjo.web.testing import Browser, random_unique_camel
 
 from .roadmap_helpers import (
     attach_file_to_milestone,
@@ -32,10 +33,7 @@ from .roadmap_helpers import (
     grant_perm,
     login,
     logout,
-    make_browser,
-    needs_ticket_pages,
     permission_policies,
-    random_unique_camel,
     remove_config,
     revoke_perm,
     set_config,
@@ -58,7 +56,7 @@ def environment(settings, tmp_path, default_data):
 @pytest.fixture
 def tc():
     """The browser, logged in as ``admin``."""
-    browser = make_browser()
+    browser = Browser()
     login(browser, "admin")
     return browser
 
@@ -83,7 +81,6 @@ def find_field_change(tc, old_name, new_name, find=True):
         tc.notfind(markup)
 
 
-@needs_ticket_pages
 def test_milestone(tc):
     """Create a milestone."""
     go_to_roadmap(tc)
@@ -129,7 +126,6 @@ def test_milestone_add_attachment(tc):
     )
 
 
-@needs_ticket_pages
 def test_milestone_close(tc):
     """Close a milestone and verify that tickets are retargeted
     to the selected milestone"""
@@ -183,7 +179,6 @@ def test_milestone_close(tc):
     tc.find("Ticket retargeted after milestone closed")
 
 
-@needs_ticket_pages
 def test_milestone_delete(tc):
     """Delete a milestone and verify that tickets are retargeted
     to the selected milestone."""
@@ -288,7 +283,6 @@ def test_milestone_delete(tc):
     assert list(Attachment.select("milestone", name)) == []
 
 
-@needs_ticket_pages
 def test_milestone_rename(tc):
     """Rename a milestone and verify that the rename is shown in the
     change history for the associated tickets."""
@@ -402,7 +396,6 @@ def test_regression_ticket5602(tc):
     tc.find("Status:[ \n]+reopened")
 
 
-@needs_ticket_pages
 def test_regression_ticket8247(tc):
     """Test for regression of https://trac.edgewall.org/ticket/8247
     Author field of ticket comment corresponding to the milestone removal

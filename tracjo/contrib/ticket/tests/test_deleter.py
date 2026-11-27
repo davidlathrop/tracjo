@@ -1,7 +1,7 @@
 """Tests of the deletion of tickets and comments (`TicketDeleter`, ported
 from ``tracopt.ticket.deleter``). Trac has no tests of the component and
 no functional scenario using it; these drive its pages with the browser of
-the ticket scenarios (real CSRF checks, forms filled in as a browser
+`tracjo.web.testing` (real CSRF checks, forms filled in as a browser
 does).
 
 The *Delete* buttons are made by a script that the test client does not
@@ -25,14 +25,13 @@ from tracjo.perm.api import PermissionSystem
 from tracjo.tickets.models import Ticket, TicketChange
 from tracjo.tickets.testing import insert_ticket
 from tracjo.tickets.tests.web_ui_helpers import (
-    Browser,
     FunctionalTester,
     internal_error,
     setup_functional_environment,
 )
 from tracjo.tickets.web_ui import TicketModule
 from tracjo.utils.datefmt import to_utimestamp
-from tracjo.web.testing import MockRequest
+from tracjo.web.testing import Browser, MockRequest
 from tracjo.wiki.web_ui import WikiModule
 
 pytestmark = pytest.mark.django_db
@@ -56,7 +55,7 @@ def environment(settings, tmp_path):
 @pytest.fixture
 def tester(environment):
     """The tester, with its browser logged in as ``admin``."""
-    tester = FunctionalTester(Browser(Client(enforce_csrf_checks=True)))
+    tester = FunctionalTester(Browser())
     tester.login("admin")
     return tester
 

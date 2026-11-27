@@ -57,6 +57,7 @@ from tracjo.web.api import (
     IRequestHandler,
     check_modified,
     handled_by,
+    is_xhr,
 )
 from tracjo.web.chrome import (
     Chrome,
@@ -72,7 +73,7 @@ from tracjo.wiki.formatter import format_to
 from tracjo.wiki.parser import WikiParser
 
 from .browser import BrowserModule, template_callable
-from .util import content_closing, is_xhr, render_zip
+from .util import content_closing, render_zip
 
 __all__ = [
     "AnyDiffModule",

@@ -237,13 +237,6 @@ def ticket_context(context, id):
 
 
 @register.simple_tag
-def child_context(context, realm, id):
-    """The rendering context of a resource, derived from the context of
-    the page (Trac's ``context.child(realm, id)``)."""
-    return context.child(realm, id)
-
-
-@register.simple_tag
 def query_row_class(result, index):
     """The classes of the row of a ticket in the results: odd or even, the
     priority, and whether the ticket was added, changed or removed since
@@ -294,22 +287,6 @@ def realm_link(context, realm, id, format="default"):
     return _safe(
         render_resource_link(context.get("context"), Resource(realm, id), format)
     )
-
-
-@register.filter
-def splitlines(value):
-    """The lines of a text (Python's ``str.splitlines``)."""
-    return value.splitlines() if value else []
-
-
-@register.filter
-def item(mapping, key):
-    """Look up a key of a dict, which may start with an underscore and
-    not be a valid template variable: ``{{ row|item:'__color__' }}``."""
-    try:
-        return mapping[key]
-    except KeyError, TypeError:
-        return None
 
 
 # -- the batch modification form (``batch_modify.html``)

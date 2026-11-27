@@ -2,12 +2,11 @@
 ``{% load versioncontrol %}``.
 
 They do what Trac's templates do with Jinja2 expressions: calling the
-``display_rev`` function of the page, deriving rendering contexts and
-resources, coloring the age column, building the links of the sortable
-columns::
+``display_rev`` function of the page, joining paths, coloring the age
+column, building the links of the sortable columns::
 
     {% display_rev entry.created_rev %}
-    {% child_context context 'changeset' change.rev parent=repos.resource as ctx %}
+    {% with full_path=reponame|full_path:path %}...{% endwith %}
     {% if change|viewable_by:perm %}...{% endif %}
     <td class="age"{% age_style dir change.date %}>
     {% for branch, head in changeset|visible_branches %}...{% endfor %}
@@ -22,19 +21,8 @@ from tracjo.utils import pathjoin, presentation
 from tracjo.utils.datefmt import utc
 from tracjo.utils.text import shorten_line
 from tracjo.utils.translation import _
-from tracjo.versioncontrol.web_ui.util import is_xhr as _is_xhr
 
 register = template.Library()
-
-
-# -- requests
-
-
-@register.filter
-def is_xhr(request):
-    """Whether the request was made by a script (``req.is_xhr`` in Trac's
-    templates)."""
-    return request is not None and _is_xhr(request)
 
 
 # -- revisions
@@ -80,25 +68,7 @@ def visible_branches(changeset):
     ]
 
 
-# -- contexts, resources and paths
-
-
-@register.simple_tag
-def child_context(context, realm=None, id=False, version=False, parent=False):
-    """Derive a rendering context, as Trac's ``context.child(realm, id,
-    parent=...)``: ``{% child_context context 'source' '/'
-    parent=repos.resource as ctx %}``. A `parent` that the template could
-    not resolve (the resource of a missing repository) is no parent."""
-    if parent == "":
-        parent = None
-    return context.child(realm, id, version=version, parent=parent)
-
-
-@register.simple_tag
-def resource_child(resource, realm, id=False, version=False):
-    """Return a resource having `resource` as parent, as Trac's
-    ``resource.child(realm, id, version=...)``."""
-    return resource.child(realm, id, version)
+# -- paths
 
 
 @register.filter
@@ -133,13 +103,6 @@ def link_names(path_links, start=1):
 
 
 # -- the browser
-
-
-@register.filter
-def none_if(value, other):
-    """`None` if `value` equals `other`, `value` otherwise:
-    ``{% href 'browser' path order=order|none_if:'name' %}``."""
-    return None if value == other else value
 
 
 @register.simple_tag(takes_context=True)

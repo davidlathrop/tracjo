@@ -110,3 +110,115 @@ def test_date_tags_use_the_functions_of_the_template_data():
     )
     # without them, the chrome presents the date
     assert render("{% dateinfo when %}", when=when).startswith("<span title=")
+
+
+# -- requests, resources and rendering contexts
+
+
+def test_is_xhr():
+    source = "{% if req|is_xhr %}fragment{% else %}page{% endif %}"
+    xhr = MockRequest(headers={"X-Requested-With": "XMLHttpRequest"})
+    assert render(source, req=MockRequest()) == "page"
+    assert render(source, req=xhr) == "fragment"
+    assert render(source, req=None) == "page"
+
+
+def test_child_context_and_resource_child():
+    from tracjo.core.resource import Resource
+    from tracjo.web.chrome import web_context
+
+    request = MockRequest()
+    source = (
+        "{% child_context context 'ticket' 42 as c1 %}"
+        "{% child_context context 'source' '/' parent=repos as c2 %}"
+        "{% child_context context 'source' '/' parent=missing as c3 %}"
+        "{% resource_child repos 'source' 'file' version=3 as r %}"
+        "{{ c1.resource.realm }}:{{ c1.resource.id }} in {{ c1.parent.resource.id }}"
+        "|{{ c2.resource.id }}@{{ c2.resource.parent.id }}"
+        "|{{ c3.resource.parent }}"
+        "|{{ r.realm }}:{{ r.id }}@{{ r.version }} in {{ r.parent.id }}"
+    )
+    context = web_context(request, "wiki", "WikiStart")
+    repos = Resource("repository", "repos")
+    # an unresolved parent (a missing repository) is no parent
+    assert render(source, request, context=context, repos=repos) == (
+        "ticket:42 in WikiStart|/@repos|None|source:file@3 in repos"
+    )
+
+
+# -- the chrome, buttons and warnings
+
+
+def test_chrome_info_script():
+    from tracjo.web.chrome import add_script, chrome_info_script
+
+    request = MockRequest()
+    add_script(request, "common/js/late.js")
+    markup = render("{% chrome_info_script %}", request)
+    assert markup == str(chrome_info_script(request))
+    assert '<script>jQuery.loadScript("/chrome/common/js/late.js", "")</script>' in (
+        markup
+    )
+
+
+def test_captioned_button():
+    request = MockRequest()
+    source = "<input value=\"{% captioned_button '✎' 'Edit' %}\"/>"
+    assert render(source, request) == '<input value="✎ Edit"/>'
+    request.prefs["ui.use_symbols"] = "1"
+    assert render(source, request) == '<input value="✎"/>'
+
+
+def test_warnings():
+    assert render("{% warnings messages %}", messages=[]) == ""
+    assert render("{% warnings messages %}", messages=["<b>one</b>"]) == (
+        '<div class="warning system-message" id="warning">'
+        '<a class="trac-close-msg" href="#" title="Hide this warning">'
+        "<span>close</span></a>"
+        "<strong>Warning:</strong> &lt;b&gt;one&lt;/b&gt;</div>"
+    )
+    source = "{% warnings messages 'trac-preview-warning' close_message=False %}"
+    assert render(source, messages=["one", "two"]) == (
+        '<div class="warning system-message" id="trac-preview-warning">'
+        "<strong>Warning:</strong> <ul><li>one</li><li>two</li></ul></div>"
+    )
+
+
+# -- dates, texts and values
+
+
+def test_utimestamp():
+    from datetime import UTC, datetime
+
+    when = datetime(2020, 1, 2, 0, 0, 0, 7, tzinfo=UTC)
+    assert render("{{ when|utimestamp }}", when=when) == "1577923200000007"
+
+
+def test_capitalize():
+    assert render("{{ text|capitalize }}", text="tICKET sTATUS") == "Ticket status"
+    assert render("{{ text|capitalize }}", text="<b>") == "&lt;b&gt;"
+
+
+def test_splitlines():
+    source = "{% for line in text|splitlines %}[{{ line }}]{% endfor %}"
+    assert render(source, text="one\r\ntwo\nthree") == "[one][two][three]"
+    assert render(source, text="") == ""
+    assert render(source, text=None) == ""
+
+
+def test_item():
+    source = "{{ row|item:'__color__' }}|{{ row|item:'missing' }}|{{ none|item:'x' }}"
+    assert render(source, row={"__color__": 3}, none=None) == "3|None|None"
+
+
+def test_zip_with():
+    source = "{% for a, b in items|zip_with:others %}{{ a }}={{ b }};{% endfor %}"
+    assert render(source, items=[1, 2, 3], others=["x", "y"]) == "1=x;2=y;3=None;"
+    assert render(source, items=[1], others=None) == "1=None;"
+    assert render(source, items=None, others=[1]) == ""
+
+
+def test_none_if():
+    source = "{% href 'browser' order=order|none_if:'name' %}"
+    assert render(source, order="name") == "/browser"
+    assert render(source, order="size") == "/browser?order=size"
