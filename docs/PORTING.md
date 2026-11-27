@@ -26,7 +26,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 4 | Mimeview and attachments | done |
 | 5 | Wiki app: pages, history, diff, rename, built-in macros, import/export | done |
 | 6 | Ticket core: models, custom fields, workflow, ticket pages | done |
-| 7 | Query, reports, batch modify | |
+| 7 | Query, reports, batch modify | in progress |
 | 8 | Roadmap, milestones, ticket admin panels | done |
 | 9 | Site modules: timeline, search, preferences, about, general admin panels | done |
 | 10 | Notifications | in progress |
