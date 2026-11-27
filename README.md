@@ -6,8 +6,11 @@ URL layout, permission model, configuration options and plugin architecture.
 
 It targets Python 3.15 and Django 6.1.
 
-> **Status: work in progress.** The port proceeds in the chunks listed in
-> [docs/PORTING.md](docs/PORTING.md), which also records what is done.
+> **Status:** every part of Trac 1.6 is ported, and Trac's test suite with
+> it. [docs/PORTING.md](docs/PORTING.md) describes how the port maps onto
+> Trac, its conventions, and the known differences from Trac. PostgreSQL,
+> MySQL and the Subversion backend are implemented but have not been run
+> against real servers yet.
 
 ## Quick start
 
