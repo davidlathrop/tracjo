@@ -17,6 +17,7 @@ urlpatterns = [
     path("", include("tracjo.wiki.urls")),
     path("", include("tracjo.prefs.urls")),
     path("", include("tracjo.admin.urls")),
+    path("", include("tracjo.tickets.urls")),
 ]
 
 handler400 = "tracjo.web.views.bad_request"

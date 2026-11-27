@@ -30,19 +30,14 @@ _NO_MACROLIST = (
     "needs the [[MacroList]] macro, which comes with the built-in macros "
     "(chunk 5: wiki app)"
 )
-_NO_TICKETS = "needs the ticket link syntax (chunk 6: ticket core)"
 
 #: The golden cases that cannot match yet, with the reason.
 EXPECTED_FAILURES = {
     "wiki-tests.txt": {
         ("Macro help shortcut (with content)", "html"): _NO_MACROLIST,
         ("Macro help shortcut (no content)", "html"): _NO_MACROLIST,
-        # `!#8977` is an escaped ticket link
-        "Simple Table with colspan": _NO_TICKETS,
     },
     "wikicreole-tests.txt": {
-        # `[[ticket:12536|""]]`
-        "Links - Internal, External and Interwiki": _NO_TICKETS,
     },
 }
 

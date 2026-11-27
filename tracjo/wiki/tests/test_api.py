@@ -265,7 +265,15 @@ def test_link_to_start_page(context):
 # -- extension interfaces
 
 
-def test_syntax_provider(context):
+@pytest.fixture
+def without_tickets():
+    """Trac's wiki tests run with the wiki components only: the ticket
+    system's own `bug:`, `issue:` and `#123` syntax would get in the way."""
+    registry.disable_component("tracjo.tickets")
+    registry.reset()  # the parser compiles its rules once
+
+
+def test_syntax_provider(context, without_tickets):
     class IssueSyntax(Component, IWikiSyntaxProvider):
         def get_wiki_syntax(self):
             def issue(formatter, match, fullmatch):
@@ -301,7 +309,7 @@ def test_syntax_provider(context):
     )
 
 
-def test_shorthand_intertrac_helper(context):
+def test_shorthand_intertrac_helper(context, without_tickets):
     # what the ticket system does for `#T234`
     class TicketShorthand(Component, IWikiSyntaxProvider):
         def get_wiki_syntax(self):
