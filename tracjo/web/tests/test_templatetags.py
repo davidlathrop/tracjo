@@ -85,3 +85,28 @@ def test_wikihelp():
         '<div class="trac-help"><strong>Note:</strong> See '
         '<a href="/wiki/TracWiki#Macros">TracWiki</a>.</div>'
     )
+
+
+def test_date_tags_use_the_functions_of_the_template_data():
+    """A request filter (Trac's timeline) can replace the presentation of
+    dates by putting functions in the template data."""
+    from datetime import UTC, datetime
+
+    from tracjo.utils.html import tag
+
+    def pretty_dateinfo(date, format=None, dateonly=False):
+        return tag.a(f"{date.year}|{format}|{dateonly}", href="/timeline")
+
+    def dateinfo(date):
+        return tag.em(date.year)
+
+    pretty_dateinfo.do_not_call_in_templates = True
+    dateinfo.do_not_call_in_templates = True
+    when = datetime(2020, 1, 2, tzinfo=UTC)
+    source = "{% pretty_dateinfo when format='date' %} {% dateinfo when %}"
+    assert (
+        render(source, when=when, pretty_dateinfo=pretty_dateinfo, dateinfo=dateinfo)
+        == '<a href="/timeline">2020|date|False</a> <em>2020</em>'
+    )
+    # without them, the chrome presents the date
+    assert render("{% dateinfo when %}", when=when).startswith("<span title=")

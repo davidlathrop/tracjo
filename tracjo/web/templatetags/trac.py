@@ -225,13 +225,26 @@ def system_messages(context):
 @register.simple_tag(takes_context=True)
 def pretty_dateinfo(context, date, format=None, dateonly=False):
     """Present a date as the user prefers, relative ("3 days ago") or
-    absolute, with the other form as tooltip."""
+    absolute, with the other form as tooltip.
+
+    A request filter can supply its own presentation as the
+    ``pretty_dateinfo`` function of the template data, as Trac's timeline
+    does to link dates to the timeline.
+    """
+    func = context.get("pretty_dateinfo")
+    if callable(func):
+        return _safe(func(date, format, dateonly))
     return _safe(Chrome().pretty_dateinfo(context["request"], date, format, dateonly))
 
 
 @register.simple_tag(takes_context=True)
 def dateinfo(context, date):
-    """Present a date in relative form, without "ago"."""
+    """Present a date in relative form, without "ago" (or as the
+    ``dateinfo`` function of the template data says, see
+    `pretty_dateinfo`)."""
+    func = context.get("dateinfo")
+    if callable(func):
+        return _safe(func(date))
     return _safe(Chrome().dateinfo(context["request"], date))
 
 

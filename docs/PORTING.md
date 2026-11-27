@@ -207,6 +207,11 @@ Trac's output line by line), start the template with
 `{% load mimeview %}{% trimblocks %}`: it applies Jinja2's `trim_blocks`
 and `lstrip_blocks` rules, so the template can mirror Trac's line for line.
 
+Request filters may replace the `pretty_dateinfo` and `dateinfo` functions
+of the template data (the timeline makes dates link to it): the
+`{% pretty_dateinfo %}` and `{% dateinfo %}` tags use those functions when
+they are there.
+
 Markup built in Python with `tag` or returned by the wiki formatter is
 output with plain `{{ value }}`: it implements `__html__`, so Django does
 not escape it again. Logic that Jinja2 allowed in templates (dict literals,
@@ -307,9 +312,6 @@ ported code must take into account:
 - Django's upload parser keeps only what follows the last backslash of an
   uploaded file's name (`back\slash.txt` becomes `slash.txt`); Trac keeps
   the whole name. One wiki scenario is an expected failure for this.
-- `diff_view.html` and `history_view.html` are generic Trac templates that
-  live in `tracjo/wiki/templates/`; move them to `tracjo/web/templates/`
-  when the ticket or version control pages need them.
 - Version control (chunk 12 must know): `BROWSER_VIEW`, `CHANGESET_VIEW`,
   `FILE_VIEW` and `LOG_VIEW` are defined by the browser modules, so until
   then `VERSIONCONTROL_ADMIN` expands without them. Five strict expected
