@@ -86,6 +86,8 @@ INSTALLED_APPS = [
     "tracjo.tickets",
     "tracjo.timeline",
     "tracjo.search",
+    "tracjo.versioncontrol",
+    "tracjo.contrib",
 ]
 
 TRACJO_REMOTE_USER_AUTH = as_bool(os.environ.get("TRACJO_REMOTE_USER", ""))
