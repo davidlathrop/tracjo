@@ -31,7 +31,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 9 | Site modules: timeline, search, preferences, about, general admin panels | done |
 | 10 | Notifications | |
 | 11 | Version control core and Git | done |
-| 12 | Version control web UI | |
+| 12 | Version control web UI | in progress |
 | 13 | Subversion and optional integrations (`tracopt`) | |
 | 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | |
 
