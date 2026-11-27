@@ -32,7 +32,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 10 | Notifications | done |
 | 11 | Version control core and Git | done |
 | 12 | Version control web UI | in progress |
-| 13 | Subversion and optional integrations (`tracopt`) | |
+| 13 | Subversion and optional integrations (`tracopt`) | permission and ticket components in progress; Subversion waits for chunk 12 (its Python bindings cannot be installed here, so it will be written but not run) |
 | 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | |
 
 Chunks 0 to 4 are sequential. After that, wiki (5), tickets (6, 7, 8, 10)
