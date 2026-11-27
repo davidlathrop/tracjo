@@ -136,6 +136,62 @@ def test_rules_changed_through_the_model_are_seen(store):
     assert store.get_user_permissions("john") == []
 
 
+# -- PermissionErrorTestCase (Trac's PermissionError is PermissionDenied;
+#    there is no `env` attribute)
+
+
+def test_default_message():
+    permission_error = PermissionDenied()
+    assert permission_error.action is None
+    assert permission_error.resource is None
+    assert str(permission_error) == (
+        "Insufficient privileges to perform this operation."
+    )
+    assert permission_error.title == "Forbidden"
+    assert permission_error.message == str(permission_error)
+
+
+def test_message_specified():
+    message = "The message."
+    permission_error = PermissionDenied(msg=message)
+    assert str(permission_error) == message
+
+
+def test_message_from_action():
+    action = "WIKI_VIEW"
+    permission_error = PermissionDenied(action)
+    assert permission_error.action == action
+    assert permission_error.resource is None
+    assert str(permission_error) == (
+        "WIKI_VIEW privileges are required to perform this operation. "
+        "You don't have the required permissions."
+    )
+
+
+def test_message_from_action_and_resource():
+    action = "WIKI_VIEW"
+    resource = Resource("wiki", "WikiStart")
+    permission_error = PermissionDenied(action, resource)
+    assert permission_error.action == action
+    assert permission_error.resource == resource
+    assert str(permission_error) == (
+        "WIKI_VIEW privileges are required to perform this operation on "
+        "WikiStart. You don't have the required permissions."
+    )
+
+
+def test_message_from_action_and_resource_without_id():
+    action = "TIMELINE_VIEW"
+    resource = Resource("timeline")
+    permission_error = PermissionDenied(action, resource)
+    assert permission_error.action == action
+    assert permission_error.resource == resource
+    assert str(permission_error) == (
+        "TIMELINE_VIEW privileges are required to perform this operation. "
+        "You don't have the required permissions."
+    )
+
+
 # -- PermissionSystem
 
 
@@ -422,6 +478,13 @@ def test_require_with_message(cache):
     )
 
 
+def test_assert_permission(cache):
+    cache.assert_permission("TEST_MODIFY")
+    cache.assert_permission("TEST_ADMIN")
+    with pytest.raises(PermissionDenied):
+        cache.assert_permission("TRAC_ADMIN")
+
+
 def test_cache_keeps_decisions_for_the_request(cache, system):
     cache.require("TEST_MODIFY")
     cache.require("TEST_ADMIN")
@@ -561,6 +624,107 @@ def test_recursive_policies_do_not_loop(requestor):
     config.set("trac", "permission_policies", "RecursivePolicy")
     assert "TEST_MODIFY" in PermissionCache("joe")
     assert calls == ["TEST_MODIFY", "TEST_CREATE"]
+
+
+# -- RecursivePolicyTestCase: policies that perform recursive permission
+#    checks
+
+
+@pytest.fixture
+def recursive_policies():
+    """Two policies, the first of which checks ``ACTION_2`` before deciding
+    on any action; return the list of their decisions."""
+    decisions = []
+
+    class PermissionPolicy1(Component, IPermissionPolicy):
+        def __init__(self):
+            self.call_count = 0
+
+        def check_permission(self, action, username, resource, perm):
+            self.call_count += 1
+            decision = None
+            if "ACTION_2" in perm(resource):
+                decision = None
+            elif action == "ACTION_1":
+                decision = username == "user1"
+            decisions.append(("policy1", action, decision))
+            return decision
+
+    class PermissionPolicy2(Component, IPermissionPolicy):
+        def __init__(self):
+            self.call_count = 0
+
+        def check_permission(self, action, username, resource, perm):
+            self.call_count += 1
+            decision = None
+            if action == "ACTION_2":
+                decision = username == "user2"
+            decisions.append(("policy2", action, decision))
+            return decision
+
+    registry.enable_component(PermissionPolicy1)
+    registry.enable_component(PermissionPolicy2)
+    config.set("trac", "permission_policies", "PermissionPolicy1, PermissionPolicy2")
+    return decisions
+
+
+def test_user1_allowed_by_policy1(recursive_policies):
+    """policy1 consulted for ACTION_1. policy1 and policy2 consulted
+    for ACTION_2.
+    """
+    ps = PermissionSystem()
+    perm_cache = PermissionCache("user1")
+    assert "ACTION_1" in perm_cache
+    assert ps.policies[0].call_count == 2
+    assert ps.policies[1].call_count == 1
+    assert recursive_policies == [
+        ("policy1", "ACTION_2", None),
+        ("policy2", "ACTION_2", False),
+        ("policy1", "ACTION_1", True),
+    ]
+
+
+def test_user2_denied_by_no_decision(recursive_policies):
+    """policy1 and policy2 consulted for ACTION_1. policy1 and
+    policy2 consulted for ACTION_2.
+    """
+    ps = PermissionSystem()
+    perm_cache = PermissionCache("user2")
+    assert "ACTION_1" not in perm_cache
+    assert ps.policies[0].call_count == 2
+    assert ps.policies[1].call_count == 2
+    assert recursive_policies == [
+        ("policy1", "ACTION_2", None),
+        ("policy2", "ACTION_2", True),
+        ("policy1", "ACTION_1", None),
+        ("policy2", "ACTION_1", None),
+    ]
+
+
+def test_user1_denied_by_policy2(recursive_policies):
+    """policy1 consulted for ACTION_2. policy2 consulted for ACTION_2."""
+    ps = PermissionSystem()
+    perm_cache = PermissionCache("user1")
+    assert "ACTION_2" not in perm_cache
+    assert ps.policies[0].call_count == 1
+    assert ps.policies[1].call_count == 1
+    assert recursive_policies == [
+        ("policy1", "ACTION_2", None),
+        ("policy2", "ACTION_2", False),
+    ]
+
+
+def test_user1_allowed_by_policy2(recursive_policies):
+    """policy1 consulted for ACTION_2. policy2 consulted for ACTION_2."""
+    ps = PermissionSystem()
+    perm_cache = PermissionCache("user2")
+    assert "ACTION_2" in perm_cache
+    assert ps.policies[0].call_count == 1
+    assert ps.policies[1].call_count == 1
+    assert recursive_policies == [
+        ("policy1", "ACTION_2", None),
+        ("policy2", "ACTION_2", True),
+    ]
 
 
 def test_unknown_policy_is_a_configuration_error(requestor):

@@ -46,7 +46,7 @@ class SystemInfo(Component, ISystemInfoProvider):
                 yield "SQLite", sqlite3.sqlite_version
             elif connection.vendor == "postgresql":
                 connection.ensure_connection()
-                yield "PostgreSQL", ".".join(map(str, connection.pg_version_tuple))
+                yield "PostgreSQL", _version_string(connection.pg_version)
             elif connection.vendor == "mysql":
                 connection.ensure_connection()
                 yield "MySQL", ".".join(map(str, connection.mysql_version))
@@ -62,6 +62,30 @@ class SystemInfo(Component, ISystemInfoProvider):
         return sorted(
             set(info), key=lambda args: (args[0] != "Tracjo", args[0].lower())
         )
+
+
+def _version_tuple(ver):
+    """Return the version tuple of a PostgreSQL version number, as
+    ``server_version_num`` gives it: ``(9, 1, 23)`` for 90123, ``(10,
+    4)`` for 100004."""
+    if ver:
+        major, minor = divmod(ver, 10000)
+        if major >= 10:
+            # Extract 10.4 from 100004.
+            return major, minor
+        else:
+            # Extract 9.1.23 from 90123.
+            minor, patch = divmod(minor, 100)
+            return major, minor, patch
+
+
+def _version_string(ver):
+    if ver and not isinstance(ver, tuple):
+        ver = _version_tuple(ver)
+    if ver:
+        return ".".join(map(str, ver))
+    else:
+        return "(unknown)"
 
 
 def get_system_info():

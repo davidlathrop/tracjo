@@ -739,6 +739,17 @@ class Chrome(Component, IPermissionRequestor, IWikiSyntaxProvider):
         add_script(req, "common/js/search.js")
         add_script(req, "common/js/folding.js")
 
+        # Shortcut icon: linked here, as in Trac, so that it comes before
+        # the links that the handler adds.
+        chrome["icon"] = self.get_icon_data(req)
+        if chrome["icon"]:
+            add_link(
+                req,
+                "icon",
+                chrome["icon"]["src"],
+                mimetype=chrome["icon"]["mimetype"],
+            )
+
         # Default theme file
         chrome["theme"] = "theme.html"
         return chrome
@@ -772,15 +783,6 @@ class Chrome(Component, IPermissionRequestor, IWikiSyntaxProvider):
         chrome = req.chrome
         handler = getattr(req, "handler", None)
 
-        # Shortcut icon
-        chrome["icon"] = self.get_icon_data(req)
-        if chrome["icon"]:
-            add_link(
-                req,
-                "icon",
-                chrome["icon"]["src"],
-                mimetype=chrome["icon"]["mimetype"],
-            )
         # Logo image
         chrome["logo"] = self.get_logo_data(req.href, req.abs_href)
         # Navigation links
@@ -1135,6 +1137,7 @@ class Chrome(Component, IPermissionRequestor, IWikiSyntaxProvider):
             get_date_format_jquery_ui,
             get_day_names_jquery_ui,
             get_first_week_day_jquery_ui,
+            get_hour_names_jquery_ui,
             get_month_names_jquery_ui,
             get_period_names_jquery_ui,
             get_time_format_jquery_ui,
@@ -1166,6 +1169,7 @@ class Chrome(Component, IPermissionRequestor, IWikiSyntaxProvider):
                 "time_format": get_time_format_jquery_ui(req.lc_time),
                 "ampm": not is_24_hours(req.lc_time),
                 "period_names": get_period_names_jquery_ui(req),
+                "hour_names": get_hour_names_jquery_ui(req),
                 "first_week_day": get_first_week_day_jquery_ui(req),
                 "timepicker_separator": get_timepicker_separator_jquery_ui(req),
                 "show_timezone": is_iso8601,

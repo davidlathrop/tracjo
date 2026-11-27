@@ -8,21 +8,34 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from tracjo.accounts.prefs import LAST_VISIT_KEY, SESSION_KEY, UserPreferences
+from tracjo.admin.api import get_console_locale
 from tracjo.core.exceptions import TracError
-from tracjo.core.management.base import AdminCommandError, SubcommandCommand
-from tracjo.utils.datefmt import parse_date
+from tracjo.core.management.base import (
+    AdminCommandError,
+    SubcommandCommand,
+    admin_command_error,
+)
+from tracjo.utils.datefmt import get_datetime_format_hint, parse_date
 from tracjo.web.api import is_valid_default_handler
 from tracjo.web.main import RequestDispatcher
 
 CONSOLE_DATE_FORMAT = "%Y-%m-%d"
 
+#: The second paragraph of the documentation of the subcommands taking
+#: one sid, as in Trac.
+SID_SUFFIX_HELP = (
+    "An sid suffix ':0' operates on an unauthenticated session with the "
+    "given sid, and a suffix ':1' on an authenticated session (the default)."
+)
+
 
 def parse_age(text):
-    """Parse a relative time like "90 days ago" or a date."""
+    """Parse a relative time like "90 days ago" or a date, in the format of
+    the console's language or in ISO 8601 format."""
     try:
-        return parse_date(text, hint="datetime")
+        return parse_date(text, hint="datetime", locale=get_console_locale())
     except TracError as e:
-        raise AdminCommandError(str(e)) from e
+        raise admin_command_error(e) from e
 
 
 def valid_default_handlers():
@@ -96,7 +109,9 @@ class Command(SubcommandCommand):
         add.add_argument("email", nargs="?")
 
         set_ = subparsers.add_parser(
-            "set", help="Set the name or email attribute of the given sid"
+            "set",
+            help="Set the name or email attribute of the given sid",
+            description=SID_SUFFIX_HELP,
         )
         set_.add_argument("attr", metavar="name|email|default_handler")
         set_.add_argument("sid", metavar="sid[:0|1]")
@@ -111,15 +126,20 @@ class Command(SubcommandCommand):
                 "deletes all anonymous sessions."
             ),
         )
-        delete.add_argument("sids", nargs="+", metavar="sid[:0|1]")
+        # As in Trac, no sid deletes nothing.
+        delete.add_argument("sids", nargs="*", metavar="sid[:0|1]")
 
+        hints = {
+            "datetime": get_datetime_format_hint(get_console_locale()),
+            "iso8601": get_datetime_format_hint("iso8601"),
+        }
         purge = subparsers.add_parser(
             "purge",
             help="Purge anonymous sessions older than given age or date",
             description=(
                 'Age may be specified as a relative time like "90 days ago", '
-                "or as a date in the format of the current language or in "
-                "ISO 8601 format."
+                'or as a date in the "{datetime}" or "{iso8601}" (ISO 8601) '
+                "format.".format(**hints)
             ),
         )
         purge.add_argument("age")
@@ -147,8 +167,10 @@ class Command(SubcommandCommand):
 
     # -- subcommands
 
-    def do_list(self, sids, **options):
-        sids = sids or ["*"]
+    def get_list(self, sids):
+        """Return the `(sid, authenticated, last_visit, name, email,
+        default_handler)` rows of the given sids, by sid (Trac's
+        ``SessionAdmin._get_list``)."""
         all_anon = "anonymous" in sids or "*" in sids
         all_auth = "authenticated" in sids or "*" in sids
         wanted = {
@@ -194,6 +216,10 @@ class Command(SubcommandCommand):
                     )
                 )
         rows.sort(key=lambda row: (row[0], row[1]))
+        return rows
+
+    def do_list(self, sids, **options):
+        rows = self.get_list(sids or ["*"])
         headers = (
             _("SID"),
             _("Auth"),
@@ -213,7 +239,14 @@ class Command(SubcommandCommand):
             user_model = get_user_model()
             if user_model.objects.filter(username=sid).exists():
                 raise exists_error
-            user = user_model(username=sid, name=name or "", email=email or "")
+            # The last login is Trac's last visit, which `session add`
+            # sets to the time of creation.
+            user = user_model(
+                username=sid,
+                name=name or "",
+                email=email or "",
+                last_login=timezone.now(),
+            )
             user.set_unusable_password()
             user.save()
         else:

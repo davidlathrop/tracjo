@@ -484,7 +484,8 @@ class TracjoAdmin(cmd.Cmd):
             alone.
 
             The optional argument --no-default-data leaves out the sample
-            components, milestones, versions, reports and wiki pages.
+            components, milestones, versions and reports; the default wiki
+            pages are installed all the same, as in Trac.
             """,
         )
     ]

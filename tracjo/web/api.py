@@ -137,8 +137,8 @@ class IRequestFilter(Interface):
         type of the response. Always returns a ``(template, data)`` or
         ``(template, data, metadata)`` tuple, even if unchanged.
 
-        When the view fails, the method is called with `template` and
-        `data` set to `None`, to give filters a chance to clean up.
+        When the view fails, the method is called with `template`, `data`
+        and `metadata` set to `None`, to give filters a chance to clean up.
         """
         return template, data, metadata
 
@@ -245,6 +245,11 @@ def _invalid_argument(name):
     )
 
 
+def _raise_if_null_bytes(value):
+    if value and "\x00" in value:
+        raise HTTPBadRequest(_("Invalid request arguments."))
+
+
 class RequestArgs(dict):
     """The parameters of a request, from the query string and the form
     data together, as ``request.args`` (Trac's ``req.args``).
@@ -256,10 +261,23 @@ class RequestArgs(dict):
 
     @classmethod
     def from_request(cls, request):
+        """Return the parameters of `request`.
+
+        :raises HTTPBadRequest: if a name or a value holds a null byte, as
+            in Trac (Django accepts them, databases may not)
+        """
+        # As in Trac, the query string of a POST request is ignored: its
+        # arguments are those of the form.
+        source = request.POST if request.method == "POST" else request.GET
         arg_list = []
-        for source in (request.GET, request.POST):
-            for name in source:
-                arg_list.extend((name, value) for value in source.getlist(name))
+        for name in source:
+            arg_list.extend((name, value) for value in source.getlist(name))
+        for name, value in arg_list:
+            _raise_if_null_bytes(name)
+            _raise_if_null_bytes(value)
+        for name in request.FILES:
+            # Django already removes them from the names of the files.
+            _raise_if_null_bytes(name)
         return arg_list_to_args(arg_list)
 
     def get(self, name, default=None):

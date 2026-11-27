@@ -106,6 +106,7 @@ __all__ = [
     "get_datetime_format_hint",
     "get_day_names_jquery_ui",
     "get_first_week_day_jquery_ui",
+    "get_hour_names_jquery_ui",
     "get_month_names_jquery_ui",
     "get_period_names_jquery_ui",
     "get_time_format_jquery_ui",
@@ -688,6 +689,29 @@ def get_period_names_jquery_ui(req):
         return {"am": [english_names["am"]], "pm": [english_names["pm"]]}
     names = _period_names(_language(locale))
     return {period: [names[period], english_names[period]] for period in ("am", "pm")}
+
+
+def get_hour_names_jquery_ui(req):
+    """Return how the time format of the user's locale writes noon and
+    midnight when the time picker cannot read it: Django's "P" format
+    (English) writes them "noon" and "midnight", and leaves out zero
+    minutes ("1 p.m."). ``{"noon": ..., "midnight": ...}``, or an empty
+    dict for the other formats.
+
+    ``jquery-ui-i18n.js`` spells such times as the time picker does
+    ("12:00 p.m.") before the picker reads them.
+    """
+    locale = req.lc_time
+    if locale == "iso8601":
+        return {}
+    lang = _language(locale)
+    if (True, "P") not in _time_parts(lang):
+        return {}
+    with _activate(lang):
+        return {
+            name: dateformat.time_format(dt_time(hour), "P")
+            for name, hour in (("noon", 12), ("midnight", 0))
+        }
 
 
 def is_24_hours(locale):

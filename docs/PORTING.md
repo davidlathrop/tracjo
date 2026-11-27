@@ -33,7 +33,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 11 | Version control core and Git | done |
 | 12 | Version control web UI | done |
 | 13 | Subversion and optional integrations (`tracopt`) | done; the Subversion backend could not be run here (see the notes) |
-| 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | done, except the final parity audit |
+| 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | done |
 
 Chunks 0 to 4 are sequential. After that, wiki (5), tickets (6, 7, 8, 10)
 and version control (11, 12, 13) are independent; 9 can start after 3.
@@ -55,7 +55,7 @@ its pages match the reference instance (`scripts/reference-trac.sh`).
 | `trac.upgrades`, `IEnvironmentSetupParticipant` | migrations; default data on the `environment_created` signal |
 | `Resource`, `IResourceManager` | `tracjo.core.resource` (no `env` argument) |
 | `req.href`, `req.abs_href` | `request.href`, `request.abs_href` (`tracjo.core.href.Href`) |
-| `req.args` | `request.args` (`tracjo.web.api.RequestArgs`: query string and form data) |
+| `req.args` | `request.args` (`tracjo.web.api.RequestArgs`: the query string, or the form data of a POST, as in Trac) |
 | `req.locale`, `req.lc_time`, `req.tz` | `request.locale` (a Django language code), `request.lc_time`, `request.tz` |
 | `req.chrome`, `add_stylesheet`, `add_script`, `add_ctxtnav`... | same names in `tracjo.web.chrome` |
 | `add_warning`, `add_notice` | same; stored as Django messages, so they survive redirects |
@@ -231,6 +231,11 @@ resolves through Django's static files storage.
 wording and `%(name)s` placeholders, so that Trac's translations can be
 converted. Option documentation stays in wiki markup.
 
+**Prefix matching.** Trac matches prefixes case-sensitively (wiki page
+prefixes, repository paths); SQLite's `LIKE` does not. `tracjo/core/
+lookups.py` makes Django's `startswith` lookup case-sensitive on SQLite, for
+every model; use `istartswith` where case must not matter.
+
 **Ticket modules.** The ticket subsystem is one app, `tracjo.tickets`,
 whose modules are ported independently: `apps.py` imports the component
 modules listed in `OPTIONAL_MODULES` when they exist, and `urls.py`
@@ -303,6 +308,51 @@ form-filling browser with real CSRF checks; where Trac's tests use
 file is written with `tracjo/contrib/perm/testing.py`).
 
 **Style.** `ruff format` and `ruff check` must pass.
+
+**Test coverage audit.** `scripts/audit_test_coverage.py` lists every test
+of Trac's suite, read from `../Trac-1.6` without running it: the `test*`
+methods of its test cases (once per defining class), the functional
+`runTest` scenarios, each golden wiki case and flavour, and the doctests
+Trac runs. It matches each one against what `pytest --collect-only`
+collects here: by name in the Tracjo files porting that Trac module, then
+through two tables in the script, `RENAMED` (Trac test → Tracjo test) and
+`NOT_PORTED` (category and reason, saying where the port documents it).
+Run `uv run python scripts/audit_test_coverage.py` for a summary per Trac
+module, with `--unmatched` for the missing tests and `--not-ported` for the
+reasons. It exits with status 1 if a Trac test is missing. A test ported
+under Trac's name in the right file is matched without editing the script.
+Last run: 2874 Trac tests (2098 methods, 212 scenarios, 518 golden cases,
+46 doctests); 2691 ported (2587 matched by name, 103 renamed, 1 in another
+app), 183 deliberately not ported, none missing. Most of the tests not
+ported are for `trac.db` and `trac.upgrades` (83), Trac's request,
+sessions and authentication (44), environments (23) and `trac.ini`
+files (20).
+
+**Parity audit.** `scripts/compare_with_trac.py` compares the pages of a
+Trac 1.6 site with those of a Tracjo site into which the same Trac
+environment was imported (its docstring says how to set both up). It logs
+in to both, fetches 132 pages as anonymous and as an administrator (wiki
+pages and their history, diff, edit, rename and delete forms; tickets,
+their history and diffs, new ticket; query; reports; roadmap and
+milestones; timeline; search and quick jump; browser, blame, changesets,
+logs; attachments; preferences and administration panels; About; 403 and
+404 pages; the CSV, TSV, RSS, text and ChangeLog exports), parses both
+documents with `html.parser` and prints the diff of their element trees
+after the normalizations listed in its `NORMALIZATIONS` (form tokens,
+dates and date formats, relative times, the product name and version...;
+`--list-normalizations`). Last run, on a copy of the reference environment
+holding wiki pages with history and attachments, tickets of three types
+with comments, an edited comment, custom fields of every type and an
+attachment, a completed and a due milestone, versions, a report, users,
+groups and a Git repository: 260 page loads, 242 identical, 18 differing
+for the reasons of "Known differences from Trac" below (each such page
+says so in the script). The JavaScript behaviours were checked in Chrome
+on the Tracjo site: folding, comment order and filters of the ticket page,
+its auto-preview and date picker; query filters (adding, removing, "Or"
+clauses, date pickers) and the submitted query; side-by-side wiki editing
+with live preview; directory expansion in the browser; blame with the
+changeset pop-up; tabular, unified and side-by-side diffs; the date-time
+picker of milestones. No console error came from the pages.
 
 ## Where the utilities differ from Trac's
 
@@ -435,3 +485,80 @@ ported code must take into account:
   unless `TRACJO_SERVE_STATIC` is false (`docs/DEPLOYMENT.md`).
 - `convert_db` copies every model's raw field values between databases, not
   model instances: some models turn NULL into `''` when they are loaded.
+- Found by the parity audit, and kept: the page head always binds the
+  close buttons of warnings and notices (Trac only when there are some):
+  Tracjo's messages are Django messages, read after the head is rendered.
+  The script of the error page fills in the user agent of the error
+  report only: Tracjo's report has no `#JQUERY#` placeholders. Ticket
+  changes keep the order Trac saved their fields in (`import_trac` reads
+  `ticket_change` from SQLite in `rowid` order), which the timeline shows.
+
+## Known differences from Trac
+
+The differences that users or administrators can see, in one place. Each
+is deliberate unless it says otherwise; the sections above and
+`docs/DEPLOYMENT.md` give the details.
+
+**Deployment and administration**
+
+- One project per site; `trac.ini` is in the database, and the options
+  listed in "Options that became Django settings" are Django settings
+  (Decisions, `docs/DEPLOYMENT.md`).
+- Users log in with Tracjo's login form and the password of their
+  account; HTTP authentication by the web server is optional
+  (`TRACJO_REMOTE_USER`). Links to `/login` name the page to return to
+  `next`, as Django does; Trac's `referer` argument is accepted too, so
+  feed readers' links made by Trac keep working.
+- Forms are protected by Django's CSRF token, not Trac's `__FORM_TOKEN`.
+- Anonymous visitors' preferences and notification rules live in their
+  Django session; `import_trac` does not import anonymous sessions
+  (Conventions, Notes).
+- When `[trac] default_timezone` is empty, dates are shown in Django's
+  `TIME_ZONE` (UTC by default), not in the time zone of the server.
+- `[logging] log_type` defaults to `none`: Tracjo logs through Django's
+  `LOGGING` until it is set (`docs/DEPLOYMENT.md`).
+- `tracjo-admin` replaces `trac-admin <env>` (`tracjo-admin console` for the
+  interactive shell); `deploy` writes WSGI and ASGI scripts, no CGI or
+  FastCGI ones; errors of a command run directly print as Django's do
+  (Notes).
+- Plugins are single `.py` files, not eggs. The plugins panel and the About
+  page list Tracjo's own modules, components, packages (Django) and
+  options. Tracjo's docstrings are written in reStructuredText for
+  developers; the plugins panel turns their literals, roles and literal
+  blocks into wiki text (`tracjo.core.loader.rst_to_wiki`) before
+  rendering them, and shows plugins' docstrings as they are, as Trac does.
+- Notifications go through Django's `MAILERS`; Tracjo adds
+  `[notification] use_ssl`; subject templates are `${expression}` only
+  (Notes).
+- The Subversion backend is ported but has never run (Notes).
+
+**Pages**
+
+- Dates, times and their input formats are Django's: "11/20/2026 2:30
+  p.m.", "noon", "Format: MM/dd/YYYY h:mm a" where Trac writes "Nov 20,
+  2026, 2:30:00 PM". The date-time picker reads "noon", "midnight" and
+  "1 p.m." (Where the utilities differ from Trac's).
+- The time zones offered are those of `zoneinfo`, backward-compatible
+  names included; Trac offers pytz's common zones (or a short list without
+  pytz). Languages carry Django's names and codes (`zh_Hans` for `zh_CN`).
+- Footers, the About page, RSS generators and ChangeLogs name Tracjo and
+  its version.
+- The session key of the advanced preferences is read-only (Notes).
+- The error page does not offer to report internal errors to
+  trac.edgewall.org; its report of an error has no jQuery versions (Notes).
+- Lists built from extension points follow the order in which Tracjo's apps
+  register their components. Visible in the timeline: its filters read
+  Milestones, Wiki, Tickets, Changesets, where Trac's read Milestones,
+  Tickets, Changesets, Wiki (not fixed: reordering the components of the
+  whole site would change other orders, such as the wiki syntax
+  providers').
+- Trac 1.6 behaviours not reproduced: its query page shows the batch
+  modify form to users without `TICKET_BATCH_MODIFY` (posting it fails);
+  its grouped reports show the column headers above the first group only
+  (a Jinja2 scoping slip: the template means to repeat them above each
+  group, and Tracjo does); its report SQL export
+  (`/report/<id>?format=sql`) fails with a `TypeError`; its link to edit
+  the latest version of a wiki page carries an empty `version=` argument;
+  its message for binary files misses a space ("handle it.Try").
+- Pygments 2.21 writes quotes unescaped and wraps whitespace (Notes); an
+  uploaded file's name loses what precedes a backslash (Notes).

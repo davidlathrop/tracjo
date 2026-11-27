@@ -47,6 +47,31 @@ jQuery(function($){
     ampm: jquery_ui.ampm,
     amNames: jquery_ui.period_names.am,
     pmNames: jquery_ui.period_names.pm,
-    showSecond: true
+    showSecond: true,
+    beforeShow: function(input) {
+      $(input).val(pickerTime($(input).val()));
+    }
   });
+
+  // Tracjo: Django's "P" time format (English) writes 12:00 and 0:00 as
+  // "noon" and "midnight" and leaves out zero minutes ("1 p.m."), which
+  // the time picker cannot read with its "h:mm tt" format: it would reset
+  // the time to 0:00. Before the picker reads the field, spell such a
+  // time as the picker does ("12:00 p.m.", "1:00 p.m."), which the server
+  // reads as well.
+  function pickerTime(text) {
+    var names = jquery_ui.hour_names || {};
+    if (!names.noon || !text)
+      return text;
+    var spellings = [[names.noon, "12:00 " + jquery_ui.period_names.pm[0]],
+                     [names.midnight, "12:00 " + jquery_ui.period_names.am[0]]];
+    for (var i = 0; i < spellings.length; i++) {
+      var name = spellings[i][0];
+      var end = text.length - name.length;
+      if (end >= 0 && text.slice(end) === name &&
+          (end === 0 || /\s/.test(text.charAt(end - 1))))
+        return text.slice(0, end) + spellings[i][1];
+    }
+    return text.replace(/(^|\s)(\d{1,2})(\s+\S+)$/, "$1$2:00$3");
+  }
 });

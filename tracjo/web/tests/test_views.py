@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from django.test import Client
 
@@ -44,6 +46,12 @@ def test_page_layout(client):
     assert (
         html.index('id="banner"') < html.index('id="mainnav"') < html.index('id="main"')
     )
+
+
+def test_page_head_has_the_compatibility_meta(client):
+    # Trac's layout.html writes it in every HTML page.
+    html = text(client.get("/page"))
+    assert '<meta http-equiv="X-UA-Compatible" content="IE=edge" />' in html
 
 
 def test_header_logo(client):
@@ -173,6 +181,16 @@ def test_not_found_page(client):
     assert "Page Missing does not exist." in html
 
 
+def test_error_pages_load_the_code_style_sheet(client):
+    # As Trac's _send_error, for the traceback and wiki text in messages.
+    for path in ("/not-found", "/trac-error", "/forbidden"):
+        html = text(client.get(path))
+        assert (
+            '<link rel="stylesheet" href="/chrome/common/css/code.css"'
+            ' type="text/css" />'
+        ) in html
+
+
 def test_unknown_url(client):
     response = client.get("/no/such/page")
     html = text(response)
@@ -245,6 +263,145 @@ def test_internal_error_page_for_users():
     assert '<div id="traceback">' not in html
     assert 'action="/newticket#"' in html
     assert "While doing a GET operation on `/crash`" in html
+
+
+# Trac's SendErrorTestCase. Trac's offer to report the error on
+# trac.edgewall.org ("Found a bug in Trac?") is not ported (docs/PORTING.md).
+
+
+def raise_exception(type=None, admin=False, admin_trac_url="."):
+    """The response to a view raising an exception (Trac's
+    ``RaiseExceptionHandler``), for a user with ``TRAC_ADMIN`` if
+    `admin`."""
+    config.set("project", "admin_trac_url", admin_trac_url)
+    config.save()
+    client = Client(raise_request_exception=False)
+    if admin:
+        PermissionSystem().grant_permission("admin", "TRAC_ADMIN")
+        client.force_login(User.objects.create(username="admin"))
+    return client.get("/raise-exception", {"type": type} if type else {})
+
+
+def assert_internal_error(response):
+    assert response.status_code == 500
+    assert response["Content-Type"] == "text/html; charset=utf-8"
+    assert "<h1>Oops…</h1>" in text(response)
+
+
+def test_trac_error():
+    response = raise_exception("tracerror")
+    html = text(response)
+    assert response.status_code == 500
+    assert response["Content-Type"] == "text/html; charset=utf-8"
+    assert "<h1>Trac Error</h1>" in html
+    assert '<p class="message">The TracError message</p>' in html
+    assert "<strong>Trac detected an internal error:</strong>" not in html
+    assert "There was an internal error in Trac." not in html
+
+
+def test_internal_error_for_non_admin():
+    response = raise_exception()
+    html = text(response)
+    assert_internal_error(response)
+    assert "There was an internal error in Trac." in html
+    assert re.search(r"<p>\s*To that end, you could", html)
+    assert "This is probably a local installation issue." not in html
+    assert "<h2>Found a bug in Trac?</h2>" not in html
+
+
+def test_internal_error_with_admin_trac_url_for_non_admin():
+    response = raise_exception(admin_trac_url="http://example.org/admin")
+    html = text(response)
+    assert_internal_error(response)
+    assert "There was an internal error in Trac." in html
+    assert re.search(r"<p>\s*To that end, you could", html)
+    assert ' action="http://example.org/admin/newticket#"' in html
+    assert "This is probably a local installation issue." not in html
+    assert "<h2>Found a bug in Trac?</h2>" not in html
+
+
+def test_internal_error_without_admin_trac_url_for_non_admin():
+    response = raise_exception(admin_trac_url="")
+    html = text(response)
+    assert_internal_error(response)
+    assert "There was an internal error in Trac." in html
+    assert not re.search(r"<p>\s*To that end, you could", html)
+    assert "This is probably a local installation issue." not in html
+    assert "<h2>Found a bug in Trac?</h2>" not in html
+
+
+def test_internal_error_for_admin():
+    response = raise_exception(admin=True)
+    html = text(response)
+    assert_internal_error(response)
+    assert "There was an internal error in Trac." not in html
+    assert "This is probably a local installation issue." in html
+    assert "a ticket at the admin Trac to report" not in html
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="error.html does not offer administrators the form creating a "
+    "ticket in the admin Trac (Trac's 'This is probably a local installation "
+    "issue. You should create a ticket at the admin Trac to report the "
+    'issue.\' with action="{admin_trac_url}/newticket#")',
+)
+def test_internal_error_with_admin_trac_url_for_admin():
+    response = raise_exception(admin=True, admin_trac_url="http://example.org/admin")
+    html = text(response)
+    assert_internal_error(response)
+    assert "There was an internal error in Trac." not in html
+    assert "This is probably a local installation issue." in html
+    assert "a ticket at the admin Trac to report" in html
+    assert ' action="http://example.org/admin/newticket#"' in html
+
+
+def test_internal_error_without_admin_trac_url_for_admin():
+    response = raise_exception(admin=True, admin_trac_url="")
+    html = text(response)
+    assert_internal_error(response)
+    assert "There was an internal error in Trac." not in html
+    assert "This is probably a local installation issue." in html
+    assert "a ticket at the admin Trac to report" not in html
+
+
+# Trac's HTTPExceptionTestCase: the title and message of the error page of
+# an exception (Trac's HTTPInternalServerError wrapping it).
+
+
+def test_tracerror_with_string_as_argument():
+    response = raise_exception("tracerror-string")
+    assert response.status_code == 500
+    assert "<h1>Trac Error</h1>" in text(response)
+    assert '<p class="message">the message</p>' in text(response)
+
+
+def test_tracerror_with_fragment_as_argument():
+    response = raise_exception("tracerror-fragment")
+    assert response.status_code == 500
+    assert "<h1>Trac Error</h1>" in text(response)
+    assert '<p class="message"><b>the message</b></p>' in text(response)
+
+
+def test_exception_with_string_as_argument():
+    response = raise_exception("exception-string")
+    assert response.status_code == 500
+    assert response.reason_phrase == "Internal Server Error"
+    assert "<pre>the message</pre>" in text(response)
+
+
+def test_exception_with_fragment_as_argument():
+    response = raise_exception("exception-fragment")
+    assert response.status_code == 500
+    assert response.reason_phrase == "Internal Server Error"
+    assert "<pre><b>the message</b></pre>" in text(response)
+
+
+def test_fragment_with_unicode_as_argument():
+    response = raise_exception("fragment-unicode")
+    assert response.status_code == 500
+    assert response.reason_phrase == "Internal Server Error"
+    assert "<pre><b>thé méssägé</b></pre>" in text(response)
 
 
 def test_internal_error_page_for_administrators():

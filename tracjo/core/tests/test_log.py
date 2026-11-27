@@ -370,6 +370,22 @@ def test_setup_log_invalid_option_keeps_django_logging(django_handler, caplog):
     assert logger.level == logging.WARNING
 
 
+def test_invalid_log_level_raises_exception(django_handler, caplog):
+    """An invalid ``log_level`` is a configuration error. Where Trac then
+    refuses to open the environment, `setup_log` reports the error and
+    keeps Django's logging, as for an invalid ``log_type``."""
+    set_config(log_type="stderr", log_level="invalid")
+    assert config.get("logging", "log_level") == "invalid"
+    with pytest.raises(ConfigurationError):
+        _ = LoggingSystem().log_level
+
+    logger = tracjo_logger()
+    assert setup_log() is False
+    assert "Unable to set up logging" in caplog.text
+    assert logger.handlers == [django_handler]
+    assert logger.level == logging.WARNING
+
+
 def test_setup_log_never_raises(monkeypatch, caplog):
     def fail():
         raise RuntimeError("no database")

@@ -1898,6 +1898,30 @@ def test_timeline_events(env):
     assert "a comment" in description
 
 
+def test_timeline_lists_changed_fields_in_the_order_they_were_saved(env):
+    # Trac's query does not order the fields of a change: the database
+    # returns them in the order they were saved, here not alphabetical.
+    from tracjo.web.chrome import web_context
+
+    ticket = insert_ticket(summary="s", when=datetime(2010, 1, 1, tzinfo=utc))
+    ticket["type"] = "task"
+    ticket["priority"] = "minor"
+    ticket["keywords"] = "kw"
+    ticket["component"] = "component1"
+    ticket.save_changes("joe", "edit", datetime(2010, 1, 2, tzinfo=utc))
+
+    req = make_request()
+    edited = next(
+        e for e in _timeline(req, ["ticket_details"]) if e[0] == "editedticket"
+    )
+    description = str(
+        TicketModule().render_timeline_event(web_context(req), "description", edited)
+    )
+    assert description.startswith(
+        "<i>Type</i>, <i>Priority</i>, <i>Keywords</i>, <i>Component</i> changed"
+    )
+
+
 def test_timeline_batch_modify_event(env):
     t = datetime(2010, 1, 2, tzinfo=utc)
     for _ in range(2):

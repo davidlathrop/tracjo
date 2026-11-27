@@ -119,7 +119,6 @@ class PreferencesModule(Component, INavigationContributor, IRequestHandler):
             )
 
         session_data = {"session": request.prefs}
-        add_stylesheet(request, "common/css/prefs.css")
 
         # Render child preference panels.
         children = []
@@ -145,6 +144,8 @@ class PreferencesModule(Component, INavigationContributor, IRequestHandler):
                 "children": children,
             }
         )
+        # After the panels, as in Trac: their style sheets come first.
+        add_stylesheet(request, "common/css/prefs.css")
         return TemplateResponse(request, template, data)
 
     # Internal methods

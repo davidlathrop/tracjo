@@ -1,8 +1,29 @@
+"""Tests of the request API (Trac's ``trac/web/tests/api.py``).
+
+Trac's ``Request`` is Django's request here, so the tests of what Django
+does in its place are not ported: the request's ``repr``, reading the body
+(``req.read``), parsing cookies, writing and sending the response
+(``req.write``, ``req.send``: views return an ``HttpResponse``) and
+redirecting (``req.redirect`` is ``return redirect(url)``, without Trac's
+303 workaround for MSIE 9 and older). ``req.is_authenticated`` is Django's
+``request.user.is_authenticated``; ``req.languages`` is Django's
+negotiation of the ``Accept-Language`` header
+(``get_language_from_request``, see ``test_middleware.py``). Django decodes
+the query string, replacing invalid UTF-8, where Trac answers "400 Bad
+Request"; and it removes non-printable characters from the names of
+uploaded files, null bytes included, where Trac rejects them. Uploaded
+files are Django's ``request.FILES``, not part of ``request.args``, so
+``args.getfile`` and ``args.getfilelist`` do not exist. As in Trac, the
+query string of a POST is ignored. No ``X-XSS-Protection`` header is sent:
+browsers no longer have the filter Trac disables with it.
+"""
+
 from datetime import UTC, datetime
 from hashlib import md5
 
 import pytest
 from django.http import Http404
+from django.test import RequestFactory
 
 from tracjo.core.config import config
 from tracjo.web.api import (
@@ -97,16 +118,246 @@ def test_require(args):
         args.require("missing")
 
 
+def test_qs_str():
+    args = parse_arg_list("k%C3%A9y=resum%C3%A9&r%C3%A9sum%C3%A9")
+    assert isinstance(args[0][0], str)
+    assert isinstance(args[0][1], str)
+    assert args[0][0] == "kéy"
+    assert args[0][1] == "resumé"
+    assert isinstance(args[1][0], str)
+    assert args[1][0] == "résumé"
+
+
+def test_qs_str_with_prefix():
+    """The leading `?` should be stripped from the query string."""
+    args = parse_arg_list("?k%C3%A9y=resum%C3%A9&r%C3%A9sum%C3%A9")
+    assert isinstance(args[0][0], str)
+    assert isinstance(args[0][1], str)
+    assert args[0][0] == "kéy"
+    assert args[0][1] == "resumé"
+    assert isinstance(args[1][0], str)
+    assert args[1][0] == "résumé"
+
+
+def test_qs_unicode():
+    args = parse_arg_list("ké%3Dy=re%26su=mé&résu%26mé")
+    assert isinstance(args[0][0], str)
+    assert isinstance(args[0][1], str)
+    assert args[0][0] == "ké=y"
+    assert args[0][1] == "re&su=mé"
+    assert isinstance(args[1][0], str)
+    assert args[1][0] == "résu&mé"
+
+
+def request_args(query_string):
+    """The ``request.args`` of a GET request with `query_string`."""
+    return MockRequest(path_info=f"/?{query_string}").args
+
+
 @pytest.mark.django_db
-def test_request_args_merge_query_string_and_form_data():
-    request = MockRequest(
-        path_info="/x?q=1&q=2&shared=get",
-        method="POST",
-        args={"field": "v", "shared": "post"},
+def test_as_bool():
+    args = request_args("arg1=0&arg2=1&arg3=yes&arg4=a&arg5=1&arg5=0")
+
+    assert args.as_bool("arg0") is None
+    assert args.as_bool("arg0", True) is True
+    assert args.as_bool("arg1") is False
+    assert args.as_bool("arg1", True) is False
+    assert args.as_bool("arg2") is True
+    assert args.as_bool("arg3") is True
+    assert not args.as_bool("arg4")
+    assert args.as_bool("arg4", True) is True
+    assert args.as_bool("arg5") is True
+
+
+@pytest.mark.django_db
+def test_as_int():
+    args = request_args("arg1=1&arg2=a&arg3=3&arg3=4")
+
+    assert args.as_int("arg0") is None
+    assert args.as_int("arg0", 2) == 2
+    assert args.as_int("arg1") == 1
+    assert args.as_int("arg1", 2) == 1
+    assert args.as_int("arg1", min=2) == 2
+    assert args.as_int("arg1", None, 2) == 2
+    assert args.as_int("arg1", max=0) == 0
+    assert args.as_int("arg1", None, max=0) == 0
+    assert args.as_int("arg1", None, -1, 0) == 0
+    assert args.as_int("arg2") is None
+    assert args.as_int("arg2", 2) == 2
+    assert args.as_int("arg3") == 3
+
+
+@pytest.mark.django_db
+def test_getbool():
+    args = request_args("arg1=0&arg2=1&arg3=yes&arg4=a&arg5=1&arg5=0")
+
+    assert args.getbool("arg0") is None
+    assert args.getbool("arg0", True) is True
+    assert args.getbool("arg1") is False
+    assert args.getbool("arg1", True) is False
+    assert args.getbool("arg2") is True
+    assert args.getbool("arg3") is True
+    with pytest.raises(HTTPBadRequest):
+        args.getbool("arg4")
+    with pytest.raises(HTTPBadRequest):
+        args.getbool("arg4", True)
+    with pytest.raises(HTTPBadRequest):
+        args.getbool("arg5")
+    with pytest.raises(HTTPBadRequest):
+        args.getbool("arg5", True)
+
+
+@pytest.mark.django_db
+def test_getint():
+    args = request_args("arg1=1&arg2=a&arg3=3&arg3=4")
+
+    assert args.getint("arg0") is None
+    assert args.getint("arg0", 2) == 2
+    assert args.getint("arg1") == 1
+    assert args.getint("arg1", 2) == 1
+    assert args.getint("arg1", min=2) == 2
+    assert args.getint("arg1", None, 2) == 2
+    assert args.getint("arg1", max=0) == 0
+    assert args.getint("arg1", None, max=0) == 0
+    assert args.getint("arg1", None, -1, 0) == 0
+    # Trac's test calls getbool here, as the following lines do.
+    with pytest.raises(HTTPBadRequest):
+        args.getbool("arg2")
+    with pytest.raises(HTTPBadRequest):
+        args.getbool("arg2", 2)
+    with pytest.raises(HTTPBadRequest):
+        args.getbool("arg3")
+    with pytest.raises(HTTPBadRequest):
+        args.getbool("arg3", 2)
+    with pytest.raises(HTTPBadRequest):
+        args.getint("arg2")
+    with pytest.raises(HTTPBadRequest):
+        args.getint("arg3", 2)
+
+
+# -- form data and invalid arguments
+
+BOUNDARY = "_BOUNDARY_"
+
+
+def post_form_data(form_data):
+    """A POST request sending `form_data` (with ``%(boundary)s``) as
+    ``multipart/form-data``."""
+    form_data = (form_data % {"boundary": BOUNDARY}).encode("utf-8")
+    return RequestFactory().generic(
+        "POST",
+        "/",
+        form_data,
+        content_type=f'multipart/form-data; boundary="{BOUNDARY}"',
     )
+
+
+def assert_invalid_request_arguments(request):
+    with pytest.raises(HTTPBadRequest) as excinfo:
+        RequestArgs.from_request(request)["action"]
+    assert str(excinfo.value) == "Invalid request arguments."
+
+
+def test_qs_with_null_bytes_for_name():
+    request = RequestFactory().get("/", QUERY_STRING="acti\x00n=fOO")
+    assert_invalid_request_arguments(request)
+
+
+def test_qs_with_null_bytes_for_value():
+    request = RequestFactory().get("/", QUERY_STRING="action=f\x00O")
+    assert_invalid_request_arguments(request)
+
+
+def test_post_with_unnamed_value():
+    """Django keeps the value whose name is empty and drops the one without
+    a name, which Trac lists with the name `None`."""
+    request = post_form_data(
+        "--%(boundary)s\r\n"
+        'Content-Disposition: form-data; name="foo"\r\n'
+        "\r\n"
+        "named value\r\n"
+        "--%(boundary)s\r\n"
+        'Content-Disposition: form-data; name=""\r\n'
+        "\r\n"
+        "name is empty\r\n"
+        "--%(boundary)s\r\n"
+        "Content-Disposition: form-data\r\n"
+        "\r\n"
+        "unnamed value\r\n"
+        "--%(boundary)s--\r\n"
+    )
+    args = RequestArgs.from_request(request)
+
+    assert args["foo"] == "named value"
+    assert args == {"foo": "named value", "": "name is empty"}
+
+
+def test_post_with_null_bytes_for_name():
+    request = post_form_data(
+        "--%(boundary)s\r\n"
+        'Content-Disposition: form-data; name="acti\x00n"\r\n'
+        "\r\n"
+        "new\r\n"
+        "--%(boundary)s--\r\n"
+    )
+    assert_invalid_request_arguments(request)
+
+
+def test_post_with_null_bytes_for_value():
+    request = post_form_data(
+        "--%(boundary)s\r\n"
+        'Content-Disposition: form-data; name="action"\r\n'
+        "\r\n"
+        "ne\x00w\r\n"
+        "--%(boundary)s--\r\n"
+    )
+    assert_invalid_request_arguments(request)
+
+
+def test_post_with_null_bytes_for_file_field_name():
+    """Trac also rejects a null byte in the name of a file field."""
+    request = post_form_data(
+        "--%(boundary)s\r\n"
+        'Content-Disposition: form-data; name="attach\x00ment"; '
+        'filename="thefile.txt"\r\n'
+        "Content-Type: text/plain\r\n"
+        "\r\n"
+        "The file content.\r\n"
+        "--%(boundary)s\r\n"
+        'Content-Disposition: form-data; name="action"\r\n'
+        "\r\n"
+        "new\r\n"
+        "--%(boundary)s--\r\n"
+    )
+    assert_invalid_request_arguments(request)
+
+
+@pytest.mark.django_db
+@pytest.mark.urls("tracjo.web.tests.urls")
+def test_null_bytes_are_a_bad_request(client):
+    response = client.get("/info?acti%00n=fOO")
+    assert response.status_code == 400
+    assert b"Invalid request arguments." in response.content
+
+
+@pytest.mark.django_db
+def test_qs_on_post():
+    """Make sure req.args parsing is consistent even after the backwards
+    incompatible change introduced in Python 2.6: the query string of a
+    POST request is ignored."""
+    assert MockRequest(path_info="/x?action=foo").args["action"] == "foo"
+    request = MockRequest(
+        path_info="/x?action=foo&q=1", method="POST", args={"action": "bar"}
+    )
+    assert request.args["action"] == "bar"
+    assert "q" not in request.args
+
+
+@pytest.mark.django_db
+def test_request_args_of_a_get_request():
+    request = MockRequest(path_info="/x?q=1&q=2&single=v")
     assert request.args.getlist("q") == ["1", "2"]
-    assert request.args.get("field") == "v"
-    assert request.args.getlist("shared") == ["get", "post"]
+    assert request.args.get("single") == "v"
     assert "missing" not in request.args
 
 
@@ -259,3 +510,79 @@ def test_send_file_with_xsendfile(tmp_path):
     config.save()
     response = send_file(MockRequest(), str(path))
     assert b"".join(response.streaming_content) == b"hello"
+
+
+# Trac's RequestSendFileTestCase gives the options to the request, its
+# RequestDispatcherTestCase sets them in the configuration, which is where
+# `send_file` reads them.
+
+
+@pytest.fixture
+def text_file(tmp_path):
+    path = tmp_path / "test.txt"
+    path.write_bytes(b"contents\n")
+    return path
+
+
+def set_xsendfile(use_xsendfile, xsendfile_header):
+    config.set("trac", "use_xsendfile", use_xsendfile)
+    config.set("trac", "xsendfile_header", xsendfile_header)
+    config.save()
+
+
+def assert_sent_with_xsendfile(response, path, xsendfile_header):
+    assert response.status_code == 200
+    assert response["Content-Type"] == "text/plain"
+    assert response[xsendfile_header] == str(path)
+    if xsendfile_header != "X-Sendfile":
+        assert "X-Sendfile" not in response
+    assert not response.streaming
+    assert response.content == b""
+
+
+def assert_sent_without_xsendfile(response, xsendfile_header):
+    assert response.status_code == 200
+    assert response["Content-Type"] == "text/plain"
+    assert response["Content-Length"] == str(len(b"contents\n"))
+    assert xsendfile_header not in response
+    assert "X-Sendfile" not in response
+    assert b"".join(response.streaming_content) == b"contents\n"
+    response.close()
+
+
+@pytest.mark.django_db
+def test_send_file_with_xsendfile_header(text_file):
+    set_xsendfile(True, "X-Accel-Redirect")
+    response = send_file(MockRequest(), str(text_file), "text/plain")
+    assert_sent_with_xsendfile(response, text_file, "X-Accel-Redirect")
+
+
+@pytest.mark.django_db
+def test_send_file_with_xsendfile_and_empty_header(text_file):
+    set_xsendfile(True, "")
+    response = send_file(MockRequest(), str(text_file), "text/plain")
+    assert_sent_without_xsendfile(response, "X-Sendfile")
+
+
+@pytest.mark.django_db
+def test_set_valid_xsendfile_header(text_file):
+    """Send file using xsendfile header."""
+    set_xsendfile(True, "X-Accel-Redirect")
+    response = send_file(MockRequest(), str(text_file))
+    assert_sent_with_xsendfile(response, text_file, "X-Accel-Redirect")
+
+
+@pytest.mark.django_db
+def test_set_invalid_xsendfile_header(text_file):
+    """Not sent by xsendfile header because header is invalid."""
+    set_xsendfile(True, "(X-SendFile)")
+    response = send_file(MockRequest(), str(text_file))
+    assert_sent_without_xsendfile(response, "(X-SendFile)")
+
+
+@pytest.mark.django_db
+def test_xsendfile_is_disabled(text_file):
+    """Not sent by xsendfile header because xsendfile is disabled."""
+    set_xsendfile(False, "X-SendFile")
+    response = send_file(MockRequest(), str(text_file))
+    assert_sent_without_xsendfile(response, "X-SendFile")

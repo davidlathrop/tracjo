@@ -166,10 +166,21 @@ class RequestDispatcher(Component):
             handler = filter_.pre_process_request(request, handler)
         return handler
 
-    def post_process_request(self, request, template=None, data=None, metadata=None):
-        if metadata is None:
-            metadata = {}
-        resp = (template, data, metadata)
+    def post_process_request(self, request, *args):
+        """Apply the filters to ``(template, data[, metadata])`` in `args`,
+        or, without `args` (the view failed), to ``(None, None, None)``.
+
+        Filters may return ``(template, data)``; the metadata passed in
+        (an empty dict if none was) is then kept.
+        """
+        metadata = {}
+        resp = args
+        if len(args) == 3:
+            metadata = args[2]
+        elif len(args) == 2:
+            resp += (metadata,)
+        elif len(args) == 0:
+            resp = (None,) * 3
         for filter_ in reversed(self.filters):
             resp = tuple(filter_.post_process_request(request, *resp))
             if len(resp) == 2:

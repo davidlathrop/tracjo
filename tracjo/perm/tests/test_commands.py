@@ -6,6 +6,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 
 from tracjo.perm.api import PermissionSystem
+from tracjo.perm.models import PermissionRule
 
 pytestmark = pytest.mark.django_db
 
@@ -39,6 +40,31 @@ def test_permission_list_ok(system):
         "\n"
         "User           Action\n"
         "--------------------------\n"
+        "anonymous      TEST_CREATE\n"
+        "authenticated  TEST_MODIFY\n"
+        "\n" + AVAILABLE
+    )
+
+
+def test_permission_list_includes_undefined_actions(system):
+    """Undefined actions are included in the User Action table,
+    but not in the Available Actions list.
+    """
+    from tracjo.core.components import Component, registry
+    from tracjo.perm.api import IPermissionRequestor
+
+    class SearchModule(Component, IPermissionRequestor):
+        def get_permission_actions(self):
+            return ["SEARCH_VIEW"]
+
+    registry.enable_component(SearchModule)
+    system.grant_permission("anonymous", "SEARCH_VIEW")
+    registry.disable_component(SearchModule)
+    assert run("list") == (
+        "\n"
+        "User           Action\n"
+        "--------------------------\n"
+        "anonymous      SEARCH_VIEW\n"
         "anonymous      TEST_CREATE\n"
         "authenticated  TEST_MODIFY\n"
         "\n" + AVAILABLE
@@ -169,6 +195,21 @@ def test_permission_remove_action_granted_through_meta_permission(system):
 def test_permission_remove_unknown_action(system):
     with pytest.raises(CommandError, match="TEST_UNKNOWN is not a valid action"):
         run("remove", "anonymous", "TEST_UNKNOWN")
+
+
+def test_permission_remove_unknown_action_granted(system):
+    """NOT_A_PERM does not exist in the system, but the user possesses the
+    permission: it can be removed."""
+    PermissionRule.objects.create(username="joe", action="NOT_A_PERM")
+    assert run("remove", "joe", "NOT_A_PERM") == ""
+    assert run("list") == (
+        "\n"
+        "User           Action\n"
+        "--------------------------\n"
+        "anonymous      TEST_CREATE\n"
+        "authenticated  TEST_MODIFY\n"
+        "\n" + AVAILABLE
+    )
 
 
 def test_permission_export_ok(system):

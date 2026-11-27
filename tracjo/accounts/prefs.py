@@ -34,6 +34,11 @@ LAST_VISIT_KEY = "tracjo.last_visit"
 #: The last visit time of an anonymous session is refreshed once a day.
 UPDATE_INTERVAL = 3600 * 24
 
+#: How long an anonymous session lasts when ``[trac]
+#: anonymous_session_lifetime`` is 0, which keeps the sessions forever:
+#: a Django session must have an expiry date.
+NEVER_PURGED_AGE = 3600 * 24 * 365 * 100
+
 #: Attributes stored as fields of the user rather than as preferences.
 USER_FIELDS = ("name", "email")
 
@@ -199,8 +204,10 @@ class RequestPreferences(UserPreferences):
         from tracjo.core.project import project
 
         lifetime = project.anonymous_session_lifetime
-        if lifetime > 0:
-            session.set_expiry(lifetime * 86400)
+        # As in Trac, sessions older than the lifetime are purged (Django
+        # ignores them once expired, `clearsessions` deletes them), and
+        # 0 disables the purge.
+        session.set_expiry(lifetime * 86400 if lifetime > 0 else NEVER_PURGED_AGE)
 
 
 def promote_anonymous_preferences(request, user):

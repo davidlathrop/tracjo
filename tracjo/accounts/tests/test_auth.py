@@ -1,3 +1,20 @@
+"""Logging in and out (``LoginModuleTestCase`` of ``trac/web/tests/auth.py``).
+
+Trac's login module keeps its own authentication cookies; Tracjo logs
+users in with Django's authentication, whose session cookie replaces them,
+so the tests of Trac checking the ``auth_cookie`` table check here what a
+client sees. Two tests of Trac are not ported, by design:
+
+- ``test_login_no_username``: Trac's ``/login`` only works behind a web
+  server that authenticates it, and is an error otherwise; Tracjo's is a
+  login form, which the web server may protect as well
+  (``LoginModule``, ``docs/DEPLOYMENT.md``).
+- ``test_already_logged_in_different_user``: when the web server
+  authenticates a logged-in user as someone else, Django's
+  ``RemoteUserMiddleware`` logs the new user in, as Trac's pages do;
+  only Trac's ``/login`` refuses ("Already logged in as ...").
+"""
+
 import pytest
 from django.contrib.auth import authenticate
 
@@ -16,6 +33,18 @@ def joe():
 
 def whoami(client):
     return client.get("/prefs").json()["authname"]
+
+
+# -- authentication
+
+
+def test_anonymous_access(client):
+    assert whoami(client) == "anonymous"
+
+
+def test_unknown_cookie_access(client, settings):
+    client.cookies[settings.SESSION_COOKIE_NAME] = "123"
+    assert whoami(client) == "anonymous"
 
 
 # -- login
@@ -85,6 +114,30 @@ def test_login_does_not_redirect_to_another_site(client, joe):
     assert response.url == "/"
 
 
+def test_login_honours_trac_s_referer_argument(client, joe):
+    # Trac's links to authenticated feeds are /login?referer=<feed>.
+    feed = "/timeline?format=rss"
+    response = client.get("/login", {"referer": feed})
+    assert b'name="next" value="/timeline?format=rss"' in response.content
+    response = client.post(
+        "/login", {"username": "joe", "password": "secret", "referer": feed}
+    )
+    assert response.url == feed
+    # Already logged in, the feed reader goes straight to the feed.
+    response = client.get("/login", {"referer": feed})
+    assert response.status_code == 302
+    assert response.url == feed
+    # Not to another site, though.
+    response = client.get("/login", {"referer": "http://evil.example.org/"})
+    assert response.url == "/"
+
+
+def test_logout_honours_trac_s_referer_argument(client, joe):
+    client.force_login(joe)
+    response = client.post("/logout", {"referer": "/roadmap"})
+    assert response.url == "/roadmap"
+
+
 def test_login_when_already_logged_in(client, joe):
     client.force_login(joe)
     response = client.get("/login", headers={"referer": "http://testserver/timeline"})
@@ -122,6 +175,12 @@ def test_logout(client, joe):
     response = client.post("/logout")
     assert response.status_code == 302
     assert response.url == "/"
+    assert whoami(client) == "anonymous"
+
+
+def test_logout_not_logged_in(client):
+    response = client.post("/logout")  # this shouldn't raise an error
+    assert response.status_code == 302
     assert whoami(client) == "anonymous"
 
 

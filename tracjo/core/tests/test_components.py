@@ -1,3 +1,17 @@
+"""The component architecture (``ComponentTestCase`` of
+``trac/tests/core.py``; its ``TracErrorTestCase`` is in ``test_core.py``).
+
+Interfaces are abstract base classes from which components derive: there
+is no ``implements()`` (``test_implements_called_outside_classdef`` is not
+ported), and a component not implementing a required method of its
+interfaces cannot be instantiated. Components take no component manager:
+there is one process-wide `registry`, not one ``ComponentManager`` per
+environment, so the tests of component managers that are components
+themselves (``test_component_manager_component`` and
+``test_component_manager_component_isolation``) and of the manager
+argument (``test_invalid_argument_raises``) are not ported.
+"""
+
 from abc import abstractmethod
 
 import pytest
@@ -202,3 +216,162 @@ def test_auto_enabled_module():
     config.set("components", component_name(cls), "disabled")
     config.save()
     assert not registry.is_enabled(cls)
+
+
+# -- Trac's ComponentTestCase
+
+
+def test_unregistered_component():
+    """The registry refuses to manage classes not derived from
+    `Component`."""
+
+    class NoComponent:
+        pass
+
+    registry.enable_component(NoComponent)  # Trac's manager enables all
+    with pytest.raises(TracError):
+        registry[NoComponent]
+
+
+def test_inherited_component_initializer():
+    """The `__init__` method of a component's super-class is called if the
+    component doesn't override it."""
+
+    class ComponentA(Component):
+        def __init__(self):
+            self.data = "foo"
+
+    class ComponentB(ComponentA):
+        def __init__(self):
+            self.data = "bar"
+
+    class ComponentC(ComponentB):
+        pass
+
+    assert ComponentC().data == "bar"
+    ComponentC().data = "baz"
+    assert ComponentC().data == "baz"
+
+
+def test_implements_multiple():
+    """A component "implementing" an interface more than once (e.g.
+    through inheritance) is not called more than once from an extension
+    point."""
+    log = []
+
+    class Parent(Component, ITest):
+        abstract = True
+
+    class Child(Parent, ITest):
+        def test(self):
+            log.append("call")
+
+    class Other(Component):
+        tests = ExtensionPoint(ITest)
+
+    registry.enable_component(Child)
+    for test in Other().tests:
+        test.test()
+    assert log == ["call"]
+
+
+def test_attribute_access():
+    """Accessing undefined attributes on components raises an
+    `AttributeError`."""
+
+    class ComponentA(Component):
+        pass
+
+    comp = ComponentA()
+    with pytest.raises(AttributeError):
+        _ = comp.foo
+
+
+def test_nonconforming_extender():
+    """A component declaring an interface without implementing its
+    required method cannot be used through the extension point: in Tracjo
+    it cannot be instantiated (a `TypeError`, where Trac raises an
+    `AttributeError` when the method is called)."""
+
+    class ComponentA(Component):
+        tests = ExtensionPoint(ITest)
+
+    class ComponentB(Component, ITest):
+        pass
+
+    registry.enable_component(ComponentB)
+    with pytest.raises(TypeError):
+        next(iter(ComponentA().tests)).test()
+
+
+def test_extension_point_with_no_extension():
+    """An extension point with no extenders is empty."""
+
+    class ComponentA(Component):
+        tests = ExtensionPoint(ITest)
+
+    tests = iter(ComponentA().tests)
+    with pytest.raises(StopIteration):
+        next(tests)
+
+
+def test_inherited_extension_point():
+    """Extension points are inherited by sub-classes."""
+
+    class BaseComponent(Component):
+        tests = ExtensionPoint(ITest)
+
+    class ConcreteComponent(BaseComponent):
+        pass
+
+    class ExtendingComponent(Component, ITest):
+        def test(self):
+            return "x"
+
+    registry.enable_component(ExtendingComponent)
+    tests = iter(ConcreteComponent().tests)
+    assert next(tests).test() == "x"
+    with pytest.raises(StopIteration):
+        next(tests)
+
+
+def test_inherited_implements():
+    """A component with a super-class implementing an extension point
+    interface is also registered as implementing that interface."""
+
+    class BaseComponent(Component, ITest):
+        abstract = True
+
+    class ConcreteComponent(BaseComponent):
+        pass
+
+    assert ConcreteComponent in registry.implementations(ITest)
+
+
+def test_inherited_implements_multilevel():
+    """Extension point interfaces are inherited for more than one level
+    of inheritance."""
+
+    class BaseComponent(Component, ITest):
+        abstract = True
+
+    class ChildComponent(BaseComponent, IOtherTest):
+        abstract = True
+
+    class ConcreteComponent(ChildComponent):
+        pass
+
+    assert ConcreteComponent in registry.implementations(ITest)
+    assert ConcreteComponent in registry.implementations(IOtherTest)
+
+
+def test_instantiation_doesnt_enable():
+    """A component disabled in the registry is not implicitly enabled by
+    instantiating it directly."""
+
+    class ComponentA(Component):
+        pass
+
+    registry.disable_component(ComponentA)
+    ComponentA()
+    assert registry[ComponentA] is None

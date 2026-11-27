@@ -20,6 +20,7 @@ failed, in which case nothing was changed in the database.
 import configparser
 import importlib.util
 import os
+import re
 import shutil
 import sys
 from dataclasses import dataclass, field
@@ -90,6 +91,9 @@ TABLES = (
     ("notify_subscription", "notification.Subscription", ("id",)),
     ("notify_watch", "notification.Watch", ("id",)),
 )
+#: Tables whose rows Trac reads in the order it saved them: read from
+#: SQLite in that order (``rowid``).
+SAVED_ORDER_TABLES = {"ticket_change"}
 #: Trac tables that are deliberately not copied, and why.
 SKIPPED_TABLES = {
     "system": "Trac's schema versions; Tracjo's schema is Django's migrations",
@@ -144,7 +148,7 @@ TRAC_MODULES = {
     "trac.about": "tracjo.web.about",
     "trac.admin": "tracjo.admin",
     "trac.admin.api": "tracjo.admin.api",
-    "trac.admin.console": None,
+    "trac.admin.console": "tracjo.admin.console",
     "trac.admin.web_ui": "tracjo.admin.web_ui",
     "trac.attachment": "tracjo.attachments",
     "trac.cache": "tracjo.core.cache",
@@ -734,6 +738,11 @@ class TracImporter:
         converters = [_converter(f) for f in fields]
         anonymous = "authenticated" in columns and table.startswith("notify_")
         order_by = [c for c in order_by if c in trac_columns] or columns[:1]
+        if table in SAVED_ORDER_TABLES and source.connection.vendor == "sqlite":
+            # Trac reads these rows in the order the database returns them,
+            # which is the order it saved them in (the fields of a ticket
+            # change, in the timeline): copy them in that order.
+            order_by = ["rowid"]
         is_sqlite = connection.vendor == "sqlite"
 
         copied = skipped = bad = nulls = 0
@@ -826,22 +835,30 @@ class TracImporter:
             lines = self.htpasswd.read_text(encoding="utf-8").splitlines()
         except (OSError, UnicodeDecodeError) as e:
             raise TracImportError(f"Cannot read {self.htpasswd}: {e}") from e
+        from tracjo.accounts.hashers import htpasswd_hasher
+
         passwords = {}
         self._htpasswd_problems = []
         for number, line in enumerate(lines, 1):
-            line = line.strip()
-            if not line or line.startswith("#"):
+            # As Trac does, ignore comments and what follows the hash
+            # ("user:hash:User Name #comment").
+            line = line.split("#")[0].strip()
+            if not line:
                 continue
-            user, sep, hash_ = line.partition(":")
-            if not sep or not user:
+            user, *fields = line.split(":")
+            if not fields or not user:
                 self._htpasswd_problems.append(f"line {number} is not 'user:hash'")
-            elif ":" in hash_:
+            elif (
+                len(fields) > 1
+                and htpasswd_hasher(fields[0]) is None
+                and re.fullmatch(r"[0-9a-fA-F]{32}", fields[1])
+            ):
                 self._htpasswd_problems.append(
                     f"line {number} ({user}) looks like an htdigest entry, which "
                     f"is not supported"
                 )
             else:
-                passwords[user] = hash_
+                passwords[user] = fields[0]
         return passwords
 
     def _import_users(self, passwords):

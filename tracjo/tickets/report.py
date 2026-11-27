@@ -245,14 +245,14 @@ class ReportModule(
                 return rendered
             template, data, content_type = rendered
             if content_type:  # i.e. alternate format
-                return TemplateResponse(req, template, data, content_type=content_type)
+                return _alternate_response(req, template, data, content_type)
         else:
             rendered = self._render_view(req, id)
             if isinstance(rendered, HttpResponseBase):
                 return rendered
             template, data, content_type = rendered
             if content_type:  # i.e. alternate format
-                return TemplateResponse(req, template, data, content_type=content_type)
+                return _alternate_response(req, template, data, content_type)
 
         from .query import QueryModule
 
@@ -1192,6 +1192,15 @@ class ReportModule(
                     class_="forbidden report",
                     title=_("no permission to view report"),
                 )
+
+
+def _alternate_response(req, template, data, content_type):
+    """The response of a report in an alternate format rendered by a
+    template (RSS): sent with its charset, as Trac's ``Request.send``
+    does."""
+    if "charset" not in content_type:
+        content_type += ";charset=utf-8"
+    return TemplateResponse(req, template, data, content_type=content_type)
 
 
 def _execute_in_savepoint(cursor, sql, args):

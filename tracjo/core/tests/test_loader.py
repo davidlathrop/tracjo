@@ -1,4 +1,15 @@
+"""Plugin loading (``trac/tests/loader.py``) and the information about
+the plugins.
+
+Not ported: ``test_entry_point_with_extras``, which builds an egg whose
+entry points need extras that are not installed. Tracjo does not load eggs
+(setuptools' ``pkg_resources``): it imports the ``tracjo.plugins`` entry
+points of the installed distributions with `importlib.metadata`, which
+leaves the extras of entry points to the installer.
+"""
+
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -77,6 +88,27 @@ def test_load_components_uses_the_configured_directories(
 
 def test_missing_directory_is_ignored(tmp_path):
     load_py_files(tmp_path / "nope")
+
+
+def test_component_loaded_once(tmp_path, settings, plugin_modules):
+    plugins_dir = tmp_path / "plugins"
+    plugins_dir.mkdir()
+    (plugins_dir / "RegressionTestRev6017.py").write_text(
+        "from tracjo.wiki.macros import WikiMacroBase\n"
+        "\n"
+        "class RegressionTestRev6017Macro(WikiMacroBase):\n"
+        "    def expand_macro(self, formatter, name, content, args):\n"
+        '        return "Hello World"\n'
+    )
+    settings.TRACJO_PLUGINS_DIR = plugins_dir
+
+    load_components()
+    load_components()
+
+    loaded_components = [
+        c for c in registry.components if "RegressionTestRev6017" in c.__name__
+    ]
+    assert len(loaded_components) == 1, "Plugin loaded more than once."
 
 
 # -- get_plugin_info
@@ -263,3 +295,71 @@ def test_get_plugin_info_distribution():
     component = plugin["modules"]["django.shortcuts"]["components"]["First"]
     assert component["full_name"] == "django.shortcuts.First"
     assert component["enabled"] is False
+
+
+def test_rst_to_wiki_turns_literals_and_roles_into_wiki_code():
+    from tracjo.core.loader import rst_to_wiki
+
+    assert rst_to_wiki("The ``[trac] base_url`` option.") == (
+        "The `[trac] base_url` option."
+    )
+    assert rst_to_wiki("Uses :class:`~tracjo.core.Component`.") == (
+        "Uses `tracjo.core.Component`."
+    )
+    assert rst_to_wiki("A ``code with ` backtick``.") == (
+        "A {{{code with ` backtick}}}."
+    )
+    assert rst_to_wiki("No markup, *emphasis* kept.") == "No markup, *emphasis* kept."
+    # over a line break, not over a paragraph
+    assert rst_to_wiki("Run ``tracjo-admin add\n[owner]``. The ``x`` y.") == (
+        "Run `tracjo-admin add [owner]`. The `x` y."
+    )
+    assert rst_to_wiki("A `` b\n\nc ``") == "A `` b\n\nc ``"
+
+
+def test_rst_to_wiki_turns_literal_blocks_into_wiki_blocks():
+    from tracjo.core.loader import rst_to_wiki
+
+    text = (
+        "Configure it::\n"
+        "\n"
+        "    [trac]\n"
+        "    ``permission_policies`` = AuthzPolicy\n"
+        "\n"
+        "      indented\n"
+        "\n"
+        "Then ``restart``."
+    )
+    assert rst_to_wiki(text) == (
+        "Configure it:\n"
+        "{{{\n"
+        "[trac]\n"
+        "``permission_policies`` = AuthzPolicy\n"
+        "\n"
+        "  indented\n"
+        "}}}\n"
+        "\n"
+        "Then `restart`."
+    )
+    assert rst_to_wiki("Example ::\n\n    x\n") == "Example\n{{{\nx\n}}}\n"
+    assert rst_to_wiki("::\n\n    x") == "{{{\nx\n}}}"
+    # "::" with no indented block after it is left alone
+    assert rst_to_wiki("Odd::\nnot indented") == "Odd::\nnot indented"
+
+
+@pytest.mark.django_db
+def test_plugin_info_gives_tracjo_docstrings_as_wiki_text():
+    """The plugins panel renders docstrings as wiki text: Tracjo's own,
+    written in reStructuredText, must not show empty code spans."""
+    from tracjo.core.loader import get_plugin_info
+
+    docs = []
+    for plugin in get_plugin_info(include_core=True):
+        for module_name, module in plugin["modules"].items():
+            if not module_name.startswith("tracjo."):
+                continue
+            docs.append(module["description"] or "")
+            docs.extend(c["description"] or "" for c in module["components"].values())
+    assert docs
+    outside_blocks = [re.sub(r"(?ms)^\s*\{\{\{$.*?^\s*\}\}\}$", "", d) for d in docs]
+    assert not [d for d in outside_blocks if "``" in d]

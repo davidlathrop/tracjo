@@ -17,7 +17,7 @@ from tracjo.core.sysinfo import get_system_info
 from tracjo.utils.html import find_element, tag
 from tracjo.utils.translation import _, tag_
 
-from .chrome import Chrome, add_notice
+from .chrome import Chrome, add_notice, add_stylesheet
 
 __all__ = [
     "bad_request",
@@ -111,6 +111,9 @@ def error_response(request, exception, status):
 def _render_error(request, data, status):
     if hasattr(request, "chrome"):
         Chrome().reset_chrome_data(request)
+        # As Trac's _send_error: the styles of the traceback and of wiki
+        # text in error messages.
+        add_stylesheet(request, "common/css/code.css")
         try:
             content = loader.render_to_string("error.html", data, request)
             return HttpResponse(content, status=status)

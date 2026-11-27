@@ -986,7 +986,7 @@ def _is_authenticated(req):
 def _request_arg_list(req):
     """The parameters of the request as ``(name, value)`` pairs, in their
     order (Trac's ``req.arg_list``): the form data of a ``POST`` request,
-    then the query string.
+    the query string of any other.
 
     `request.args` cannot tell the order of parameters that have different
     names, which matters for the ``or`` separating the clauses of a query.
@@ -1004,6 +1004,7 @@ def _request_arg_list(req):
         else:
             for name in req.POST:
                 arg_list.extend((name, value) for value in req.POST.getlist(name))
+        return arg_list
     arg_list.extend(parse_arg_list(req.META.get("QUERY_STRING", "")))
     return arg_list
 

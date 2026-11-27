@@ -4,6 +4,17 @@ The hashes were written by Trac's ``contrib/htpasswd.py`` (run with Trac
 1.6 on Python 3.12, which still had the ``crypt`` module), by Apache's
 ``htpasswd`` 2.4 and by ``openssl passwd``, or come from the SHA-crypt
 specification (Ulrich Drepper's test vectors).
+
+Trac's ``BasicAuthenticationTestCase`` (``trac/web/tests/auth.py``) is
+ported at the end, with Trac's hashes: Trac's standalone server ``tracd``
+checks the passwords of an htpasswd file itself, where Tracjo leaves HTTP
+authentication to the web server (``docs/DEPLOYMENT.md``) and reads
+htpasswd files only to import the passwords they hold (``import_trac
+--htpasswd``). The ``Authorization`` header of ``test_colon_in_password``
+is the web server's to parse. ``DigestAuthenticationTestCase`` is not
+ported: Tracjo reads no htdigest file, whose entries hold a digest of
+``user:realm:password`` that no hasher checks; the importer reports such
+entries as unsupported.
 """
 
 import importlib.util
@@ -246,3 +257,133 @@ def test_settings_list_the_hashers_after_djangos():
 
     configured = site_settings.PASSWORD_HASHERS
     assert configured == [*global_settings.PASSWORD_HASHERS, *HTPASSWD_HASHERS]
+
+
+# -- Trac's BasicAuthenticationTestCase: the htpasswd file is read as the
+#    importer reads it, and each hash checked by its hasher.
+
+HASH_CRYPT = "PgjnZnmDQ8S7w"
+HASH_MD5 = "$apr1$PjxHNVvY$41a7qPozEZ1b47OomFoos/"
+HASH_SHA = "{SHA}2PRZAyDhNDqRW2OUFwZQqPNdaSY="
+HASH_BCRYPT = "$2b$05$b6vmJqKFbMa9k0EYTbPn4OmniMo2cHULRX3C4FxbI2iijv1.qBt.e"
+HASH_SHA256 = "$5$GoITETngL2iA/Mkl$zOQuOlD10PvoELd9wQaV5YLWNun.iAm.pS8cKXlUjO."
+HASH_SHA512 = (
+    "$6$K0aa86U7nBj4rbxv$BI70lxTsmw9aN6OrUOrSb4h/CjZ0t5rCQMUY1ag0UMQZceHkb8tgqn9X6"
+    "WxjcXEpKfzE.sOeDz6qIeBQMUdXG/"
+)
+HASH_COLON = "$apr1$YMlTTmM3$01fy1fQDi4sc48d/FaohC/"
+HASH_UNKNOWN = "$unknown$hash"
+
+has_bcrypt = importlib.util.find_spec("bcrypt") is not None
+
+
+class Htpasswd:
+    """The entries of an htpasswd file, read by the importer (Trac's
+    ``BasicAuthentication``)."""
+
+    def __init__(self, path):
+        from tracjo.core.importer import TracImporter
+
+        self.hash = TracImporter(path.parent, htpasswd=path)._read_htpasswd()
+
+    def test(self, user, password):
+        """Whether `password` is the password of `user`."""
+        htpasswd_hash = self.hash.get(user)
+        if htpasswd_hash is None:
+            return False
+        hasher = htpasswd_hasher(htpasswd_hash)
+        if hasher is None:
+            return False
+        return check_password(password, f"{hasher.algorithm}${htpasswd_hash}")
+
+
+@pytest.fixture
+def htpasswd_file(tmp_path, htpasswd_hashers):
+    return tmp_path / "htpasswd.txt"
+
+
+@pytest.fixture
+def auth(htpasswd_file):
+    htpasswd_file.write_text(
+        f"crypt:{HASH_CRYPT}\n"
+        f"md5:{HASH_MD5}\n"
+        f"sha:{HASH_SHA}\n"
+        f"bcrypt:{HASH_BCRYPT}\n"
+        f"sha256:{HASH_SHA256}\n"
+        f"sha512:{HASH_SHA512}\n"
+        f"colon:{HASH_COLON}\n"
+        f"unknown:{HASH_UNKNOWN}\n",
+        encoding="utf-8",
+    )
+    return Htpasswd(htpasswd_file)
+
+
+def test_crypt(auth):
+    assert auth.test("crypt", "crypt")
+    assert not auth.test("crypt", "other")
+
+
+def test_md5(auth):
+    assert auth.test("md5", "md5")
+    assert not auth.test("md5", "other")
+
+
+def test_sha(auth):
+    assert auth.test("sha", "sha")
+    assert not auth.test("sha", "other")
+
+
+def test_colon_in_password(auth):
+    assert auth.test("colon", "blah:blah")
+    assert not auth.test("colon", "blah:blah:")
+    assert not auth.test("colon", "blah:blah:blah")
+
+
+@pytest.mark.skipif(not has_bcrypt, reason="bcrypt unavailable")
+def test_bcrypt(auth):
+    assert auth.test("bcrypt", "bcrypt")
+    assert not auth.test("bcrypt", "other")
+
+
+def test_sha256(auth):
+    assert auth.test("sha256", "sha256")
+    assert not auth.test("sha256", "other")
+
+
+def test_sha512(auth):
+    assert auth.test("sha512", "sha512")
+    assert not auth.test("sha512", "other")
+
+
+def test_unknown(auth):
+    assert not auth.test("unknown", "unknown")
+
+
+def test_extra_entries_ignored(htpasswd_file):
+    """Extra entries and comments are ignored."""
+    htpasswd_file.write_text(
+        f"crypt:{HASH_CRYPT}:User One #comment\n"
+        f"md5:{HASH_MD5}:User Two \n"
+        f"sha:{HASH_SHA}:User Three #\n"
+        f"bcrypt:{HASH_BCRYPT}:User Four\n"
+        f"sha256:{HASH_SHA256}:User Five\n"
+        f"sha512:{HASH_SHA512}:User Six\n"
+        f"unknown:{HASH_UNKNOWN}:User Unknown ?\n",
+        encoding="utf-8",
+    )
+    auth = Htpasswd(htpasswd_file)
+    assert auth.test("crypt", "crypt")
+    assert not auth.test("crypt", "other")
+    assert auth.test("md5", "md5")
+    assert not auth.test("md5", "other")
+    assert auth.test("sha", "sha")
+    assert not auth.test("sha", "other")
+    assert auth.hash["bcrypt"] == HASH_BCRYPT
+    if has_bcrypt:
+        assert auth.test("bcrypt", "bcrypt")
+        assert not auth.test("bcrypt", "other")
+    assert auth.test("sha256", "sha256")
+    assert not auth.test("sha256", "other")
+    assert auth.test("sha512", "sha512")
+    assert not auth.test("sha512", "other")
+    assert not auth.test("unknown", "unknown")

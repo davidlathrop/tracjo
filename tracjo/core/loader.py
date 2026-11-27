@@ -27,6 +27,7 @@ from importlib.metadata import (
     packages_distributions,
 )
 from pathlib import Path
+from types import SimpleNamespace
 
 from django.conf import settings
 
@@ -106,6 +107,90 @@ def _normalized_dir(path):
     return os.path.normcase(os.path.realpath(path)) if path else None
 
 
+# Inline markup may run over a line break, not over a blank line.
+_RST_ROLE_RE = re.compile(r":[\w.+-]+(?::[\w.+-]+)?:`~?((?:[^`\n]|\n(?!\s*\n))+)`")
+_RST_LITERAL_RE = re.compile(r"``((?:[^\n]|\n(?!\s*\n))+?)``")
+
+
+def _rst_inline_to_wiki(text):
+    def code(match):
+        # Wiki code does not run over lines: join them.
+        code = re.sub(r"\s*\n\s*", " ", match.group(1))
+        return f"{{{{{{{code}}}}}}}" if "`" in code else f"`{code}`"
+
+    return _RST_LITERAL_RE.sub(code, _RST_ROLE_RE.sub(code, text))
+
+
+def _indentation(line):
+    return len(line) - len(line.lstrip())
+
+
+def rst_to_wiki(text):
+    """Turn the reStructuredText of a docstring into Trac's wiki syntax,
+    which the plugins panel renders it with: ````literal```` and
+    ``:role:`target``` become ```literal```, and a literal block (the
+    indented lines after a paragraph ending with ``::``) becomes a
+    ``{{{ }}}`` block. Other text is left as it is.
+    """
+    lines = text.split("\n")
+    out = []  # the converted lines
+    prose = []  # the lines of text not converted yet
+
+    def flush():
+        if prose:
+            out.extend(_rst_inline_to_wiki("\n".join(prose)).split("\n"))
+            prose.clear()
+
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.rstrip()
+        i += 1
+        if not stripped.endswith("::"):
+            prose.append(line)
+            continue
+        start = i
+        while start < len(lines) and not lines[start].strip():
+            start += 1
+        indent = _indentation(line)
+        if start == len(lines) or _indentation(lines[start]) <= indent:
+            prose.append(line)
+            continue
+        end = start
+        while end < len(lines) and (
+            not lines[end].strip() or _indentation(lines[end]) > indent
+        ):
+            end += 1
+        while not lines[end - 1].strip():
+            end -= 1
+        block = lines[start:end]
+        dedent = min(_indentation(b) for b in block if b.strip())
+        # "Text::" reads "Text:", "Text ::" reads "Text", "::" disappears.
+        head = stripped[:-2]
+        head = head.rstrip() if head.endswith(" ") or not head.strip() else head + ":"
+        if head.strip():
+            prose.append(head)
+        flush()
+        out.append(" " * indent + "{{{")
+        out.extend(b[dedent:] if b.strip() else "" for b in block)
+        out.append(" " * indent + "}}}")
+        i = end
+    flush()
+    return "\n".join(out)
+
+
+def _get_doc(obj, module_name):
+    """`get_doc`, with Tracjo's own docstrings, written in reStructuredText,
+    turned into wiki text (`rst_to_wiki`). The docstrings of plugins are
+    taken as they are, as Trac does."""
+    from tracjo.utils import get_doc  # tracjo.utils imports this module
+
+    doc = obj.__doc__
+    if doc and (module_name == "tracjo" or module_name.startswith("tracjo.")):
+        return get_doc(SimpleNamespace(__doc__=rst_to_wiki(doc)))
+    return get_doc(obj)
+
+
 def get_plugin_info(include_core=False):
     """Return package information about Tracjo itself and the installed
     plugins.
@@ -142,7 +227,6 @@ def get_plugin_info(include_core=False):
     """
     import tracjo
     from tracjo.utils import (
-        get_doc,
         get_module_metadata,
         get_module_path,
         get_pkginfo,
@@ -247,14 +331,14 @@ def get_plugin_info(include_core=False):
             name, create = describe(module)
             if name not in plugins:
                 plugins[name] = create()
-            summary, description = get_doc(module)
+            summary, description = _get_doc(module, module.__name__)
             components = components_of[module.__name__] = {}
             plugins[name]["modules"][module.__name__] = {
                 "summary": summary,
                 "description": description,
                 "components": components,
             }
-        summary, description = get_doc(component)
+        summary, description = _get_doc(component, module.__name__)
         # The instance is asked if there is one: `required` may depend on
         # the configuration.
         c = registry.activate(component) if component in registry else component

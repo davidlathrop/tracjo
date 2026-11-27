@@ -26,8 +26,9 @@ Deviations from Trac's scenarios:
   `Browser.check_differences`, which raises `KnownDifference`. All its
   other checks are made.
 
-The tests after ``test_regression_ticket11302`` have no counterpart in
-Trac's scenarios.
+``test_attachment_nonexistent_parent`` is ``TestAttachmentNonexistentParent``
+of ``trac/tests/functional/testcases.py``, which visits wiki pages. The
+tests after it have no counterpart in Trac's scenarios.
 """
 
 import re
@@ -755,6 +756,23 @@ def test_regression_ticket11302(tc):
     tc.find(
         r'illustrates <a class="wiki"'
         rf' href="/wiki/{pagename}\?version=1#point1">@1</a>'
+    )
+
+
+def test_attachment_nonexistent_parent(tc):
+    """TracError should be raised when navigating to the attachment
+    page for a nonexistent resource."""
+    go_to_wiki(tc, "NonexistentPage")
+    tc.find(
+        r"The page[ \n]+<strong>NonexistentPage</strong>[ \n]+"
+        r"does not exist. You can create it here."
+    )
+    tc.find(r"\bCreate this page\b")
+
+    tc.go("/attachment/wiki/NonexistentPage")
+    tc.find(
+        r'<h1>Trac Error</h1>\s+<p class="message">'
+        r"Parent resource NonexistentPage doesn&#x27;t exist</p>"
     )
 
 

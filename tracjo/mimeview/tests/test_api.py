@@ -1,4 +1,5 @@
 import collections.abc
+import doctest
 import io
 
 import pytest
@@ -26,6 +27,7 @@ from tracjo.mimeview.api import (
     is_binary,
 )
 from tracjo.utils.html import Markup, tag
+from tracjo.web import context as web_context_module
 from tracjo.web.chrome import web_context
 from tracjo.web.testing import MockRequest
 
@@ -328,6 +330,14 @@ def test_content_to_unicode():
         )
         == "No BOM! h\xe9 !"
     )
+
+
+def test_rendering_context_doctests():
+    """The doctests of ``RenderingContext`` (``child``, ``set_hints``,
+    ``get_hint``, ``has_hint``), in `tracjo.web.context`."""
+    failures, tests = doctest.testmod(web_context_module)
+    assert tests > 0
+    assert failures == 0
 
 
 def test_rendering_context_is_reexported():

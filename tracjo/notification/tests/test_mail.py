@@ -7,6 +7,7 @@ attributes of users (`UserPreferences`), which creates their accounts.
 """
 
 import os
+import smtplib
 import socket
 import sys
 from email import message_from_bytes
@@ -34,6 +35,7 @@ from tracjo.notification.mail import (
     SMTPWithUnicodeCredsFixup,
 )
 from tracjo.notification.models import Subscription
+from tracjo.notification.testing import SMTPThreadedServer
 from tracjo.tickets.models import _fixup_cc_list
 from tracjo.utils.datefmt import datetime_now, utc
 from tracjo.utils.html import escape
@@ -758,7 +760,8 @@ def test_sendmail(tmp_path):
 def test_smtp_through_the_default_mailer():
     """`SmtpEmailSender` hands the message, unchanged, to the default
     mailer (the local memory backend in the tests), with the envelope
-    sender and recipients (Trac's ``test_smtp_anonymous``)."""
+    sender and recipients (what ``test_smtp_anonymous`` checks with an
+    SMTP server)."""
     SmtpEmailSender().send("admin@example.com", ["foo@example.com"], MESSAGE)
     assert len(mail.outbox) == 1
     sent = mail.outbox[0]
@@ -854,6 +857,64 @@ def test_smtp_options_ignored_by_other_backends():
     connection = SmtpEmailSender().get_connection()
     assert not isinstance(connection, SMTPBackend)
     assert not hasattr(connection, "host")
+
+
+def _test_smtp(settings, authmethod=None, user=None, password=None, sent=None):
+    """Send `MESSAGE` with Django's SMTP backend to a real SMTP server
+    requiring the authentication method given (Trac's ``_test_smtp``);
+    `sent` is the password configured, `password` by default."""
+    _smtp_mailer(settings)
+    smtpd = SMTPThreadedServer(0, authmethod, user, password)
+    smtpd.start()
+    try:
+        config.set("notification", "smtp_server", "127.0.0.1")
+        config.set("notification", "smtp_port", str(smtpd.port))
+        if authmethod:
+            config.set("notification", "smtp_user", user)
+            config.set("notification", "smtp_password", sent or password)
+        sender = SmtpEmailSender()
+        sender.send("admin@example.com", ["foo@example.com"], MESSAGE)
+    finally:
+        smtpd.stop()
+
+    assert smtpd.get_sender() == "admin@example.com"
+    assert set(smtpd.get_recipients()) == {"foo@example.com"}
+    assert smtpd.get_message() == MESSAGE
+
+
+def test_smtp_anonymous(settings):
+    _test_smtp(settings)
+
+
+def test_smtp_auth_plain_with_ascii_creds(settings):
+    _test_smtp(settings, "PLAIN", "tracuser", "password")
+
+
+def test_smtp_auth_plain_with_unicode_creds(settings):
+    _test_smtp(settings, "PLAIN", "trácusér", "paśsẅørd")
+
+
+def test_smtp_auth_login_with_ascii_creds(settings):
+    _test_smtp(settings, "LOGIN", "tracuser", "password")
+
+
+def test_smtp_auth_login_with_unicode_creds(settings):
+    _test_smtp(settings, "LOGIN", "trácusér", "paśsẅørd")
+
+
+def test_smtp_auth_cram_md5_with_ascii_creds(settings):
+    _test_smtp(settings, "CRAM-MD5", "tracuser", "password")
+
+
+def test_smtp_auth_cram_md5_with_unicode_creds(settings):
+    _test_smtp(settings, "CRAM-MD5", "trácusér", "paśsẅørd")
+
+
+def test_smtp_auth_wrong_password_raises(settings):
+    """The test server does check the credentials (not in Trac's tests)."""
+    for method in ("PLAIN", "LOGIN", "CRAM-MD5"):
+        with pytest.raises(smtplib.SMTPAuthenticationError):
+            _test_smtp(settings, method, "tracuser", "password", sent="wrong")
 
 
 def test_smtp_server_not_found_raises(settings):

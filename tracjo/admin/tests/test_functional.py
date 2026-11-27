@@ -1047,7 +1047,7 @@ def test_component_documentation_that_cannot_be_rendered(
 
     monkeypatch.setattr("tracjo.admin.templatetags.trac_admin.wiki_to_html", fail)
     html = go_to_admin(client, "plugin")
-    assert "<div><pre>Users log in through the form at ``/login``" in html
+    assert "<div><pre>Users log in through the form at `/login`" in html
     assert "Unable to render component documentation: " in caplog.text
     assert "RuntimeError: cannot format" in caplog.text
 

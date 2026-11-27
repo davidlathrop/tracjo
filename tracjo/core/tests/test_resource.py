@@ -1,3 +1,8 @@
+"""Tests of `tracjo.core.resource` (ported from ``trac/tests/resource.py``,
+and the doctests of ``trac.resource``, which `test_doctests` runs: those of
+``Resource.__new__`` and ``Resource.child`` are in the docstring of the
+`Resource` class)."""
+
 import doctest
 
 import pytest
@@ -19,6 +24,9 @@ from tracjo.core.resource import (
     render_resource_link,
     resource_exists,
 )
+from tracjo.utils.html import tag
+from tracjo.web.chrome import web_context
+from tracjo.web.testing import MockRequest
 
 pytestmark = pytest.mark.django_db
 
@@ -123,3 +131,86 @@ def test_render_resource_link(manager):
         '<a class="thing missing" href="/base/things/%3Cgone%3E" '
         'rel="nofollow">!&lt;gone&gt;</a>'
     )
+
+
+# -- RenderResourceLinkTestCase
+
+
+@pytest.fixture
+def fake_context():
+    """A manager of the ``fake`` realm, which only tells whether a resource
+    exists, and the rendering context of a request below ``/trac.cgi``."""
+
+    class FakeResourceManager(Component, IResourceManager):
+        def get_resource_realms(self):
+            yield "fake"
+
+        def resource_exists(self, resource):
+            return resource.id != "missing"
+
+    registry.enable_component(FakeResourceManager)
+    return web_context(MockRequest(script_name="/trac.cgi"))
+
+
+def test_resource_exists_default_format(fake_context):
+    res = Resource("fake", "exists", version=1)
+    link = render_resource_link(fake_context, res)
+    html = tag.a("fake:exists", class_="fake", href="/trac.cgi/fake/exists?version=1")
+    assert str(link) == str(html)
+
+
+def test_resource_exists_summary_format(fake_context):
+    res = Resource("fake", "exists", version=1)
+    link = render_resource_link(fake_context, res, "summary")
+    html = tag.a(
+        "fake:exists at version 1",
+        class_="fake",
+        href="/trac.cgi/fake/exists?version=1",
+    )
+    assert str(link) == str(html)
+
+
+def test_resource_missing_default_format(fake_context):
+    res = Resource("fake", "missing", version=1)
+    link = render_resource_link(fake_context, res)
+    html = tag.a(
+        "fake:missing",
+        class_="fake missing",
+        rel="nofollow",
+        href="/trac.cgi/fake/missing?version=1",
+    )
+    assert str(link) == str(html)
+
+
+def test_resource_missing_summary_format(fake_context):
+    res = Resource("fake", "missing", version=1)
+    link = render_resource_link(fake_context, res, "summary")
+    html = tag.a(
+        "fake:missing at version 1",
+        class_="fake missing",
+        rel="nofollow",
+        href="/trac.cgi/fake/missing?version=1",
+    )
+    assert str(link) == str(html)
+
+
+def test_resource_has_no_manager_default_format(fake_context):
+    res = Resource("unmanaged", "exists", version=1)
+    link = render_resource_link(fake_context, res)
+    html = tag.a(
+        "unmanaged:exists",
+        class_="unmanaged",
+        href="/trac.cgi/unmanaged/exists?version=1",
+    )
+    assert str(link) == str(html)
+
+
+def test_resource_has_no_manager_summary_format(fake_context):
+    res = Resource("unmanaged", "exists", version=1)
+    link = render_resource_link(fake_context, res, "summary")
+    html = tag.a(
+        "unmanaged:exists at version 1",
+        class_="unmanaged",
+        href="/trac.cgi/unmanaged/exists?version=1",
+    )
+    assert str(link) == str(html)

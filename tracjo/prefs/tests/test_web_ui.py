@@ -23,6 +23,7 @@ from tracjo.prefs.api import (
 )
 from tracjo.prefs.web_ui import PreferencesModule
 from tracjo.web.api import HTTPNotFound
+from tracjo.web.chrome import add_stylesheet
 from tracjo.web.testing import MockRequest
 
 pytestmark = pytest.mark.django_db
@@ -461,6 +462,25 @@ def test_child_panel_can_redirect(panel_providers, test_templates):
     child.render_preference_panel = lambda self, request, panel: redirect("/elsewhere")
     response = process_request(MockRequest(path_info="/prefs/panel1"), "panel1")
     assert response.url == "/elsewhere"
+
+
+def test_prefs_style_sheet_comes_after_those_of_the_panel():
+    # As in Trac, the module adds prefs.css once the panel is rendered.
+    class StyledPanel(Component, IPreferencePanelProvider):
+        def get_preference_panels(self, request):
+            yield "styled", "Styled"
+
+        def render_preference_panel(self, request, panel):
+            add_stylesheet(request, "common/css/panel.css")
+            return "prefs_general.html", {}
+
+    registry.enable_component(StyledPanel)
+    req = MockRequest(path_info="/prefs/styled")
+    process_request(req, "styled")
+    hrefs = [link["href"] for link in req.chrome["links"]["stylesheet"]]
+    assert hrefs.index("/chrome/common/css/panel.css") < hrefs.index(
+        "/chrome/common/css/prefs.css"
+    )
 
 
 def test_unknown_panel():

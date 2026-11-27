@@ -20,6 +20,6 @@ class AdminConfig(AppConfig):
         # Importing the modules registers their components.
         from tracjo.core import log  # noqa: F401
 
-        from . import web_ui  # noqa: F401
+        from . import console, web_ui  # noqa: F401
 
         request_started.connect(_setup_log, dispatch_uid="tracjo.admin.setup_log")

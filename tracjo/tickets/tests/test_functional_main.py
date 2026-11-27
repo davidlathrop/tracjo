@@ -22,8 +22,10 @@ Deviations from Trac's scenarios:
 
 - ``TestTicketManipulator`` enables a component defined by the test where
   Trac writes a plugin file and restarts the server.
-- ``RegressionTestTicket5497prep`` creates the component with the model,
-  where Trac uses the admin panel of the components (chunk 8).
+- ``RegressionTestTicket5497prep``, which creates the component that
+  ``RegressionTestTicket5497a`` to ``d`` use, through the admin panel of
+  the components, is played as a scenario of its own; the scenarios ``a`` to
+  ``d`` create the component with the model (`regression5497_component`).
 - ``tc.toggle_foldable``, ``tc.click`` and ``tc.move_to`` act on scripts
   only, and are left out.
 - Django writes ``'`` as ``&#x27;`` in HTML, where Trac writes ``&#39;``.
@@ -47,6 +49,7 @@ from tracjo.web.testing import (
     random_word,
 )
 
+from .roadmap_helpers import create_component
 from .web_ui_helpers import (
     FunctionalTester,
     internal_error,
@@ -753,9 +756,24 @@ def test_regression_ticket5394b(tester, tc):
     tc.find(options, re.S)
 
 
+def test_regression_ticket5497prep(tc):
+    """Test for regression of https://trac.edgewall.org/ticket/5497 prep
+    When the component is changed, the owner should update to the
+    default owner of the component.
+    If component is changed and the owner is changed (reassigned action
+    for open tickets in the basic workflow), the owner should be the
+    specified owner, not the owner of the component.
+    """
+    # The default owner for the component we're using for this testcase
+    # is 'user', and we'll manually assign to 'admin'.
+    create_component(tc, "regression5497", "user")
+    assert TicketComponent.fetch("regression5497").owner == "user"
+
+
 @pytest.fixture
 def regression5497_component():
-    """``RegressionTestTicket5497prep``: When the component is changed, the
+    """What ``RegressionTestTicket5497prep`` creates (see
+    `test_regression_ticket5497prep`): When the component is changed, the
     owner should update to the default owner of the component.
     If component is changed and the owner is changed (reassigned action
     for open tickets in the basic workflow), the owner should be the

@@ -373,6 +373,22 @@ def test_tickets_keep_their_ids_and_values(output):
     assert to_utimestamp(change.time) == 1704369600000000
 
 
+def test_ticket_changes_keep_the_order_trac_saved_them_in(output):
+    # Trac saved the status before the owner (not in alphabetical order),
+    # and the edit of the comment (_comment0) last; the timeline lists the
+    # fields of a change in the order they were saved.
+    changes = TicketChange.objects.filter(ticket_id=3).order_by("id")
+    assert [(to_utimestamp(c.time), c.field) for c in changes] == [
+        (1704369600000000, "status"),
+        (1704369600000000, "owner"),
+        (1704369600000000, "comment"),
+        (1704456000000000, "status"),
+        (1704456000000000, "resolution"),
+        (1704456000000000, "comment"),
+        (1704369600000000, "_comment0"),
+    ]
+
+
 def test_rows_of_deleted_tickets_are_kept(output):
     assert TicketChange.objects.filter(ticket_id=99).count() == 1
     assert TicketCustom.objects.get(ticket_id=99).value == "5"
@@ -771,7 +787,10 @@ def test_module_table_targets_exist(target):
 TRAC_COMPONENTS = [
     ("trac.about.AboutModule", "tracjo.web.about.AboutModule"),
     ("trac.admin.api.AdminCommandManager", None),
-    ("trac.admin.console.TracAdminHelpMacro", None),
+    (
+        "trac.admin.console.TracAdminHelpMacro",
+        "tracjo.admin.console.TracAdminHelpMacro",
+    ),
     ("trac.admin.web_ui.AdminModule", "tracjo.admin.web_ui.AdminModule"),
     ("trac.admin.web_ui.BasicsAdminPanel", "tracjo.admin.web_ui.BasicsAdminPanel"),
     ("trac.admin.web_ui.LoggingAdminPanel", "tracjo.admin.web_ui.LoggingAdminPanel"),
@@ -1116,7 +1135,7 @@ def test_every_trac_component_maps(trac_name, tracjo_name):
         ),
         ("trac.db.*", (None, "dropped")),
         ("trac.db.postgres_backend.*", (None, "dropped")),
-        ("trac.admin.console.*", (None, "dropped")),
+        ("trac.admin.console.*", ("tracjo.admin.console.*", "mapped")),
         ("trac.ticket.nosuchmodule", ("trac.ticket.nosuchmodule", "unknown")),
         ("tracopt.mimeview.php.*", ("tracopt.mimeview.php.*", "unknown")),
         ("tractags.*", ("tractags.*", "plugin")),

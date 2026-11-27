@@ -2335,6 +2335,32 @@ def test_get_period_names_jquery_ui():
     assert period_names("de") == {"am": ["vorm.", "AM"], "pm": ["nachm.", "PM"]}
 
 
+def test_get_hour_names_jquery_ui():
+    # The names that the time picker cannot read, which jquery-ui-i18n.js
+    # spells as the picker does before it reads a field.
+    def hour_names(lc_time):
+        return datefmt.get_hour_names_jquery_ui(make_request(lc_time))
+
+    assert hour_names(None) == {"noon": "noon", "midnight": "midnight"}
+    assert hour_names("en") == {"noon": "noon", "midnight": "midnight"}
+    # Formats without Django's "P" format write 12:00 and 0:00 as such.
+    assert hour_names("iso8601") == {}
+    assert hour_names("fr") == {}
+    assert hour_names("de") == {}
+
+
+def test_jquery_ui_i18n_spells_hour_names_for_the_time_picker():
+    from pathlib import Path
+
+    import tracjo.web
+
+    script = (
+        Path(tracjo.web.__file__).parent / "static/common/js/jquery-ui-i18n.js"
+    ).read_text()
+    assert "jquery_ui.hour_names" in script
+    assert "beforeShow: function(input)" in script
+
+
 def test_is_24_hours():
     assert datefmt.is_24_hours("iso8601") is True
     assert datefmt.is_24_hours(None) is False

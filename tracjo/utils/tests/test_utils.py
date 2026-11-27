@@ -1,3 +1,13 @@
+"""Tests of `tracjo.utils` (``trac/util/tests/__init__.py`` and the doctests
+of ``trac.util``).
+
+``trac/util/tests/concurrency.py`` has no counterpart: Tracjo does not port
+``trac.util.concurrency``, whose ``ThreadLocal`` (a ``threading.local`` with
+default values) holds Trac's per-thread database transactions, cache
+metadata and active translations, which Django's database layer and
+translations keep per thread themselves.
+"""
+
 import datetime
 import doctest
 import importlib
@@ -401,6 +411,27 @@ def test_get_pkginfo_django():
     assert pkginfo["name"] == "Django"
     assert pkginfo["home_page"].startswith("https://")
     assert util.get_pkginfo(django.utils.html) == pkginfo
+
+
+@pytest.mark.parametrize(
+    ("package", "submodule"),
+    [
+        # Tracjo's optional dependencies, where Trac's tests take Babel,
+        # PyMySQL and psycopg2 (test_get_pkginfo_babel, _pymysql, _psycopg2)
+        ("pygments", "pygments.lexers"),
+        ("docutils", "docutils.core"),
+        ("textile", "textile.core"),
+        ("psycopg", "psycopg.errors"),
+        # the name of the distribution, mysqlclient, is not that of the package
+        ("MySQLdb", "MySQLdb.cursors"),
+    ],
+)
+def test_get_pkginfo_optional_dependency(package, submodule):
+    module = pytest.importorskip(package)
+    importlib.import_module(submodule)
+    pkginfo = util.get_pkginfo(module)
+    assert pkginfo != {}
+    assert pkginfo == util.get_pkginfo(sys.modules[submodule])
 
 
 def test_get_pkginfo_distribution():

@@ -27,10 +27,16 @@ class CoreConfig(AppConfig):
     verbose_name = "Tracjo core"
 
     def ready(self):
+        from django.db.models import Field
+
         # Importing these modules registers the core components.
         from . import env, project, resource, sysinfo  # noqa: F401
         from .loader import load_components
+        from .lookups import StartsWith
         from .models import ConfigOption
+
+        # Trac's prefix matching is case-sensitive, on SQLite too.
+        Field.register_lookup(StartsWith)
 
         for signal in (post_save, post_delete):
             signal.connect(

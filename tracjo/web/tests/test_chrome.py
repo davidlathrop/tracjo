@@ -1,6 +1,19 @@
+"""The chrome: what pages add to their head, navigation, authors and
+dates (``trac/web/tests/chrome.py``).
+
+Trac's ``Chrome`` also loads and renders the templates, with Jinja2;
+Tracjo's views return Django's ``TemplateResponse`` and leave both to
+Django's template engine, whose cached loader keeps the loaded templates.
+The tests of ``ChromeTemplateRenderingTestCase`` that call
+``Chrome.load_template``, ``render_template_string`` and
+``render_template`` are therefore not ported; what scripts added while a
+page renders become is checked in ``test_views.py``.
+"""
+
 from datetime import timedelta
 
 import pytest
+from django.utils.functional import lazy
 
 from tracjo.accounts.models import User
 from tracjo.contrib.perm.testing import enable_authz_permpolicy
@@ -10,7 +23,7 @@ from tracjo.core.resource import Resource
 from tracjo.core.signals import environment_created
 from tracjo.perm.api import IPermissionRequestor, PermissionSystem
 from tracjo.utils.datefmt import datetime_now, utc
-from tracjo.utils.html import tag
+from tracjo.utils.html import Fragment, tag
 from tracjo.web.api import INavigationContributor, IRequestHandler
 from tracjo.web.chrome import (
     Chrome,
@@ -291,6 +304,16 @@ def test_icon_links():
     assert icon["mimetype"] in ("image/x-icon", "image/vnd.microsoft.icon")
 
 
+def test_icon_link_comes_before_the_links_of_the_handler():
+    # Trac links the icon when it prepares the chrome, so the <link> comes
+    # before those that the handler adds.
+    request = MockRequest()
+    add_link(request, "alternate", "/wiki/WikiStart?format=txt", "Plain Text")
+    rels = list(request.chrome["links"])
+    assert rels.index("stylesheet") < rels.index("icon") < rels.index("alternate")
+    assert request.chrome["icon"]["src"] == "/chrome/common/trac.ico"
+
+
 def test_accesskey_and_auth_link():
     request = MockRequest()
     assert accesskey(request, "f") is None
@@ -326,6 +349,121 @@ def test_cc_list():
     ]
     assert chrome.cc_list("") == []
     assert chrome.cc_list(None) == []
+
+
+def test_cc_list_is_empty():
+    """Empty list is returned when input is `None` or empty."""
+    chrome = Chrome()
+    assert chrome.cc_list(None) == []
+    assert chrome.cc_list("") == []
+    assert chrome.cc_list([]) == []
+
+
+# -- the date and time pickers (Chrome.add_jquery_ui)
+
+
+def _get_jquery_ui_script_data(lc_time):
+    req = MockRequest(language="en_US", lc_time=lc_time)
+    Chrome().add_jquery_ui(req)
+    return req.chrome["script_data"]["jquery_ui"]
+
+
+def test_add_jquery_ui_is_iso8601():
+    data = _get_jquery_ui_script_data("iso8601")
+    assert {"value": -60, "label": "-01:00"} in data["timezone_list"]
+    assert {"value": 0, "label": "+00:00"} in data["timezone_list"]
+    assert {"value": 60, "label": "+01:00"} in data["timezone_list"]
+
+
+def test_add_jquery_ui_default_format():
+    data = _get_jquery_ui_script_data(None)
+    assert data["timezone_list"] is None
+
+
+def test_add_jquery_ui_first_week_day():
+    def first_week_day(locale, lc_time, languages):
+        """The first day of the week for a user whose language is
+        `locale`, with the date format `lc_time` (``'iso8601'`` or that of
+        the language) and a browser asking for `languages`."""
+        headers = {"accept-language": ",".join(languages)} if languages else None
+        req = MockRequest(language=locale, lc_time=lc_time, headers=headers)
+        Chrome().add_jquery_ui(req)
+        return req.chrome["script_data"]["jquery_ui"]["first_week_day"]
+
+    assert first_week_day(None, None, None) == 0
+    assert first_week_day(None, "iso8601", None) == 1
+    assert first_week_day("en_US", None, []) == 0
+    assert first_week_day("en_US", "iso8601", []) == 1
+    assert first_week_day("ja", None, []) == 0
+    assert first_week_day("ja", None, ["ja", "ja-jp"]) == 0
+    assert first_week_day("de", None, []) == 1
+    assert first_week_day("de", None, ["de", "de-de"]) == 1
+    assert first_week_day("fr", None, []) == 1
+    assert first_week_day("fr", None, ["fr", "fr-fr"]) == 1
+    assert first_week_day("fr", None, ["fr", "fr-ca"]) == 0
+    # invalid locale identifier (#12408)
+    assert first_week_day("fr", None, ["fr", "fr-"]) == 1
+    assert first_week_day("fr", None, ["fr", "fr-", "fr-ca"]) == 0
+
+
+def test_add_jquery_ui_timezone_list_has_default_timezone():
+    chrome = Chrome()
+
+    def verify_tzprops(lc_time, tz, tz_default, tz_label):
+        req = MockRequest(language="en_US", lc_time=lc_time, tz=tz)
+        chrome.add_jquery_ui(req)
+        data = req.chrome["script_data"]["jquery_ui"]
+        assert data["default_timezone"] == tz_default
+        if tz_label is not None:
+            assert {"value": tz_default, "label": tz_label} in data["timezone_list"]
+
+    verify_tzprops("iso8601", "UTC", 0, "+00:00")
+    verify_tzprops(None, "UTC", 0, None)
+    verify_tzprops("iso8601", "GMT -7:00", -420, "-07:00")
+    verify_tzprops(None, "GMT -7:00", -420, None)
+    verify_tzprops("iso8601", "GMT +4:00", 240, "+04:00")
+    verify_tzprops(None, "GMT +4:00", 240, None)
+    # must use timezones which does not use DST
+    verify_tzprops("iso8601", "Pacific/Guam", 600, "+10:00")
+    verify_tzprops(None, "Pacific/Guam", 600, None)
+    verify_tzprops("iso8601", "Africa/Monrovia", 0, "+00:00")
+    verify_tzprops(None, "Africa/Monrovia", 0, None)
+    verify_tzprops("iso8601", "America/Panama", -300, "-05:00")
+    verify_tzprops(None, "America/Panama", -300, None)
+
+
+# -- static resources (Trac's ChromeTestCase2): Django's static files views
+#    serve them, the directories of `[inherit] htdocs_dir` (/chrome/shared/)
+#    and of the environment's htdocs (/chrome/site/) being STATICFILES_DIRS.
+
+
+def test_malicious_filename_raises(client, settings, tmp_path):
+    (tmp_path / "htdocs").mkdir()
+    (tmp_path / "conf").mkdir()
+    (tmp_path / "conf" / "trac.ini").write_text("[trac]\nsecret = yes\n")
+    settings.STATICFILES_DIRS = [("site", tmp_path / "htdocs")]
+    for path in ("/chrome/site/../conf/trac.ini", "/chrome/site/../../conf/trac.ini"):
+        response = client.get(path)
+        assert response.status_code in (400, 404)  # Trac: TracError
+        assert b"secret" not in response.content
+
+
+def test_empty_shared_htdocs_dir_raises_file_not_found(client, settings):
+    assert not any(
+        isinstance(entry, tuple) and entry[0] == "shared"
+        for entry in settings.STATICFILES_DIRS
+    )
+    assert client.get("/chrome/shared/trac_logo.png").status_code == 404
+
+
+def test_shared_htdocs_dir_file_is_found(client, settings, tmp_path):
+    shared_htdocs_dir = tmp_path / "chrome" / "shared"
+    shared_htdocs_dir.mkdir(parents=True)
+    (shared_htdocs_dir / "trac_logo.png").write_bytes(b"PNG")
+    settings.STATICFILES_DIRS = [("shared", shared_htdocs_dir)]
+    response = client.get("/chrome/shared/trac_logo.png")
+    assert response.status_code == 200
+    assert b"".join(response.streaming_content) == b"PNG"
 
 
 def test_permission_requestor():
@@ -532,6 +670,56 @@ def test_active_highlighting_of_configured_items(contributors):
     assert find(items["mainnav"], "google")["active"] is False
 
 
+def test_active_highlighting(contributors):
+    """The navigation item matching the path is highlighted as active."""
+    config.set("mainnav", "test4", "enabled")
+    config.set("mainnav", "test4.href", "/test/3/1")
+    handler = contributors[2]()
+
+    def mainnav(path_info):
+        items = nav(MockRequest(path_info=path_info), handler)["mainnav"]
+        return [item for item in items if item["name"].startswith("test")]
+
+    items = mainnav("/test/3")
+    assert len(items) == 2
+    assert str(items[0]["name"]) == "test3"
+    assert items[0]["active"] is True
+    assert str(items[1]["name"]) == "test4"
+    assert items[1]["active"] is False
+
+    items = mainnav("/test/3/1")
+    assert len(items) == 2
+    assert str(items[0]["name"]) == "test3"
+    assert items[0]["active"] is False
+    assert str(items[1]["name"]) == "test4"
+    assert items[1]["active"] is True
+
+
+def test_lazyproxy_items():
+    """Lazy labels (Babel's ``LazyProxy`` in Trac, Django's lazy objects
+    here) are navigation items like the others."""
+
+    class TestNavigationContributor1(Component, INavigationContributor):
+        def get_active_navigation_item(self, request):
+            return None
+
+        def get_navigation_items(self, request):
+            yield "metanav", "test1", lazy(lambda: "Test 1", str)()
+            yield "metanav", "test2", lazy(tag, Fragment)("Test ", tag.b("2"))
+
+    registry.enable_component(TestNavigationContributor1)
+    metanav = [
+        item
+        for item in nav(MockRequest())["metanav"]
+        if item["name"].startswith("test")
+    ]
+    assert metanav[0] == {"name": "test1", "label": "Test 1", "active": False}
+    assert metanav[1]["name"] == "test2"
+    assert str(metanav[1]["label"]) == "Test <b>2</b>"
+    assert metanav[1]["active"] is False
+    assert len(metanav) == 2
+
+
 def test_failing_contributor_is_skipped_with_a_warning(contributors):
     class Broken(Component, INavigationContributor):
         def get_navigation_items(self, request):
@@ -710,6 +898,114 @@ def test_authorinfo_short(users):
     assert str(users.authorinfo_short("jim")) == '<span class="trac-author">jim</span>'
     assert str(users.authorinfo_short(None)) == (
         '<span class="trac-author-none">(none)</span>'
+    )
+
+
+def test_format_emails_actor_has_email_view(authz_users):
+    req = MockRequest(authname="user1")
+    context = web_context(req)
+    format_emails = authz_users.format_emails
+    to_format = "user1@example.org, user2; user3@example.org"
+
+    assert format_emails(context, to_format) == (
+        "user1@example.org, user2, user3@example.org"
+    )
+
+
+def test_format_emails_actor_no_email_view(authz_users):
+    req = MockRequest(authname="user2")
+    context = web_context(req)
+    format_emails = authz_users.format_emails
+    to_format = "user1@example.org, user2; user3@example.org"
+
+    assert format_emails(context, to_format) == "user1@…, user2, user3@…"
+
+
+# Trac's AuthorInfoTestCase (whose tests have the names of those of
+# FormatAuthorTestCase)
+
+
+def test_author_info_subject_is_anonymous(authz_users):
+    chrome = authz_users
+    req = MockRequest()
+    assert str(chrome.authorinfo(req, "anonymous")) == (
+        '<span class="trac-author-anonymous">anonymous</span>'
+    )
+    assert str(chrome.authorinfo_short("anonymous")) == (
+        '<span class="trac-author-anonymous">anonymous</span>'
+    )
+
+
+def test_author_info_subject_is_none(authz_users):
+    chrome = authz_users
+    req = MockRequest()
+    assert str(chrome.authorinfo(req, "(none)")) == (
+        '<span class="trac-author">(none)</span>'
+    )
+    assert str(chrome.authorinfo(req, None)) == (
+        '<span class="trac-author-none">(none)</span>'
+    )
+    assert str(chrome.authorinfo(req, "")) == (
+        '<span class="trac-author-none">(none)</span>'
+    )
+    assert str(chrome.authorinfo_short("(none)")) == (
+        '<span class="trac-author">(none)</span>'
+    )
+    assert str(chrome.authorinfo_short(None)) == (
+        '<span class="trac-author-none">(none)</span>'
+    )
+    assert str(chrome.authorinfo_short("")) == (
+        '<span class="trac-author-none">(none)</span>'
+    )
+
+
+def test_author_info_actor_has_email_view(authz_users):
+    chrome = authz_users
+    req = MockRequest(authname="user1")
+    assert str(chrome.authorinfo(req, "user@domain.com")) == (
+        '<span class="trac-author">user@domain.com</span>'
+    )
+    assert str(chrome.authorinfo(req, "User One <user@example.org>")) == (
+        '<span class="trac-author">User One &lt;user@example.org&gt;</span>'
+    )
+    assert str(chrome.authorinfo_short("User One <user@example.org>")) == (
+        '<span class="trac-author">user</span>'
+    )
+    assert str(chrome.authorinfo_short("user@example.org")) == (
+        '<span class="trac-author">user</span>'
+    )
+
+
+def test_author_info_actor_no_email_view(authz_users):
+    req = MockRequest(authname="user2")
+    authorinfo = authz_users.authorinfo
+    assert str(authorinfo(req, "user@domain.com")) == (
+        '<span class="trac-author">user@…</span>'
+    )
+    assert str(authorinfo(req, "User One <user@domain.com>")) == (
+        '<span class="trac-author">User One &lt;user@…&gt;</span>'
+    )
+
+
+def test_author_info_actor_no_email_view_show_email_addresses(authz_users):
+    config.set("trac", "show_email_addresses", True)
+    req = MockRequest(authname="user2")
+    authorinfo = authz_users.authorinfo
+    assert str(authorinfo(req, "user@domain.com")) == (
+        '<span class="trac-author">user@domain.com</span>'
+    )
+    assert str(authorinfo(req, "User One <user@domain.com>")) == (
+        '<span class="trac-author">User One &lt;user@domain.com&gt;</span>'
+    )
+
+
+def test_author_info_actor_no_email_view_no_req(authz_users):
+    authorinfo = authz_users.authorinfo
+    assert str(authorinfo(None, "user@domain.com")) == (
+        '<span class="trac-author">user@…</span>'
+    )
+    assert str(authorinfo(None, "User One <user@domain.com>")) == (
+        '<span class="trac-author">User One &lt;user@…&gt;</span>'
     )
 
 

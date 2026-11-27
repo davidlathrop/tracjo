@@ -1,5 +1,7 @@
 import io
+import os
 import re
+import socket
 import textwrap
 from pathlib import Path
 
@@ -167,6 +169,41 @@ def test_to_unicode_from_exception_using_unicode_args():
         raise ValueError(f"{u} is not a number.")
     except ValueError as e:
         assert to_unicode(e) == "\ub144 is not a number."
+
+
+@pytest.mark.skipif(os.name != "nt", reason="For OSError on Windows")
+def test_to_unicode_from_windows_error():
+    try:
+        os.stat(r"non\existent\file.txt")
+    except OSError as e:
+        uc = to_unicode(e)
+        assert isinstance(uc, str), uc
+        assert isinstance(e.strerror, str)
+        assert r": 'non\existent\file.txt'" in uc
+
+
+@pytest.mark.skipif(os.name != "nt", reason="For OSError on Windows")
+def test_to_unicode_from_windows_error_with_unicode_path():
+    try:
+        os.stat(r"nön\existént\file.txt")
+    except OSError as e:
+        uc = to_unicode(e)
+        assert isinstance(uc, str), uc
+        assert isinstance(e.strerror, str)
+        assert r": 'nön\existént\file.txt'" in uc
+
+
+@pytest.mark.skipif(os.name != "nt", reason="For OSError on Windows")
+def test_to_unicode_from_socket_error():
+    for res in socket.getaddrinfo("127.0.0.1", 65536, 0, socket.SOCK_STREAM):
+        af, socktype, proto, _canonname, sa = res
+        with socket.socket(af, socktype, proto) as s:
+            try:
+                s.connect(sa)
+            except OSError as e:
+                uc = to_unicode(e)
+                assert isinstance(uc, str), uc
+                assert isinstance(e.strerror, str)
 
 
 def test_expandtabs_empty():

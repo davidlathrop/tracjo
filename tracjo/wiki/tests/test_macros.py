@@ -1400,7 +1400,11 @@ def test_macrolist_macro_lists_the_macros_of_the_wiki(mock_context):
 
     # the macros with a name starting with the argument
     html = format_to_html(mock_context, "[[MacroList(Trac)]]")
-    assert re.findall(r'<h3 id="([^"]+)-macro">', html) == ["TracGuideToc", "TracIni"]
+    assert re.findall(r'<h3 id="([^"]+)-macro">', html) == [
+        "TracAdminHelp",
+        "TracGuideToc",
+        "TracIni",
+    ]
 
 
 def test_macrolist_macro_with_aliases_and_errors(context):

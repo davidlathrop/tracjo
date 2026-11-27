@@ -1,9 +1,17 @@
 """The interactive console of ``tracjo-admin`` (``TracadminTestCase`` and
-``TracAdminNoEnvTestCase`` of ``trac/admin/tests/console.py``) and the
-``tracjo-admin`` entry point.
+``TracAdminNoEnvTestCase`` of ``trac/admin/tests/console.py``), the
+``tracjo-admin`` entry point and the ``[[TracAdminHelp]]`` macro
+(``TracAdminHelpMacroTestCase``; the macro's own tests are in
+``tracjo/admin/tests/test_console.py``).
 
 `execute` runs a line the way Trac's tests run ``trac-admin``: through
 ``onecmd``, the standard output and error going to the same buffer.
+
+Not ported: ``TracAdminNoEnvTestCase.test_help``, which checks that
+``trac-admin`` without an environment offers only ``help`` and
+``initenv``. There is no such mode: ``tracjo-admin console`` always works
+on the environment of the settings (``TRACJO_ENV_DIR``), one per
+deployment, and lists all its commands.
 """
 
 import io
@@ -19,10 +27,12 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 
 import tracjo
+from tracjo.admin.console import TracAdminHelpMacro
 from tracjo.core.management import console as console_module
-from tracjo.core.management.base import TracAdminCommand
+from tracjo.core.management.base import AdminCommand, TracAdminCommand
 from tracjo.core.management.console import TracjoAdmin, get_console_commands
 from tracjo.tickets import models as ticket_models
+from tracjo.wiki.formatter import MacroError
 
 pytestmark = pytest.mark.django_db
 
@@ -656,6 +666,31 @@ def test_entry_point_console_help(tmp_path):
     assert "wiki upgrade           Upgrade default wiki pages" in proc.stdout
 
 
+def test_run_help_with_arguments():
+    """``tracjo-admin console help`` (Trac's ``trac-admin help``), and with
+    an argument holding a quote."""
+    out = io.StringIO()
+    call_command("console", "help", stdout=out, stderr=out)
+    assert "Usage: tracjo-admin console" in out.getvalue()
+    out = io.StringIO()
+    call_command("console", "help", "foo'bar", stdout=out, stderr=out)
+    assert "No closing quotation" not in out.getvalue()
+    assert "No documentation found for 'foo'bar'" in out.getvalue()
+
+
+def test_run_cmd_with_env_path(tmp_path):
+    """The same through the entry point, the environment path
+    (``TRACJO_ENV_DIR``) naming no environment (Trac's ``trac-admin
+    notfound-tracenv help``)."""
+    env_dir = tmp_path / "notfound-tracenv"
+    proc = _run_entry_point(["console", "help"], env_dir)
+    assert "Usage: tracjo-admin console" in proc.stdout
+    proc = _run_entry_point(["console", "help", "foo'bar"], env_dir)
+    output = proc.stdout + proc.stderr
+    assert "No closing quotation" not in output
+    assert "No documentation found for 'foo'bar'" in output
+
+
 def test_entry_point_console_exit_status(tmp_path):
     proc = _run_entry_point(["console", "nosuch"], tmp_path)
     assert proc.returncode == 2
@@ -695,3 +730,37 @@ def test_entry_point_applies_logging_options(tmp_path):
     assert proc.returncode == 0, proc.stderr
     assert proc.stdout == "file\n"
     assert "environment startup" in log_file.read_text()
+
+
+# -- the [[TracAdminHelp]] macro (Trac's TracAdminHelpMacroTestCase)
+
+
+@pytest.fixture
+def unicode_help_command(monkeypatch):
+    """A command whose help has non-ASCII characters, offered by the
+    console."""
+
+    class Command(AdminCommand):
+        command_name = "unicode-help"
+        doc = "Hélp text with unicöde charàcters"
+
+    load_command = TracjoAdmin.load_command
+
+    def load(self, name):
+        return Command() if name == "unicode-help" else load_command(self, name)
+
+    monkeypatch.setattr(TracjoAdmin, "load_command", load)
+    return Command
+
+
+def test_unicode_help(unicode_help_command):
+    macro = TracAdminHelpMacro()
+    text = str(macro.expand_macro(None, None, "unicode-help"))
+    assert unicode_help_command.doc in text
+
+
+def test_invalid_command():
+    macro = TracAdminHelpMacro()
+    with pytest.raises(MacroError) as excinfo:
+        macro.expand_macro(None, None, "copystatic")
+    assert str(excinfo.value) == 'Unknown trac-admin command "copystatic"'

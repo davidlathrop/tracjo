@@ -3,9 +3,10 @@ handler: preparing the request, applying the request filters and turning
 Trac's exceptions into error pages."""
 
 import logging
+from pprint import pformat
 from zoneinfo import ZoneInfo
 
-from django.http import Http404, HttpResponsePermanentRedirect
+from django.http import Http404, HttpResponse, HttpResponsePermanentRedirect
 from django.urls import Resolver404, get_script_prefix, resolve
 from django.utils import timezone, translation
 from django.utils.functional import SimpleLazyObject
@@ -14,6 +15,7 @@ from tracjo.core.components import registry
 from tracjo.core.exceptions import TracError
 from tracjo.core.href import Href
 from tracjo.core.project import project
+from tracjo.utils.text import unicode_quote
 
 from .api import HTTPNotFound, RequestArgs, TracNotImplementedError, handler_of
 from .chrome import Chrome
@@ -22,6 +24,14 @@ from .main import RequestDispatcher
 __all__ = ["TracRequestMiddleware"]
 
 log = logging.getLogger(__name__)
+
+
+class _TextResponse(HttpResponse):
+    """A response replacing a template response in template response
+    middleware, which Django then renders."""
+
+    def render(self):
+        return self
 
 
 class TracRequestMiddleware:
@@ -142,16 +152,27 @@ class TracRequestMiddleware:
         return None
 
     def process_template_response(self, request, response):
-        """Let the request filters adjust the template and its data."""
+        """Let the request filters adjust the template and its data.
+
+        With ``?hdfdump=1``, administrators get the template data as text
+        instead of the page (Trac's debugging helper).
+        """
         dispatcher = RequestDispatcher()
-        if not dispatcher.filters:
-            return response
         metadata = {"content_type": response.headers.get("Content-Type")}
-        template, data, _metadata = dispatcher.post_process_request(
-            request, response.template_name, response.context_data, metadata
-        )
-        response.template_name = template
-        response.context_data = data
+        if dispatcher.filters:
+            template, data, metadata = dispatcher.post_process_request(
+                request, response.template_name, response.context_data, metadata
+            )
+            response.template_name = template
+            response.context_data = data
+        if "hdfdump" in request.args:
+            request.perm.require("TRAC_ADMIN")
+            dump = {
+                "template": response.template_name,
+                "metadata": metadata,
+                "data": response.context_data,
+            }
+            return _TextResponse(pformat(dump), content_type="text/plain;charset=utf-8")
         return response
 
     def process_exception(self, request, exception):
@@ -177,10 +198,10 @@ class TracRequestMiddleware:
 
     @staticmethod
     def redirect_trailing_slash(request):
-        """Trac's URLs have no trailing slash: redirect ``/wiki/`` to
-        ``/wiki`` when only the latter exists. As in Trac, this is for URLs
-        that no handler serves: a 404 of a page that exists (a missing file
-        of the repository browser) is left alone."""
+        """Trac's URLs have no trailing slash: as Trac does, redirect a URL
+        ending with a slash that no page serves to the URL without it
+        (``/wiki/`` to ``/wiki``). A 404 of a page that does serve the URL
+        (a missing file of the repository browser) is left alone."""
         path = request.path_info
         if not path.endswith("/") or path == "/":
             return None
@@ -190,12 +211,8 @@ class TracRequestMiddleware:
             pass
         else:
             return None
-        target = path.rstrip("/")
-        try:
-            resolve(target or "/")
-        except Resolver404:
-            return None
-        url = request.href + target
+        # The path quoted again, as Trac does (unicode_quote).
+        url = request.href.base + unicode_quote(path.rstrip("/"))
         query = request.META.get("QUERY_STRING")
         if query:
             url += "?" + query

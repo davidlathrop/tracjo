@@ -10,6 +10,22 @@ from tracjo.core.href import site_href
 __all__ = ["LoginView", "LogoutView"]
 
 
+def _referer_argument(view):
+    """Return the page named by Trac's ``referer`` argument
+    (``/login?referer=/timeline?format=rss``, the links Trac makes for
+    feed readers), if it belongs to this site. Tracjo's own links name it
+    ``next``, as Django does; Trac's keep working."""
+    request = view.request
+    url = request.POST.get("referer", request.GET.get("referer"))
+    if url and url_has_allowed_host_and_scheme(
+        url,
+        allowed_hosts=view.get_success_url_allowed_hosts(),
+        require_https=request.is_secure(),
+    ):
+        return url
+    return None
+
+
 def _referer(request):
     """Return the page the user came from, if it belongs to this site and
     is not the login or logout page itself."""
@@ -38,7 +54,12 @@ class LoginView(auth_views.LoginView):
     redirect_authenticated_user = True
 
     def get_redirect_url(self):
-        return super().get_redirect_url() or _referer(self.request) or ""
+        return (
+            super().get_redirect_url()
+            or _referer_argument(self)
+            or _referer(self.request)
+            or ""
+        )
 
     def get_default_redirect_url(self):
         return site_href()()
@@ -59,7 +80,12 @@ class LogoutView(auth_views.LogoutView):
         return super().get_success_url()
 
     def get_redirect_url(self):
-        return super().get_redirect_url() or _referer(self.request) or ""
+        return (
+            super().get_redirect_url()
+            or _referer_argument(self)
+            or _referer(self.request)
+            or ""
+        )
 
     def get_default_redirect_url(self):
         return site_href()()

@@ -2389,6 +2389,9 @@ def _ticket_changes_by_priority(start, stop):
     """The changes of the tickets made between `start` and `stop`, in the
     order of Trac's timeline query: by time, then by the priority of the
     ticket (the tickets without a known priority last), then by ticket.
+    Trac's query leaves the fields of a change in the order the database
+    returns them, which is the order in which they were saved: so are
+    they here, and the timeline lists the changed fields in that order.
 
     Each row is ``(ticket id, time, author, ticket type, summary,
     component, field, old value, new value)``.
@@ -2396,7 +2399,7 @@ def _ticket_changes_by_priority(start, stop):
     values = dict(model.Priority.objects.values_list("name", "value"))
     rows = (
         model.TicketChange.objects.filter(time__gte=start, time__lte=stop)
-        .order_by("time", "ticket_id", "field")
+        .order_by("time", "ticket_id", "id")
         .values_list(
             "ticket_id",
             "time",

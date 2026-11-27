@@ -30,6 +30,7 @@ from tracjo.utils.html import (
     unescape,
     xml,
 )
+from tracjo.utils.translation import tgettext
 
 
 def test_doctests():
@@ -57,6 +58,19 @@ def test_escape_laxyproxy_string():
     lazyproxy = format_lazy(gettext_lazy("Back to {parent}"), parent="a&b<c>d\"e'f")
     assert escape(lazyproxy) == "Back to a&amp;b&lt;c&gt;d&#34;e'f"
     assert escape(lazyproxy, quotes=False) == "Back to a&amp;b&lt;c&gt;d\"e'f"
+
+
+def test_escape_laxyproxy_fragment():
+    # Tracjo's tgettext returns the fragment at once, Trac's a lazy proxy
+    lazyproxy = tgettext(
+        "Back to %(parent)s", parent=tag.a("a&b<c>d\"e'f", href="/a&b<c>d\"e'f")
+    )
+    assert escape(lazyproxy) == Markup(
+        'Back to <a href="/a&amp;b&lt;c&gt;d&#34;e\'f">a&amp;b&lt;c&gt;d"e\'f</a>'
+    )
+    assert escape(lazyproxy, quotes=False) == Markup(
+        'Back to <a href="/a&amp;b&lt;c&gt;d&#34;e\'f">a&amp;b&lt;c&gt;d"e\'f</a>'
+    )
 
 
 def test_escape_returns_safe_strings():
@@ -813,6 +827,24 @@ def test_find_element_with_tag():
     assert find_element(frag, tag="textarea") is None
 
 
+def test_find_laxyproxy_element_with_tag():
+    lazyproxy = tgettext(
+        "Text with a %(a)s and some %(b)s",
+        a=tag.a("link", href="http://www.edgewall.org"),
+        b=tag.strong("strong text"),
+    )
+    assert find_element(lazyproxy, tag="a") is not None
+    assert (
+        str(find_element(lazyproxy, tag="a"))
+        == '<a href="http://www.edgewall.org">link</a>'
+    )
+    result = find_element(lazyproxy, tag="strong")
+    assert result is not None
+    assert str(result) == "<strong>strong text</strong>"
+    assert find_element(lazyproxy, tag="input") is None
+    assert find_element(lazyproxy, tag="textarea") is None
+
+
 def test_find_element_with_attribute_or_class():
     frag = tag.div(tag.p(class_="a b"), tag.span(id="x"))
     assert find_element(frag, cls="b").tag == "p"
@@ -907,6 +939,13 @@ def test_plaintext_laxyproxy_string():
     assert plaintext(lazyproxy) == "Back to &<>\"'"
 
 
+def test_plaintext_laxyproxy_fragment():
+    lazyproxy = tgettext(
+        "Back to %(parent)s", parent=tag.span("&amp;&lt;&gt;&#34;&#39;")
+    )
+    assert plaintext(lazyproxy) == "Back to &amp;&lt;&gt;&#34;&#39;"
+
+
 def test_plaintext_keeplinebreaks():
     assert plaintext(tag("a\nb")) == "a\nb"
     assert plaintext(tag("a\nb"), keeplinebreaks=False) == "a b"
@@ -999,6 +1038,29 @@ def test_to_fragment_tracerror_with_gettext():
     rv = to_fragment(e)
     assert type(rv) is Fragment
     assert str(rv) == "0 &lt;bytes&gt;"
+
+
+def test_to_fragment_tgettext():
+    rv = to_fragment(
+        tgettext(
+            "Back to %(parent)s",
+            parent=tag.a("WikiStart", href="http://localhost/"),
+        )
+    )
+    assert type(rv) is Fragment
+    assert str(rv) == 'Back to <a href="http://localhost/">WikiStart</a>'
+
+
+def test_to_fragment_tracerror_with_tgettext():
+    e = TracError(
+        tgettext(
+            "Back to %(parent)s",
+            parent=tag.a("WikiStart", href="http://localhost/"),
+        )
+    )
+    rv = to_fragment(e)
+    assert type(rv) is Fragment
+    assert str(rv) == 'Back to <a href="http://localhost/">WikiStart</a>'
 
 
 def _ioerror(filename):

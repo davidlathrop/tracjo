@@ -269,6 +269,20 @@ def test_render_view(env):
     )
 
 
+@pytest.mark.parametrize("report_id", ["-1", "1"])
+def test_rss_is_sent_with_its_charset(env, report_id):
+    # Trac's Request.send adds the charset to the type of the feeds of the
+    # report list and of a report.
+    req = make_request(
+        method="GET", args={"action": "view", "id": report_id, "format": "rss"}
+    )
+
+    response = ReportModule().process_request(req)
+
+    assert response["Content-Type"] == "application/rss+xml;charset=utf-8"
+    assert response.template_name in ("report.rss", "report_list.rss")
+
+
 def test_render_empty_report(env):
     """Empty report raises a TracError."""
     rid = _insert_report("Empty report", "", "")

@@ -24,8 +24,9 @@ class Command(BaseCommand):
         parser.add_argument(
             "--no-default-data",
             action="store_true",
-            help="Don't insert the sample components, milestones, versions, "
-            "reports and wiki pages",
+            help="Don't insert the sample components, milestones, versions "
+            "and reports (the default wiki pages are installed all the same, "
+            "as in Trac)",
         )
 
     def handle(self, project_name=None, no_default_data=False, **options):

@@ -104,6 +104,45 @@ def crash(request):
     raise RuntimeError("boom")
 
 
+def base_url(request):
+    return HttpResponse(request.abs_href())
+
+
+def template_data(request):
+    return TemplateResponse(request, "test_page.html", {"name": "value"})
+
+
+def xss_protection(request):
+    # What Trac's ``req.send`` does for a POST answered with HTML.
+    response = HttpResponse("content")
+    if request.method == "POST":
+        response["X-XSS-Protection"] = "0"
+    return response
+
+
+def raise_exception(request):
+    """Raise the exception named by the ``type`` argument (Trac's
+    ``RaiseExceptionHandler`` and the handlers of its dispatcher tests)."""
+    from tracjo.perm.api import PermissionDenied
+    from tracjo.utils.html import tag
+
+    message = "Raised in process_request"
+    exceptions = {
+        "tracerror": lambda: TracError("The TracError message"),
+        "permission": lambda: PermissionDenied(message),
+        "resource": lambda: ResourceNotFound(message),
+        "trac": lambda: TracError(message),
+        "notimplemented": lambda: NotImplementedError(message),
+        "tracerror-string": lambda: TracError("the message"),
+        "tracerror-fragment": lambda: TracError(tag(tag.b("the message"))),
+        "exception-string": lambda: Exception("the message"),
+        "exception-fragment": lambda: Exception(tag(tag.b("the message"))),
+        "fragment-unicode": lambda: Exception(tag.b("thé méssägé")),
+    }
+    factory = exceptions.get(request.args.get("type"))
+    raise factory() if factory else Exception("The Exception message")
+
+
 # Django looks for the error handlers in the root URLconf only.
 from tracjo.conf.urls import (  # noqa: E402, F401
     handler400,
@@ -128,5 +167,9 @@ urlpatterns = [
     path("suspicious", suspicious),
     path("not-implemented", not_implemented),
     path("crash", crash),
+    path("base-url", base_url),
+    path("template-data", template_data),
+    path("xss-protection", xss_protection),
+    path("raise-exception", raise_exception),
     path("", include("tracjo.conf.urls")),
 ]

@@ -1,6 +1,16 @@
 """Trac's translations in Tracjo: the catalogs converted from Trac's by
 ``scripts/import_trac_catalogs.py`` (``tracjo/locale``), the languages
-offered and the pages rendered in a language."""
+offered and the pages rendered in a language.
+
+Django's translation machinery replaces Trac's ``TranslationsProxy``
+(``trac/util/tests/translation.py``): activating a language is tested
+through the pages (`test_page_in_the_language_of_the_browser`, and
+`test_language_without_catalog_falls_back_to_english` for a language
+without catalog). Trac's translation domains (``add_domain``, the Babel
+catalogs of plugins) have no counterpart: Django finds the catalogs of
+every installed app in its ``locale`` directory, so
+``test_activate_with_non_existent_catalogs`` is not ported.
+"""
 
 import gettext
 import importlib.util
