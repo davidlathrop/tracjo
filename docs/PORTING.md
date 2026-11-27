@@ -32,7 +32,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 10 | Notifications | done |
 | 11 | Version control core and Git | done |
 | 12 | Version control web UI | done |
-| 13 | Subversion and optional integrations (`tracopt`) | in progress: permission and ticket components; Subversion backend (its Python bindings cannot be installed here: written, tested only where the bindings are not needed) |
+| 13 | Subversion and optional integrations (`tracopt`) | permission and ticket components done; Subversion backend in progress (its Python bindings cannot be installed here: written, tested only where the bindings are not needed) |
 | 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | translations done; Trac environment importer in progress |
 
 Chunks 0 to 4 are sequential. After that, wiki (5), tickets (6, 7, 8, 10)
@@ -248,6 +248,12 @@ Django commits its own. Locales keep Trac's names except Chinese
 languages that have a catalog, as Trac lists its locales. The JavaScript
 catalogs are Trac's, in `tracjo/web/static/common/js/messages/`.
 
+**Request filters choosing another handler.** As in Trac, a request filter
+may return another component from `pre_process_request`; the middleware
+then has that component's `process_request` serve the request instead of
+the view (the ticket deleter takes over `/ticket/<id>?action=delete` this
+way).
+
 **Commands.** One management command per `trac-admin` command group, with
 subcommands (`permission add`, `wiki export`). Output goes through
 `self.stdout` and matches `trac-admin`'s, which the ported console tests
@@ -308,12 +314,14 @@ ported code must take into account:
 - Tests that need modules not ported yet are strict expected failures
   (`xfail(strict=True)`), which fail loudly once the module lands: remove
   the marker then. Find them all with `grep -rn "xfail" tracjo`.
-- Stand-ins defined in test fixtures, to replace when the real component
-  lands: a component declaring `TICKET_BATCH_MODIFY` (chunk 7) and a
-  one-rule `AuthzPolicy` (chunk 13), in `tracjo/tickets/tests/`; a
-  permission policy in place of `AuthzPolicy` in the wiki functional tests;
-  an `extra_permission` fixture in `tracjo/tickets/tests/test_web_ui.py` in
-  place of `ExtraPermissionsProvider` (chunk 13).
+- Some tests written before `AuthzPolicy` and `ExtraPermissionsProvider`
+  existed use stand-ins for them: `authz_rules` in `tracjo/tickets/tests/
+  test_default_workflow.py`, `extra_permission` in `tracjo/tickets/tests/
+  test_web_ui.py`, `authz_policy_stub` in `tracjo/versioncontrol/tests/`,
+  `authz_policy` fixtures in the wiki and query functional tests, and the
+  `resource_policy` fixtures of the admin, ticket admin and version control
+  functional tests. Switch them to the real components with the helpers of
+  `tracjo/contrib/perm/testing.py` (`enable_authz_permpolicy`).
 - `tracjo/wiki/tests/test_functional.py` drives Trac's functional scenarios
   through a small form-filling test browser with real CSRF checks. The
   ticket, roadmap and version control tests import or copy it

@@ -134,6 +134,11 @@ class TracRequestMiddleware:
             from .chrome import add_script
 
             add_script(request, "common/js/noconflict.js")
+        if handler_class is not None and chosen is not None and chosen is not handler:
+            # A request filter handed the request to another component
+            # (the ticket deleter takes over ``/ticket/1?action=delete``):
+            # as in Trac, that component serves it instead of the view.
+            return chosen.process_request(request)
         return None
 
     def process_template_response(self, request, response):
