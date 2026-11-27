@@ -1,0 +1,165 @@
+{% extends "admin.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block admintitle %}{% translate "Components" %}{% endblock admintitle %}
+
+{% block head %}
+{{ block.super }}
+    <script>
+      jQuery(function($) {
+        $("#complist").addSelectAllCheckboxes();
+      {% if view == 'detail' %}
+        $("#description").autoPreview("{% href 'wiki_render' %}", {
+            realm: "{{ component.resource.realm }}",
+            id: {{ component.resource.id|to_json }}
+          }, $("#preview").showOnPreview());
+      {% endif %}
+      });
+    </script>
+{% endblock head %}
+
+{% block adminpanel %}
+    {% comment %}
+      The owner field: the arguments are default_owner and br_after_label.
+    {% endcomment %}
+    {% partialdef owner_field %}
+      <div class="field">
+        <label>{% translate "Owner:" %}
+          {% if br_after_label %}
+          <br />
+          {% endif %}
+          {% if owners %}
+          <select size="1" id="owner" name="owner">
+            {% for owner in owners %}
+            <option{% if owner == default_owner %} selected="selected"{% endif %} value="{{ owner }}">{{ owner }}</option>
+            {% endfor %}
+            {% if default_owner and default_owner not in owners %}
+            <option selected="selected" value="{{ default_owner }}">{{ default_owner }}</option>
+            {% endif %}
+          </select>
+          {% else %}
+          <input type="text" name="owner" value="{{ default_owner|default_if_none:'' }}" />
+          {% endif %}
+        </label>
+      </div>
+    {% endpartialdef %}
+    <h2>{% translate "Manage Components" %}
+      {% if view == 'list' %}
+      <span class="trac-count">({{ components|length }})</span>
+      {% endif %}
+    </h2>
+
+    <div>
+      {% if view == 'detail' %}
+      <form id="edit" class="mod" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <fieldset>
+          <legend>{% translate "Modify Component:" %}</legend>
+          <div class="field">
+            <label>{% translate "Name:" %}<br /><input type="text" name="name" class="trac-autofocus" value="{{ component.name }}" /></label>
+          </div>
+          {% with default_owner=component.owner br_after_label=True %}
+          {% partial owner_field %}
+          {% endwith %}
+          <div class="field description">
+            <label for="description">{% translate "Description:" %}</label>
+            <textarea id="description" name="description" class="wikitext trac-fullwidth trac-resizable"
+                      rows="8" cols="78">{{ component.description|default_if_none:'' }}</textarea>
+            <label for="description" class="trac-textarea-hint">
+              {% setblock wikiformatting %}<a tabindex="42" href="{% href 'wiki' 'WikiFormatting' %}">WikiFormatting</a>{% endsetblock %}
+              {% blocktranslate trimmed %}
+              You may use {{ wikiformatting }} here.
+              {% endblocktranslate %}
+            </label>
+          </div>
+          <div id="preview" class="trac-content trac-draft" style="display:none">
+          </div>
+        </fieldset>
+        <div class="buttons">
+          <input type="submit" name="save" class="trac-disable-on-submit" value="{% translate 'Submit changes' %}"/>
+          <input type="submit" name="cancel" value="{% translate 'Cancel' %}" />
+        </div>
+      </form>
+      {% else %}
+      <form class="addnew" id="addcomponent" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <fieldset>
+          <legend>{% translate "Add Component:" %}</legend>
+          <div class="field">
+            <label>{% translate "Name:" %} <input type="text" name="name"/></label>
+          </div>
+          {% with default_owner='' br_after_label=False %}
+          {% partial owner_field %}
+          {% endwith %}
+          <div class="buttons">
+            <input type="submit" name="add" class="trac-disable-on-submit" value="{% translate 'Add' %}"/>
+          </div>
+        </fieldset>
+      </form>
+
+      {% if components %}
+      <form  id="component_table" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <table class="listing" id="complist">
+          <thead>
+            <tr><th class="sel"></th>
+              <th>{% translate "Name" %}</th><th>{% translate "Owner" %}</th><th>{% translate "Default" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for comp in components %}
+            <tr>
+              <td class="sel">
+                <input type="checkbox" class="trac-disable-determinant"
+                       name="sel" value="{{ comp.name }}" />
+              </td>
+              <td class="name">
+                <a href="{% href 'admin' active_cat active_panel comp.name %}">{{ comp.name }}</a>
+              </td>
+              <td class="owner">{{ comp.owner }}</td>
+              <td class="default">
+                <input type="radio" name="default"{% if comp.name == default %} checked="checked"{% endif %} value="{{ comp.name }}"/>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="buttons">
+          <input type="submit" name="apply" value="{% translate 'Apply changes' %}" />
+          <input type="submit" name="remove" class="trac-disable trac-disable-on-submit" value="{% translate 'Remove selected items' %}" />
+          <input type="submit" name="clear" value="{% translate 'Clear default' %}" />
+        </div>
+        <p class="help">
+          {% blocktranslate trimmed %}
+          You can remove all items from this list to completely
+          hide this field from the user interface.
+          {% endblocktranslate %}
+        </p>
+      </form>
+      {% else %}
+      <p class="help">
+        {% blocktranslate trimmed %}
+        As long as you don't add any items to the list, this field
+        will remain completely hidden from the user interface.
+        {% endblocktranslate %}
+      </p>
+      {% endif %}
+      {% endif %}
+
+      {% wikihelp 'TracTickets' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using the ticket system.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+{% endblock adminpanel %}

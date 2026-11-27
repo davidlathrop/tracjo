@@ -1,0 +1,149 @@
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  The form editing a milestone, in milestone_edit.html and in the detail
+  view of admin_milestones.html.
+
+  Arguments:
+   - milestone: the milestone
+   - datetime_hint: the format of the dates
+   - default_due: the date offered for the due date when there is none
+   - milestone_groups: the milestones to which the open tickets can be
+     retargeted, as (label, milestones) pairs
+   - num_open_tickets: the number of open tickets of the milestone, if
+     they can be retargeted
+   - retarget_to: the milestone selected for retargeting
+   - can_modify: False makes the form read-only
+{% endcomment %}
+{% load i18n trac %}
+  <script>
+    jQuery(function($) {
+      function updateDueDate() {
+        $("#duedate").enable($("#due").checked());
+      }
+      $("#due").click(updateDueDate);
+      updateDueDate();
+      function updateCompletedDate() {
+        var checked = $("#completed").checked();
+        $("#completeddate").enable(checked);
+        var retarget = $("#retarget");
+        retarget.enable(checked);
+        $("#target").enable(checked && retarget.checked());
+        $("#retarget-comment").enable(checked && retarget.checked());
+        $("#retargeting").toggleClass("disabled", !checked);
+      }
+      $("#completed").click(updateCompletedDate);
+      updateCompletedDate();
+      $("#retarget").click(function() {
+        $("#target").enable(this.checked);
+        $("#retarget-comment").enable(this.checked);
+      });
+      $("#description").autoPreview("{% href 'wiki_render' %}", {
+          realm: "{{ milestone.resource.realm }}",
+          id: {{ milestone.resource.id|to_json }}
+        }, $("#preview").showOnPreview());
+    });
+  </script>
+  {% blocktranslate with datehint=datetime_hint asvar format_hint %}Format: {{ datehint }}{% endblocktranslate %}
+  <form id="edit" class="mod" method="post" action="{{ req.path }}">
+    {% csrf_token %}
+    <fieldset>
+      <legend>
+        {% if can_modify is False %}
+        {% translate "View Milestone:" %}
+        {% elif milestone.name %}
+        {% translate "Modify Milestone:" %}
+        {% else %}
+        {% translate "Create Milestone:" %}
+        {% endif %}
+      </legend>
+      <div class="field">
+        <input type="hidden" name="action" value="edit"/>
+        <label>{% translate "Name:" %}<br />
+          <input type="text" id="name" name="name" class="trac-autofocus" size="32"{% if can_modify is False %} readonly="readonly"{% endif %}{% if milestone.name %} value="{{ milestone.name }}"{% elif 'name' in req.args %} value="{{ req.args.name }}"{% endif %}/>
+        </label>
+      </div>
+      <div class="field">
+        <label>
+          <input type="checkbox" id="due" name="due"{% if milestone.due %} checked="checked"{% endif %}{% if can_modify is False %} disabled="disabled"{% endif %}/>
+          {% translate "Due:" %}<br/>
+        </label>
+        <label{% if can_modify is False %} class="readonly"{% endif %}>
+          <input type="text" id="duedate" name="duedate"
+                 class="trac-datetimepicker"{% if can_modify is False %} readonly="readonly"{% endif %} size="{{ datetime_hint|length|add:1 }}" title="{{ format_hint }}" value="{% format_datetime milestone.due|default:default_due %}"/>
+          <span class="trac-datetimehint">{{ format_hint }}</span>
+        </label>
+      </div>
+      <div class="field">
+        <label>
+          <input type="checkbox" id="completed" name="completed"{% if milestone.completed %} checked="checked"{% endif %}{% if can_modify is False %} disabled="disabled"{% endif %}/>
+          {% translate "Completed:" %}<br/>
+        </label>
+        <label{% if can_modify is False %} class="readonly"{% endif %}>
+          <input type="text" id="completeddate" name="completeddate"
+                 class="trac-datetimepicker"{% if can_modify is False %} readonly="readonly"{% endif %} size="{{ datetime_hint|length|add:1 }}" title="{{ format_hint }}" value="{% format_datetime milestone.completed %}"/>
+          <span class="trac-datetimehint">{{ format_hint }}</span>
+        </label>
+      </div>
+      {% if num_open_tickets is not None %}
+      <fieldset id="retargeting">
+        <legend>{% translate "Retargeting" %}</legend>
+        {% if num_open_tickets != 0 %}
+        <label>
+          <input type="checkbox" id="retarget" name="retarget"{% if not milestone.completed %} checked="checked"{% endif %}/>
+            {% translate "Retarget associated open tickets to milestone:" %}
+        </label>
+        <select id="target" name="target">
+          <option value="">{% translate "None" %}</option>
+          {% for label, milestones in milestone_groups %}{% if milestones %}
+          <optgroup label="{{ label }}">
+            {% for m in milestones %}
+            <option{% if retarget_to == m.name %} selected="selected"{% endif %} value="{{ m.name }}">{{ m.name }}</option>
+            {% endfor %}
+          </optgroup>
+          {% endif %}{% endfor %}
+        </select>
+        <br/>
+        <label for="retarget-comment">{% translate "Comment:" %}</label>
+        {# Don't translate ticket comment (comment:40:ticket:5658) #}
+        <input type="text" id="retarget-comment" class="wikitext"
+               name="comment" size="40"
+               value="Ticket retargeted after milestone closed"/>
+        {% else %}
+        <p class="help">
+          {% translate "There are no open tickets associated with this milestone." %}
+        </p>
+        {% endif %}
+      </fieldset>
+      {% endif %}
+      <div class="field description">
+        <label for="description">{% translate "Description:" %}</label>
+        <textarea id="description" name="description" rows="8" cols="78"
+                  class="wikitext trac-fullwidth trac-resizable"{% if can_modify is False %} readonly="readonly"{% endif %}>
+{{ milestone.description|default_if_none:'' }}</textarea>
+        <label for="description" class="trac-textarea-hint">
+          {% setblock wikiformatting %}<a tabindex="42" href="{% href 'wiki' 'WikiFormatting' %}">WikiFormatting</a>{% endsetblock %}
+          {% blocktranslate trimmed %}
+          You may use {{ wikiformatting }} here.
+          {% endblocktranslate %}
+        </label>
+      </div>
+      <div id="preview" class="trac-content trac-draft" style="display:none">
+      </div>
+    </fieldset>
+    <div class="buttons">
+      {% if milestone.exists %}
+      <input type="submit" name="save" class="trac-disable-on-submit"{% if can_modify is False %} disabled="disabled"{% endif %} value="{% translate 'Submit changes' %}"/>
+      {% else %}
+      <input type="submit" name="add" value="{% translate 'Add milestone' %}"/>
+      {% endif %}
+      <input type="submit" name="cancel" value="{% translate 'Cancel' %}"/>
+    </div>
+  </form>

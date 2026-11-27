@@ -1,0 +1,509 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2007-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac wiki ticket %}
+
+{% block title %}{% if ticket.exists %}#{{ ticket.id }} ({{ ticket.summary }}){% else %}{% translate "New Ticket" %}{% endif %} {{ block.super }}{% endblock title %}
+
+{% block head %}
+{{ block.super }}
+
+    {% if ticket.exists %}
+    <script src="{{ chrome.htdocs_location }}js/threaded_comments.js"></script>
+    {% endif %}
+    <script>
+      jQuery(function($) {
+        $("div.description").find("h1,h2,h3,h4,h5,h6")
+          .addAnchor(_("Link to this section"));
+        $(".foldable").enableFolding(false, true);
+      {% if ticket.exists %}
+        $("#attachments").toggleClass("collapsed");
+        $("#trac-up-attachments").click(function () {
+          $("#attachments").removeClass("collapsed");
+          return true;
+        });
+        $("#modify").parent().toggleClass("collapsed");
+        $(".trac-topnav a").click(function() {
+          $("#modify").parent().removeClass("collapsed");
+        });
+
+        function setRevertHandler() {
+          $("button.trac-revert").click(function() {
+            var div = $("div", this);
+            var field_name = div[0].id.substr(7);
+            var field_value = div.text();
+            var input = $("#propertyform *[name=field_" + field_name + "]");
+            if (input.length > 0) {
+              if (input.filter("input[type=radio]").length > 0) {
+                input.val([field_value]);
+              } else if (input.filter("input[type=checkbox]").length > 0) {
+                input.val(field_value == "1" ? [field_value] : []);
+              } else {
+                input.val(field_value);
+              }
+            } else { // Special case for CC checkbox
+              input = $("#propertyform input[name=cc_update]").val([]);
+            }
+            input.change();
+            // Remove the revert button
+            if ($(this).closest("tbody").children("tr").length === 1)
+              $(this).closest(".trac-change-panel").remove();
+            else
+              $(this).closest("tr").remove();
+            return false;
+          });
+        }
+        setRevertHandler();
+
+        var comment_focused = false;
+        $("#comment").focus(function() { comment_focused = true; })
+                     .blur(function() { comment_focused = false; });
+        $("#propertyform").autoSubmit({preview: '1'}, function(data, reply) {
+          var items = $(reply);
+          // Update ticket box
+          $("#ticket").replaceWith(items.filter('#ticket'));
+          // Replaces content of #changelog, without recreating it
+          $("#changelog").empty().append(items.filter("#changelog").contents());
+          // Apply comments order and "Show" preferences
+          applyCommentsOrder(
+            $('#prefs input[name="trac-comments-order"]:checked').val());
+          // Show warnings
+          var new_changes = $("#changelog .trac-new");
+          $("#trac-edit-warning").toggle(new_changes.length != 0);
+          if (new_changes.length != 0)
+            $("#changelog").parent().show().removeClass("collapsed");
+          $("#trac-preview-warning").remove();
+          $("#trac-edit-warning").before(items.filter('#trac-preview-warning'));
+          // Update view time
+          $("#propertyform input[name='view_time']")
+            .replaceWith(items.filter("input[name='view_time']"));
+          // Update preview
+          var preview = $("#ticketchange")
+            .html(items.filter('#preview').children());
+          var show_preview = preview.children().length != 0;
+          $("#ticketchange").toggle(show_preview);
+          setRevertHandler();
+          // Execute scripts to load stylesheets
+          items.filter("script").appendTo("head");
+        }, "#ticketchange .trac-loading");
+        $("#trac-comment-editor")
+            .autoSubmit({preview_comment: '1'}, function(data, reply) {
+          var comment = $("#trac-comment-editor")
+            .next("div.comment").html(reply);
+          comment.toggle(comment.children().length != 0);
+        }, "#changelog .trac-loading");
+
+      {% else %}
+        $("#propertyform").autoSubmit({preview: '1'}, function(data, reply) {
+          $('#ticket').replaceWith(reply);
+        }, "#ticket .trac-loading");
+      {% endif %}
+      });
+    </script>
+{% endblock head %}
+
+{% block content %}
+    <div id="content" class="ticket">
+      {% ticket_editor ticket as editor %}
+      {% with can_append=editor.can_append can_create=editor.can_create can_modify=editor.can_modify can_edit=editor.can_edit only_for_admin=editor.only_for_admin has_property_editor=editor.has_property_editor %}
+
+      {% if ticket.exists or 'preview' in req.args %}{% if has_property_editor %}
+      <div class="trac-topnav">
+        <a href="#modify" title="{% translate 'Go to the ticket editor' %}">{% translate "Modify" %}</a> &darr;
+      </div>
+      {% endif %}{% endif %}
+
+      {% if not ticket.exists %}
+      <h1>{% translate "Create New Ticket" %}
+        {% if 'preview' in req.args and ticket.type %}
+        <span class="status">({{ ticket.type }})</span>
+        {% endif %}
+      </h1>
+      {% endif %}
+
+      {% if ticket.exists %}
+      {% include "ticket_box.html" with preview_mode=change_preview.fields %}
+
+      {% comment %}
+        Do not show attachments for old versions of this ticket
+        or for new tickets.
+      {% endcomment %}
+      {% if version is None %}
+      {% include "list_of_attachments.html" with alist=attachments foldable=True %}
+      {% endif %}
+
+      <div{% if not changes %} style="display: none"{% endif %}>
+        <div class="trac-noscript" style="position: relative">
+          <form id="prefs" method="get" action="{% href 'prefs' %}"
+                style="position: absolute; right: 0">
+            <div id="trac-comments-order">
+              <input type="radio" id="trac-comments-oldest"
+                     name="trac-comments-order" value="oldest"
+                     checked="checked" />
+              <label for="trac-comments-oldest">{% translate "Oldest first" %}</label>
+              <input type="radio" id="trac-comments-newest"
+                     name="trac-comments-order" value="newest" />
+              <label for="trac-comments-newest">{% translate "Newest first" %}</label>
+              <span id="trac-threaded-toggle" style="display: none">
+                <input type="radio" id="trac-comments-threaded"
+                       name="trac-comments-order" value="threaded" />
+                <label for="trac-comments-threaded">{% translate "Threaded" %}</label>
+              </span>
+            </div>
+            <div>
+              <input id="trac-show-comments-toggle" type="checkbox"
+                     checked="checked" />
+              <label for="trac-show-comments-toggle">{% translate "Show comments" %}</label>
+              <input id="trac-show-property-changes-toggle" type="checkbox" />
+              <label for="trac-show-property-changes-toggle">
+                {% translate "Show property changes" %}</label>
+            </div>
+          </form>
+        </div>
+
+        <h3 class="foldable">
+          {% translate "Change History" %}
+          <span class="trac-count">({{ changes|length }})</span></h3>
+
+        <div id="changelog">
+          {% for change in changes %}
+          <div{% change_attrs change start_time %}>
+            {% include "ticket_change.html" %}
+          </div>
+          {% endfor %}
+
+          <script>
+            // inlinebuttons in ticket change are presented in
+            // left-to-right order, i.e. those added before
+            // #reply-to-comment-n will be on its left, those added
+            // after will be on its right
+            function insertNearReplyToComment(num, content, side) {
+              var $replyto = $("#reply-to-comment-" + num);
+              if (side === 'right') {
+                $replyto.after(content);
+              } else if (side === 'rightmost') {
+                $replyto.parent().append(content);
+              } else if (side === 'leftmost') {
+                $replyto.parent().prepend(content);
+              } else { // 'left'
+                $replyto.before(content);
+              }
+            }
+          </script>
+
+        </div>
+      </div>
+      {% endif %}
+      {% comment %} end of the section we don't show for initial new tickets {% endcomment %}
+
+      {% if has_property_editor %}
+      <form method="post" id="propertyform"
+            action="{% if ticket.exists %}{% href 'ticket' ticket.id %}#trac-add-comment{% else %}{% href 'newticket' %}#ticket{% endif %}">
+        {% csrf_token %}
+
+        <div>
+          {% if ticket.exists %}
+          <h3 class="foldable">{% translate "Modify Ticket" %}</h3>
+          {% endif %}
+          <div id="modify">
+
+            {% if can_modify or can_edit or can_create %}
+            <fieldset id="properties">
+              <legend>
+                {% if ticket.exists %}
+                {% translate "Change Properties" %}
+                {% else %}
+                {% translate "Properties" %}
+                {% endif %}
+              </legend>
+              <table class="trac-properties">
+                <col class="th" /><col class="td" />
+                <col class="th" /><col class="td" />
+                {% if can_modify or can_create %}
+                <tr>
+                  <th><label for="field-summary">{% translate "Summary:" %}</label></th>
+                  <td class="fullrow" colspan="3">
+                    <input type="text" id="field-summary" name="field_summary"{% if not ticket.exists and 'preview' not in req.args %} class="trac-autofocus"{% endif %} value="{{ ticket.summary|default_if_none:'' }}"/>
+                  </td>
+                </tr>
+                {% endif %}
+
+                {% if only_for_admin or not ticket.exists and authname == 'anonymous' %}
+                <tr>
+                  <th>
+                    <label for="field-reporter">
+                      {% if only_for_admin %}
+                      {% translate "Reporter:" %}
+                      {% else %}
+                      {% translate "Your email or username:" %}
+                      {% endif %}
+                    </label>
+                  </th>
+                  <td class="fullrow" colspan="3">
+                    <input type="text" id="field-reporter" name="field_reporter"
+                           value="{{ ticket.reporter|default_if_none:'' }}" />
+                    {% if not only_for_admin and ticket.reporter == 'anonymous' %}
+                    <span class="hint">
+                      {% setblock preferences %}<a href="{% href 'prefs' %}" class="trac-target-new">{% translate "Preferences" %}</a>{% endsetblock %}
+                      {% blocktranslate trimmed %}
+                      E-mail address and name can be saved in the
+                      {{ preferences }}.
+                      {% endblocktranslate %}
+                    </span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endif %}
+                {% if can_edit or can_create %}
+                <tr>
+                  <th class="trac-textarea"><label for="field-description">{% translate "Description:" %}</label></th>
+                  <td class="fullrow" colspan="3">
+                    <textarea id="field-description"
+                              name="field_description"
+                              class="wikitext trac-fullwidth trac-resizable"
+                              rows="10" cols="68">{{ ticket.description|default_if_none:'' }}</textarea>
+                    <label for="field-description" class="trac-textarea-hint">
+                      {% setblock wikiformatting %}<a tabindex="42" href="{% href 'wiki' 'WikiFormatting' %}">WikiFormatting</a>{% endsetblock %}
+                      {% blocktranslate trimmed %}
+                      You may use {{ wikiformatting }} here.
+                      {% endblocktranslate %}
+                    </label>
+                  </td>
+                </tr>
+                {% endif %}
+                {% if can_modify or can_create %}
+                {% for row in fields|property_fields|group_fields %}
+                <tr>
+                  {% for field in row %}
+                  {% if forloop.first or row|length > 1 %}
+                  {% if field %}{% field_value ticket field as value %}{% endif %}
+                  <th class="col{{ forloop.counter }}{% if field.type == 'textarea' %} trac-textarea{% endif %}">
+                    {% if field %}
+                    {% firstof field.edit_label field.label field.name as label %}
+                    {% if field.type == 'radio' %}
+                    {% blocktranslate %}{{ label }}:{% endblocktranslate %}
+                    {% else %}
+                    <label for="field-{{ field.name }}">{% blocktranslate %}{{ label }}:{% endblocktranslate %}</label>
+                    {% endif %}
+                    {% endif %}
+                  </th>
+                  <td class="col{{ forloop.counter }}{% if row|length == 1 %} fullrow{% endif %}"{% if row|length == 1 %} colspan="3"{% endif %}>
+                    {% if field %}
+                    {% if field.type == 'select' %}
+                    <select id="field-{{ field.name }}"
+                             name="field_{{ field.name }}">
+                      {% if field.optional %}
+                      <option label="{% translate '(unset)' %}"></option>
+                      {% endif %}
+                      {% for option in field.options %}
+                      <option{% if value == option %} selected="selected"{% endif %} value="{{ option }}">{{ option }}</option>
+                      {% endfor %}
+                      {% for optgroup in field.optgroups %}
+                      {% if optgroup.options %}
+                      <optgroup label="{{ optgroup.label }}">
+                        {% for option in optgroup.options %}
+                        <option{% if value == option %} selected="selected"{% endif %} value="{{ option }}">{{ option }}</option>
+                        {% endfor %}
+                      </optgroup>
+                      {% endif %}
+                      {% endfor %}
+                    </select>
+                    {% elif field.type == 'textarea' %}
+                    <textarea id="field-{{ field.name }}"
+                              name="field_{{ field.name }}"
+                              class="trac-resizable{% if field.format == 'wiki' %} wikitext{% endif %}"
+                              cols="60" rows="{{ field.height|default_if_none:'' }}"
+                       >{{ value|default_if_none:'' }}</textarea>
+                    {% elif field.type == 'checkbox' %}
+                    <span>
+                      <input type="checkbox" id="field-{{ field.name }}"
+                             name="field_{{ field.name }}" value="1"{% if value == '1' %} checked="checked"{% endif %}/>
+                      <input type="hidden" name="field_checkbox_{{ field.name }}"
+                             value="1" />
+                    </span>
+                    {% elif field.type == 'radio' %}
+                    {% for option in field.options %}
+                    <label>
+                      <input type="radio" name="field_{{ field.name }}"{% if value == option %} checked="checked"{% endif %} value="{{ option }}"/>
+                      {{ option }}
+                    </label>
+                    {% endfor %}
+                    {% elif field.type == 'time' %}
+                    <input type="text" id="field-{{ field.name }}"
+                           title="{{ field.format_hint }}"
+                           name="field_{{ field.name }}" value="{{ field.edit }}"
+                           class="trac-{% if field.format == 'date' %}date{% else %}datetime{% endif %}picker"/>
+                    {% elif field.name == 'cc' %}
+                    <span>
+                      {% if 'cc_entry' in field %}
+                      {% if field.cc_action is None %}
+                      <em>
+                        {% setblock preferences_link %}<a href="{% href 'prefs' %}" class="trac-target-new">{% translate "Preferences" %}</a>{% endsetblock %}
+                        {% blocktranslate trimmed %}
+                        Set your email in {{ preferences_link }}
+                        {% endblocktranslate %}
+                      </em>
+                      {% else %}
+                      <label for="field-cc"><em>{{ field.cc_entry }}</em></label>
+                      {% endif %}
+                      <input type="checkbox" id="field-cc" name="cc_update"{% if field.cc_update %} checked="checked"{% endif %}{% if field.cc_action is None %} disabled="disabled" style="display: none"{% endif %} title="{% translate 'This checkbox allows you to add or remove yourself from the CC list.' %}" />
+                      {% comment %}
+                        Trac's template has a branch for a user without
+                        TICKET_EDIT_CC and no e-mail address here, which
+                        cannot be reached: "cc_entry" and "cc_action" are
+                        set together. In Django, a missing "cc_action"
+                        would pass for None and take that branch.
+                      {% endcomment %}
+                      {% else %}
+                      <input type="text" id="field-{{ field.name }}"
+                             title="{% translate 'Space or comma delimited email addresses and usernames are accepted.' %}"
+                             name="field_{{ field.name }}"
+                             value="{{ value|default_if_none:'' }}"/>
+                      {% endif %}
+                    </span>
+                    {% else %}
+                    <input type="text" id="field-{{ field.name }}"{% if field.format == 'wiki' %} class="wikitext"{% endif %}
+                           name="field_{{ field.name }}"{% if value is not None %} value="{{ value }}"{% endif %}/>
+                    {% endif %}
+                    {% endif %}
+                  </td>
+                  {% endif %}
+                  {% endfor %}
+                </tr>
+                {% endfor %}
+                {% endif %}
+              </table>
+            </fieldset>
+            {% endif %}
+
+            {% if can_append %}
+            {% include "ticket_workflow.html" with hidden=False %}
+            {% else %}
+            {% include "ticket_workflow.html" with hidden=True %}
+            {% endif %}
+          </div>
+        </div>
+
+        {% if ticket.exists and can_append %}
+        <div id="trac-add-comment" class="field">
+          <h3 class="foldable" id="edit">{% translate "Add Comment" %}</h3>
+          <div>
+
+            <fieldset>
+              {% if authname == 'anonymous' %}
+              <div class="author">
+                <table class="trac-properties">
+                  <tr>
+                    <th>
+                      <label for="author">{% translate "Your email or username:" %}</label><br />
+                    </th>
+                    <td>
+                      <input type="text" id="author" name="author"
+                             value="{{ author_id }}" />
+                    </td>
+                  </tr>
+                </table>
+                {% if author_id == 'anonymous' %}
+                <span class="hint">
+                  {% setblock preferences %}<a href="{% href 'prefs' %}" class="trac-target-new">
+                    {% translate "Preferences" %}</a>{% endsetblock %}
+                  {% blocktranslate trimmed %}
+                  E-mail address and name can be saved in the
+                  {{ preferences }}.
+                  {% endblocktranslate %}
+                </span>
+                {% endif %}
+              </div>
+              {% endif %}
+              <textarea id="comment" name="comment"
+                        class="wikitext trac-fullwidth trac-resizable{% if replyto %} trac-autofocus{% endif %}"
+                        rows="10" cols="78">{{ comment|default_if_none:'' }}</textarea>
+              <label for="comment" class="trac-textarea-hint">
+                {% setblock wikiformatting %}<a tabindex="42" href="{% href 'wiki' 'WikiFormatting' %}">WikiFormatting</a>{% endsetblock %}
+                {% blocktranslate trimmed %}
+                You may use {{ wikiformatting }} here.
+                {% endblocktranslate %}
+              </label>
+            </fieldset>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if editor.can_attach %}
+        <p>
+          <label>
+            <input type="checkbox" name="attachment"{% if 'attachment' in req.args %} checked="checked"{% endif %}/>
+            {% blocktranslate trimmed %}
+            I have files to attach to this ticket
+            {% endblocktranslate %}
+          </label>
+        </p>
+        {% endif %}
+
+        {% if ticket.exists %}
+        <div class="trac-nav">
+          {% if attachments.attachments or attachments.can_create %}
+          <a href="#attachments" id="trac-up-attachments"
+             title="{% translate 'Go to the list of attachments' %}">{% translate "Attachments" %}</a> &uarr;
+          {% endif %}
+          <a href="#content" id="trac-up-view"
+             title="{% translate 'View the ticket description' %}">{% translate "Description" %}</a> &uarr;
+        </div>
+        {% endif %}
+        <div class="buttons">
+          {% if ticket.exists %}
+          <input type="hidden" name="start_time"
+                 value="{{ start_time|utimestamp }}" />
+          <input type="hidden" name="view_time"
+                 value="{{ ticket.changetime|utimestamp }}" />
+          <input type="hidden" name="replyto"{% if replyto is not None %} value="{{ replyto }}"{% endif %}/>
+          {% endif %}
+          <input type="submit" name="preview" value="{% translate 'Preview' %}"{% if disable_submit %} disabled="disabled"{% endif %}
+                 {% accesskey "r" %} />&nbsp;
+          <input type="submit" name="submit"
+                 value="{% if ticket.exists %}{% translate 'Submit changes' %}{% else %}{% translate 'Create ticket' %}{% endif %}"
+                 class="trac-disable-on-submit"{% if disable_submit %} disabled="disabled"{% endif %} />
+        </div>
+
+        {% if ticket.exists and can_append %}
+        {% warnings chrome.warnings 'trac-preview-warning' close_message=False %}
+        <div id="trac-edit-warning" class="warning system-message" {% if start_time == ticket.changetime %} style="display: none;"{% endif %}>
+          {% blocktranslate trimmed %}
+          Review any <em class="trac-new">modifications</em> above,
+          and any <em class="trac-conflict">conflicts</em> in the preview below.
+          {% endblocktranslate %}
+        </div>
+        <div id="ticketchange" class="ticketdraft"{% if not change_preview.fields and not change_preview.comment or cnum_edit is not None %} style="display: none"{% endif %}>
+          {% include "ticket_change.html" with change=change_preview preview=True %}
+        </div>
+        {% endif %}
+
+      </form>
+      {% endif %}
+
+      {% if not ticket.exists %}
+      {% if 'preview' in req.args %}
+      {% include "ticket_box.html" with hide=False preview_mode=True %}
+      {% else %}
+      {% include "ticket_box.html" with hide=True preview_mode=False %}
+      {% endif %}
+      {% endif %}
+
+      {% endwith %}
+
+      {% wikihelp 'TracTickets' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using tickets.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+    {{ block.super }}
+{% endblock content %}

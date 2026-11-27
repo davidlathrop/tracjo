@@ -1,0 +1,162 @@
+{% extends "admin.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block admintitle %}{% translate "Versions" %}{% endblock admintitle %}
+
+{% block head %}
+{{ block.super }}
+    <script>
+      jQuery(function($) {
+        $("#verlist").addSelectAllCheckboxes();
+      {% if view == 'detail' %}
+        $("#description").autoPreview("{% href 'wiki_render' %}", {
+            realm: "{{ version.resource.realm }}",
+            id: {{ version.resource.id|to_json }}
+          }, $("#preview").showOnPreview());
+      {% endif %}
+      });
+    </script>
+{% endblock head %}
+
+{% block adminpanel %}
+    {% blocktranslate with datehint=datetime_hint asvar format_hint %}Format: {{ datehint }}{% endblocktranslate %}
+    <h2>
+      {% setblock nb_versions %}{% if view == 'list' %}<span class="trac-count">({{ versions|length }})</span>{% endif %}{% endsetblock %}
+      {% blocktranslate trimmed %}
+      Manage Versions {{ nb_versions }}
+      {% endblocktranslate %}
+    </h2>
+
+    <div>
+      {% if view == 'detail' %}
+      <form id="edit" class="mod" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <fieldset>
+          <legend>{% translate "Modify Version:" %}</legend>
+          <div class="field">
+            <label>{% translate "Name:" %}<br />
+              <input type="text" name="name" class="trac-autofocus" value="{{ version.name }}" />
+            </label>
+          </div>
+          <div class="field">
+            <label>{% translate "Released:" %}<br />
+              <input type="text" id="releaseddate" class="trac-datetimepicker"
+                     name="time" size="{{ datetime_hint|length|add:1 }}"
+                     value="{% if version.time %}{% format_datetime version.time %}{% endif %}"
+                     title="{{ format_hint }}" />
+              <span class="trac-datetimehint">
+                {{ format_hint }}
+              </span>
+            </label>
+          </div>
+          <div class="field description">
+            <label for="description">{% translate "Description:" %}</label>
+            <textarea id="description" name="description" class="wikitext trac-fullwidth trac-resizable"
+                      rows="8" cols="78">{{ version.description|default_if_none:'' }}</textarea>
+            <label for="description" class="trac-textarea-hint">
+              {% setblock wikiformatting %}<a tabindex="42" href="{% href 'wiki' 'WikiFormatting' %}">WikiFormatting</a>{% endsetblock %}
+              {% blocktranslate trimmed %}
+              You may use {{ wikiformatting }} here.
+              {% endblocktranslate %}
+            </label>
+          </div>
+          <div id="preview" class="trac-content trac-draft" style="display:none">
+          </div>
+        </fieldset>
+        <div class="buttons">
+          <input type="submit" name="save" class="trac-disable-on-submit" value="{% translate 'Submit changes' %}"/>
+          <input type="submit" name="cancel" value="{% translate 'Cancel' %}"/>
+        </div>
+      </form>
+
+      {% else %}
+      <form class="addnew" id="addversion" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <fieldset>
+          <legend>{% translate "Add Version:" %}</legend>
+          <div class="field">
+            <label>{% translate "Name:" %} <input type="text" name="name" id="name" size="22"/></label>
+          </div>
+          <div class="field">
+            <label>
+              {% translate "Released:" %}
+              <input type="text" id="releaseddate" class="trac-datetimepicker"
+                     name="time" size="{{ datetime_hint|length|add:1 }}"
+                     title="{{ format_hint }}"
+                     value="{% format_datetime %}"/>
+              <span class="trac-datetimehint">
+                {{ format_hint }}
+              </span>
+            </label>
+          </div>
+          <div class="buttons">
+            <input type="submit" name="add" class="trac-disable-on-submit" value="{% translate 'Add' %}" />
+          </div>
+        </fieldset>
+      </form>
+
+      {% if versions %}
+      <form id="version_table" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <table class="listing" id="verlist">
+          <thead>
+            <tr><th class="sel"></th>
+              <th>{% translate "Name" %}</th><th>{% translate "Released" %}</th><th>{% translate "Default" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for version in versions %}
+            <tr>
+              <td class="sel">
+                <input type="checkbox" class="trac-disable-determinant"
+                       name="sel" value="{{ version.name }}"/>
+              </td>
+              <td><a href="{% href 'admin' active_cat active_panel version.name %}">{{ version.name }}</a></td>
+              <td>{% if version.time %}{% format_datetime version.time %}{% endif %}</td>
+              <td class="default">
+                <input type="radio" name="default"{% if version.name == default %} checked="checked"{% endif %} value="{{ version.name }}"/>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="buttons">
+          <input type="submit" name="apply" value="{% translate 'Apply changes' %}" />
+          <input type="submit" name="remove" class="trac-disable trac-disable-on-submit" value="{% translate 'Remove selected items' %}" />
+          <input type="submit" name="clear" value="{% translate 'Clear default' %}" />
+        </div>
+        <p class="help">
+          {% blocktranslate trimmed %}
+          You can remove all items from this list to completely
+          hide this field from the user interface.
+          {% endblocktranslate %}
+        </p>
+      </form>
+      {% else %}
+      <p class="help">
+        {% blocktranslate trimmed %}
+        As long as you don't add any items to the list, this field
+        will remain completely hidden from the user interface.
+        {% endblocktranslate %}
+      </p>
+
+      {% endif %}
+      {% endif %}
+
+      {% wikihelp 'TracTickets' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using the ticket system.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+{% endblock adminpanel %}

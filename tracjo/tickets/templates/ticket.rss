@@ -1,0 +1,68 @@
+{% load i18n trac wiki mimeview ticket %}{% trimblocks %}<?xml version="1.0"?>
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at http://trac.edgewall.com/license.html.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at http://trac.edgewall.org/.
+
+  The whitespace of the feed is that of Trac's: a line holding a one-line
+  comment gives an empty line, a line of block tags gives nothing.
+{% endcomment %}
+{# #}
+{# Ticket view - RSS flavor #}
+{# #}
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  {# jinjacheck: "no DTD" OK #}
+  <channel>
+    <title>{{ project.name }}: Ticket #{{ ticket.id }}: {{ ticket.summary }}</title>
+    <link>{% abs_href 'ticket' ticket.id %}</link>
+    {% wiki_to_html context ticket.description as description %}
+    <description>{{ description|force_escape }}</description>
+    <language>en-us</language>
+    {% if chrome.logo.src_abs %}
+    <image>
+      <title>{{ project.name }}</title>
+      <url>{{ chrome.logo.src_abs }}</url>
+      <link>{% abs_href 'ticket' ticket.id %}</link>
+    </image>
+    {% endif %}
+    <generator>Tracjo {{ trac.version }}</generator>
+
+    {% for change in changes %}
+    <item>
+      {% include "author_or_creator.rss" with author=change.author %}
+      <pubDate>{{ change.date|http_date }}</pubDate>
+      <title>{{ change.title }}</title>
+      <link>{% abs_href 'ticket' ticket.id %}{% if change.cnum %}#comment:{{ change.cnum }}{% endif %}
+      </link>
+      <guid isPermaLink="false">{% abs_href 'ticket' ticket.id %}{% if change.cnum %}#comment:{{ change.cnum }}{% endif %}</guid>
+      <description>
+        {% if change.fields %}
+        &lt;ul&gt;
+        {% for field, value in change.fields.items %}
+          &lt;li&gt;&lt;strong&gt;{{ field }}&lt;/strong&gt;
+        {% if value.rendered %}
+        {{ value.rendered|force_escape }}
+        {% elif not value.old %}
+        {% gettext "set to %(value)s" value=value.new|em %}
+        {% elif value.new %}
+        {% gettext "changed from %(old)s to %(new)s" old=value.old|em new=value.new|em %}
+        {% else %}
+        {% gettext "%(value)s deleted" value=value.old|em %}
+        {% endif %}
+          &lt;/li&gt;
+        {% endfor %}
+        &lt;/ul&gt;
+        {% endif %}
+        {% wiki_to_html context change.comment as comment %}
+        {{ comment|force_escape }}
+      </description>
+      <category>{% translate "Ticket" %}</category>
+    </item>
+    {% endfor %}
+ </channel>
+</rss>

@@ -227,9 +227,8 @@ def test_milestone_without_attachments_renamed():
 # -- the same with the models of the ticket system
 #
 # ``test_delete_milestone_with_attachment`` and the attachment half of
-# ``test_rename_milestone`` of ``trac/ticket/tests/model.py``. The
-# milestones have no resource manager yet (the roadmap module, which is
-# Trac's, isn't ported): `milestone_realm` stands in for it.
+# ``test_rename_milestone`` of ``trac/ticket/tests/model.py``, with the
+# milestones managed by the roadmap module (`MilestoneModule`).
 
 
 def test_delete_ticket_with_attachments():
@@ -269,7 +268,7 @@ def test_delete_ticket_fails_with_its_attachments():
     assert os.path.exists(attachment.path)
 
 
-def test_delete_milestone_with_attachment(milestone_realm):
+def test_delete_milestone_with_attachment():
     milestone = Milestone()
     milestone.name = "MilestoneWithAttachment"
     milestone.insert()
@@ -286,7 +285,7 @@ def test_delete_milestone_with_attachment(milestone_realm):
     assert not os.path.exists(attachment.path)
 
 
-def test_rename_milestone(milestone_realm):
+def test_rename_milestone():
     milestone = Milestone()
     milestone.name = "OldName"
     milestone.insert()
@@ -310,7 +309,7 @@ def test_rename_milestone(milestone_realm):
         assert fd.read() == b"content"
 
 
-def test_update_milestone_without_renaming(milestone_realm):
+def test_update_milestone_without_renaming():
     milestone = Milestone()
     milestone.name = "Release 1"
     milestone.insert()
@@ -324,7 +323,7 @@ def test_update_milestone_without_renaming(milestone_realm):
     assert os.path.exists(attachment.path)
 
 
-def test_rename_milestone_fails_with_its_attachments(milestone_realm):
+def test_rename_milestone_fails_with_its_attachments():
     """The milestone keeps its name if its attachments cannot follow."""
     milestone = Milestone()
     milestone.name = "OldName"

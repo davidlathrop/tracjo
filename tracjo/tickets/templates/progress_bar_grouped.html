@@ -1,0 +1,45 @@
+{% comment %} Copyright (C) 2011-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Display a table of progress bars for ticket groups
+
+  Arguments:
+   - groups: a list of group data dicts
+   - grouped_by: ticket field by which tickets are grouped
+{% endcomment %}
+{% load i18n trac roadmap %}
+  <table>
+    {% for group in groups %}
+    {% format_author group.name as formatted_name %}
+    <tr>
+      <th scope="row">
+        {% if not group.name %}
+        <i><a href="{{ group.stats_href|default_if_none:'' }}">(none)</a></i>
+        {% elif grouped_by == 'owner' or grouped_by == 'reporter' %}
+        {% if formatted_name|is_obfuscated %}
+        {% authorinfo group.name %}
+        {% else %}
+        <a href="{{ group.stats_href|default_if_none:'' }}">{% authorinfo group.name %}</a>
+        {% endif %}
+        {% else %}
+        <a href="{{ group.stats_href|default_if_none:'' }}">{{ group.name }}</a>
+        {% endif %}
+      </th>
+      <td>
+        {% setblock group_percent %}{{ group.stats.done_count }} / {{ group.stats.count }}{% endsetblock %}
+        {% if group.name and grouped_by == 'owner' and formatted_name|is_obfuscated or group.name and grouped_by == 'reporter' and formatted_name|is_obfuscated %}
+        {% include "progress_bar.html" with stats=group.stats interval_hrefs=None percent=group_percent legend=False style=group.percent_of_max_total|group_style %}
+        {% else %}
+        {% include "progress_bar.html" with stats=group.stats interval_hrefs=group.interval_hrefs percent=group_percent legend=False style=group.percent_of_max_total|group_style %}
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>

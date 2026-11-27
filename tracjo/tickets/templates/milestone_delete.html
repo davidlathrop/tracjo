@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block title %}{% blocktranslate with name=milestone.name %}Delete Milestone {{ name }}{% endblocktranslate %} {{ block.super }}{% endblock title %}
+
+{% block content %}
+    <div id="content" class="milestone">
+      <h1>{% blocktranslate with name=milestone.name %}Delete Milestone {{ name }}{% endblocktranslate %}</h1>
+
+      <form id="delete-confirm" action="{{ req.path }}" method="post">
+        <div>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete" />
+          <p>
+            <strong>
+              {% translate "Are you sure you want to delete this milestone?" %}
+            </strong>
+          </p>
+          {% if num_tickets != 0 %}
+          <label for="target">{% translate "Retarget associated tickets to milestone" %}</label>
+          <select name="target" id="target">
+            <option value="">{% translate "None" %}</option>
+            {% for label, milestones in milestone_groups %}{% if milestones %}
+            <optgroup label="{{ label }}">
+              {% for m in milestones %}
+              <option{% if retarget_to == m.name %} selected="selected"{% endif %} value="{{ m.name }}">{{ m.name }}</option>
+              {% endfor %}
+            </optgroup>
+            {% endif %}{% endfor %}
+          </select>
+          {% endif %}
+          {% if num_tickets == 0 %}
+          <p class="help">
+            {% translate "There are no tickets associated with this milestone." %}
+          </p>
+          {% endif %}
+          {% if attachments %}
+          <p>{% translate "The following attachments will also be deleted:" %}</p>
+          <ul>
+            {% for attachment in attachments %}
+            <li>
+              <a href="{% url_of attachment.resource %}"
+                 title="{% translate 'View attachment' %}">{{ attachment.filename }}</a>
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          <p><strong>{% translate "This is an irreversible operation." %}</strong></p>
+        </div>
+        <div class="buttons">
+          <input type="submit" id="delete" class="trac-disable-on-submit"
+                 value="{% translate 'Delete milestone' %}" />
+          <input type="submit" name="cancel" value="{% translate 'Cancel' %}" />
+        </div>
+      </form>
+
+      {% wikihelp 'TracRoadmap' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using the roadmap.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+
+    </div>
+    {{ block.super }}
+{% endblock content %}

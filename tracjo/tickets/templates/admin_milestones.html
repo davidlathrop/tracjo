@@ -1,0 +1,148 @@
+{% extends "admin.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  can_create, can_modify, can_remove, can_config and can_view_tickets
+  are the permissions of the user on the panel, which Trac's template
+  checks itself.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block admintitle %}{% translate "Milestones" %}{% endblock admintitle %}
+
+{% block head %}
+{{ block.super }}
+    <script>
+      jQuery(function($) {
+        $("#millist").addSelectAllCheckboxes();
+      });
+    </script>
+{% endblock head %}
+
+{% block adminpanel %}
+    <h2>
+      {% setblock nb_milestones %}{% if view == 'list' %}<span class="trac-count">({{ milestones|length }})</span>{% endif %}{% endsetblock %}
+      {% blocktranslate trimmed %}
+      Manage Milestones {{ nb_milestones }}
+      {% endblocktranslate %}
+    </h2>
+    <div>
+      {% if view == 'detail' %}
+      {% include "milestone_edit_form.html" %}
+      {% else %}
+      {% if can_create %}
+      <form class="addnew" id="addmilestone" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <fieldset>
+          <legend>{% translate "Add Milestone:" %}</legend>
+          <div class="field">
+            <label>{% translate "Name:" %} <input type="text" name="name" id="name" size="22"/></label>
+          </div>
+          <div class="field">
+            <input type="hidden" name="due" value="1" />
+            <label>{% translate "Due:" %}
+              <input type="text" id="duedate" class="trac-datetimepicker"
+                     name="duedate" size="{{ datetime_hint|length|add:1 }}"
+                     title="{% blocktranslate with datehint=datetime_hint %}Format: {{ datehint }}{% endblocktranslate %}"/>
+              <span class="trac-datetimehint">
+                {% blocktranslate with datehint=datetime_hint %}Format {{ datehint }}{% endblocktranslate %}
+              </span>
+            </label>
+          </div>
+          <div class="buttons">
+            <input type="submit" name="add" class="trac-disable-on-submit" value="{% translate 'Add' %}"/>
+          </div>
+        </fieldset>
+      </form>
+      {% endif %}
+
+      {% if milestones %}
+      <form id="milestone_table" method="post" action="{{ req.path }}">
+        {% csrf_token %}
+        <table class="listing" id="millist">
+          <thead>
+            <tr>
+              {% if can_remove %}
+              <th class="sel"></th>
+              {% endif %}
+              <th>{% translate "Name" %}</th><th>{% translate "Due" %}</th><th>{% translate "Completed" %}</th>
+              <th title="{% translate 'Default milestone for new tickets' %}">{% translate "Default" %}</th>
+              <th title="{% translate 'Default milestone for retargeting tickets' %}">{% translate "Retarget" %}</th>
+              <th title="{% translate 'Number of tickets associated with milestone' %}">{% translate "Tickets" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for milestone, ticket_count, query_href in milestone_rows %}
+            <tr>
+              {% if can_remove %}
+              <td class="sel">
+                <input type="checkbox" class="trac-disable-determinant"
+                       name="sel" value="{{ milestone.name }}" />
+              </td>
+              {% endif %}
+              <td>
+                <a href="{% href 'admin' active_cat active_panel milestone.name %}">{{ milestone.name }}</a>
+              </td>
+              <td>{% if milestone.due %}{% format_datetime milestone.due %}{% endif %}</td>
+              <td>{% if milestone.completed %}{% format_datetime milestone.completed %}{% endif %}</td>
+              <td class="default">
+                <input type="radio" name="ticket_default"{% if milestone.name == ticket_default %} checked="checked"{% endif %}{% if not can_config %} disabled="disabled"{% endif %} value="{{ milestone.name }}"/>
+              </td>
+              <td class="default">
+                <input type="radio" name="retarget_default"{% if milestone.name == retarget_default %} checked="checked"{% endif %}{% if not can_config %} disabled="disabled"{% endif %} value="{{ milestone.name }}"/>
+              </td>
+              <td class="num">
+                {% if ticket_count == 0 or not can_view_tickets %}
+                {{ ticket_count }}
+                {% else %}
+                <a href="{{ query_href }}">{{ ticket_count }}</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="buttons">
+          {% if can_config %}
+          <input type="submit" name="apply" value="{% translate 'Apply changes' %}" />
+          {% endif %}
+          {% if can_remove %}
+          <input type="submit" name="remove" class="trac-disable trac-disable-on-submit" value="{% translate 'Remove selected items' %}" />
+          {% endif %}
+          {% if can_config %}
+          <input type="submit"
+                 title="{% translate 'Clear default ticket milestone and default retargeting milestone' %}"
+                 name="clear" value="{% translate 'Clear defaults' %}" />
+          {% endif %}
+        </div>
+        <p class="help">
+          {% blocktranslate trimmed %}
+          You can remove all items from this list to completely
+          hide this field from the user interface.
+          {% endblocktranslate %}
+        </p>
+      </form>
+      {% else %}
+      <p class="help">
+        {% blocktranslate trimmed %}
+        As long as you don't add any items to the list, this field
+        will remain completely hidden from the user interface.
+        {% endblocktranslate %}
+      </p>
+      {% endif %}
+      {% endif %}
+
+      {% wikihelp 'TracRoadmap' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using ticket milestones.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+{% endblock adminpanel %}

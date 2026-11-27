@@ -1,0 +1,183 @@
+{% comment %} Copyright (C) 2010-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Renders a ticket comment.
+
+  Arguments:
+   - change: the change data
+   - hide_buttons=False: hide all buttons (Edit, Reply)
+   - cnum_edit=None: the comment number being edited
+   - edited_comment: the current value of the comment editor
+   - cnum_hist=None: the comment number for which to show a historical content
+   - can_append=False: True if the user is allowed to append to tickets
+   - preview=False: True if rendering a change preview
+
+  What is computed from them is given by {% ticket_change_data %}.
+{% endcomment %}{% load i18n trac wiki ticket %}
+{% ticket_change_data change as c %}
+<h3 class="change"{% if c.has_cnum %} id="comment:{{ c.cnum }}"{% endif %}>
+  <span class="threading">
+    {% if 'replyto' in change %}
+    <span class="trac-in-reply-to">
+      {% setblock refs %}<a href="#comment:{{ change.replyto }}" class="in-reply-to">&nbsp;{{ change.replyto }}</a>{% endsetblock %}
+      {% blocktranslate trimmed %}
+      in reply to: {{ refs }}
+      {% endblocktranslate %}
+      {% if c.replies %}{% translate ";" %}{% endif %}
+    </span>
+    {% endif %}
+    {% if c.replies %}
+    <span class="trac-follow-ups">
+      <span>{% ngettext "follow-up:" "follow-ups:" c.replies|length %}</span>
+      {% for reply in c.replies %}
+      <a href="#comment:{{ reply }}" class="follow-up">&nbsp;{{ reply }}</a>
+      {% endfor %}
+    </span>
+    {% endif %}
+  </span>
+  {% if c.has_cnum %}
+  <span class="cnum"><a href="#comment:{{ c.cnum }}" class="">comment:{{ c.cnum }}</a></span>
+  {% endif %}
+  {% authorinfo change.author as author %}
+  {% if 'date' in change %}
+  {% pretty_dateinfo change.date as date %}
+  {% blocktranslate trimmed %}
+  by {{ author }}, {{ date }}
+  {% endblocktranslate %}
+  {% else %}
+  {% blocktranslate trimmed %}
+  by {{ author }}
+  {% endblocktranslate %}
+  {% endif %}
+  {% if preview or c.show_editor %}
+  <span class="trac-loading"></span>
+  {% endif %}
+</h3>
+
+<div class="trac-change-panel">
+
+  {% if c.show_buttons %}
+  <div class="trac-ticket-buttons">
+    {% if c.has_cnum and can_append %}
+    <form id="reply-to-comment-{{ c.cnum }}" method="get" action="#comment">
+      <div class="inlinebuttons">
+        <input type="hidden" name="replyto" value="{{ c.cnum }}"/>
+        <input type="submit" value="{% captioned_button '↳' 'Reply' %}"
+               title="{% gettext 'Reply to comment %(cnum)s' cnum=c.cnum %}" />
+      </div>
+    </form>
+    {% endif %}
+    {% if c.has_cnum and c.can_edit_comment %}
+    <form id="edit-comment-{{ c.cnum }}" method="get" action="#comment:{{ c.cnum }}">
+      <div class="inlinebuttons">
+        <input type="hidden" name="cnum_edit" value="{{ c.cnum }}"/>
+        <input type="submit" value="{% captioned_button '✎' 'Edit' %}"
+               title="{% gettext 'Edit comment %(cnum)s' cnum=c.cnum %}" />
+      </div>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if change.fields %}
+  <table class="changes">
+    {% for field_name, field in c.fields %}
+    <tr class="trac-field-{{ field_name }}{% if preview and field_name in conflicts %} trac-conflict{% endif %}">
+      <th class="trac-field-{{ field_name }}">{% blocktranslate with label=field.label %}{{ label }}:{% endblocktranslate %}</th>
+      <td>
+        {% if field_name == 'attachment' %}
+        {% setblock attachment_link %}<a href="{% href 'attachment' 'ticket' ticket.id field.new %}"><em>{{ field.new }}</em></a><a href="{% href 'raw-attachment' 'ticket' ticket.id field.new %}"
+                                  title="{% translate 'Download' %}"
+                                  class="trac-rawlink">&#8203;</a>{% endsetblock %}
+        {% blocktranslate trimmed %}
+        {{ attachment_link }} added
+        {% endblocktranslate %}
+        {% else %}
+        {{ field.rendered }}
+        {% endif %}
+
+        {% if preview and field.by == 'user' %}
+        (<button type="submit" name="revert_{{ field_name }}" class="trac-revert"
+                 title="{% translate 'Revert this change' %}">{% translate "revert" %}<div id="revert-{{ field_name }}">{% revert_value ticket field_name field %}</div></button>)
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+{% if c.show_editor %}
+<form id="trac-comment-editor" method="post"
+      action="{% href 'ticket' ticket.id %}#comment:{{ c.cnum }}">
+  {% csrf_token %}
+
+  <div>
+    <textarea name="edited_comment"
+              class="wikitext trac-fullwidth trac-resizable trac-autofocus"
+              rows="10" cols="78">
+{{ c.edit_text|default_if_none:'' }}</textarea>
+    <input type="hidden" name="cnum_edit" value="{{ c.cnum }}"/>
+  </div>
+  <div class="buttons">
+    <input type="submit" name="preview_comment" value="{% translate 'Preview' %}"
+           title="{% gettext 'Preview changes to comment %(cnum)s' cnum=c.cnum %}"/>
+    <input type="submit" name="edit_comment" value="{% translate 'Submit changes' %}"
+           title="{% gettext 'Submit changes to comment %(cnum)s' cnum=c.cnum %}"
+           class="trac-disable-on-submit" />
+    <input type="submit" name="cancel_comment" value="{% translate 'Cancel' %}"
+           title="{% translate 'Cancel comment edit' %}"/>
+  </div>
+</form>
+{% warnings chrome.warnings 'trac-preview-warning' %}
+{% endif %}
+
+{% comment %}
+  In Trac's template, the condition hiding the comment preview reads the
+  text before it is set, which hides it always: the automatic preview
+  shows it when there is something to show.
+{% endcomment %}
+{% if c.editing %}
+<div class="comment searchable ticketdraft" style="display: none">
+  {% wiki_to_html context c.edit_text escape_newlines=preserve_newlines %}
+</div>
+{% elif c.show_history %}
+<div class="comment searchable">
+  {% wiki_to_html context c.version.comment escape_newlines=preserve_newlines %}
+</div>
+{% elif change.comment %}
+<div class="comment searchable">
+  {% wiki_to_html context change.comment escape_newlines=preserve_newlines %}
+</div>
+{% endif %}
+{% if c.edited %}
+<div class="trac-lastedit{% if c.shade %} trac-shade{% endif %}">
+  {% pretty_dateinfo c.version.date as date %}
+  {% authorinfo c.version.author as author %}
+  {% if c.shade %}
+  {% blocktranslate trimmed with version=c.comment_version %}
+  Version {{ version }}, edited {{ date }} by {{ author }}
+  {% endblocktranslate %}
+  {% else %}
+  {% blocktranslate trimmed %}
+  Last edited {{ date }} by {{ author }}
+  {% endblocktranslate %}
+  {% endif %}
+  {% if c.comment_version > 0 %}
+  (<a href="{% href 'ticket' ticket.id cnum_hist=c.cnum cversion=c.previous_version %}#comment:{{ c.cnum }}">{% translate "previous" %}</a>)
+  {% endif %}
+  {% if c.comment_version < c.max_version %}
+  (<a href="{% href 'ticket' ticket.id cnum_hist=c.cnum cversion=c.next_version %}#comment:{{ c.cnum }}">{% translate "next" %}</a>)
+  {% endif %}
+  {% if c.comment_version > 0 %}
+  (<a href="{% href 'ticket' ticket.id action='comment-diff' cnum=c.cnum version=c.comment_version %}">{% translate "diff" %}</a>)
+  {% endif %}
+</div>
+{% endif %}

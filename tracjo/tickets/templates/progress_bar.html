@@ -1,0 +1,48 @@
+{% comment %} Copyright (C) 2010-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Display groups of tickets in a progress bar.
+
+  Arguments:
+   - stats: an instance of tracjo.tickets.roadmap.TicketGroupStats
+   - interval_hrefs: link associated to each interval in stats.intervals
+   - percent=None: show that value as percentage, instead of
+     stats.done_percent
+   - legend=True: show a legend of label and count for each interval;
+     only False hides it
+   - style=None: explicit styling for the table.progress
+   - stats_href=None: link associated to the total
+{% endcomment %}
+{% load i18n trac roadmap %}
+  <table class="progress"{% if style %} style="{{ style }}"{% endif %}>
+    <tr>
+      {% for interval, href in stats.intervals|with_hrefs:interval_hrefs %}
+      <td{% class_attr interval.css_class %} style="{{ interval|interval_style }}">
+        {% blocktranslate with count=interval.count total=stats.count title=interval.title asvar interval_title %}{{ count }}/{{ total }} {{ title }}{% endblocktranslate %}
+        <a{% if href %} href="{{ href }}"{% endif %} title="{{ interval_title }}"></a>
+      </td>
+      {% endfor %}
+    </tr>
+  </table>
+
+  <p class="percent">{% if percent is None %}{{ stats.done_percent }}%{% else %}{{ percent }}{% endif %}</p>
+
+  {% if legend is not False %}
+  <p class="legend">
+    <span class="first interval">
+      <a href="{{ stats_href|default_if_none:'' }}">{% blocktranslate with unit=stats.unit count=stats.count %}Total number of {{ unit }}: {{ count }}{% endblocktranslate %}</a>
+    </span>
+    {% for interval, href in stats.intervals|with_hrefs:interval_hrefs %}
+    <span class="interval">
+      - <a{% if href %} href="{{ href }}"{% endif %}>{% blocktranslate with title=interval.title count=interval.count %}{{ title }}: {{ count }}{% endblocktranslate %}</a>
+    </span>
+    {% endfor %}
+  </p>
+  {% endif %}

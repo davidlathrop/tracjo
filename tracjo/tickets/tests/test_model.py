@@ -425,6 +425,33 @@ def test_changelog(env):
     ]
 
 
+def test_changelog_with_attachment(env):
+    """Verify ordering of attachments and comments in the changelog."""
+    tkt_id = _insert_ticket("Test", reporter="joe", component="foo")
+    ticket = Ticket.fetch(tkt_id)
+    t1 = datetime(2001, 1, 1, 1, 1, 1, 0, utc)
+    ticket.save_changes("jane", "Testing", t1)
+    t2 = datetime(2001, 1, 1, 1, 1, 2, 0, utc)
+    db_query(
+        """
+        INSERT INTO attachment (type, id, filename, size, time,
+                                description, author)
+        VALUES ('ticket',%s,'file.txt',1234,%s, 'My file','mark')
+        """,
+        (str(tkt_id), to_utimestamp(t2)),
+    )
+    t3 = datetime(2001, 1, 1, 1, 1, 3, 0, utc)
+    ticket.save_changes("jim", "Other", t3)
+    log = ticket.get_changelog()
+    assert len(log) == 4
+    assert log[0] == (t1, "jane", "comment", "1", "Testing", True)
+    assert log[1:3] == [
+        (t2, "mark", "attachment", "", "file.txt", False),
+        (t2, "mark", "comment", "", "My file", False),
+    ]
+    assert log[3] == (t3, "jim", "comment", "2", "Other", True)
+
+
 def test_subsecond_change(env):
     """Perform two ticket changes within a second."""
     tkt_id = _insert_ticket("Test", reporter="joe", component="foo")

@@ -275,11 +275,6 @@ milestone:?action=new
     datestr_future=format_datetime(dt_future, locale="en", tzinfo=utc),
 )
 
-MILESTONE_XFAIL = dict.fromkeys(
-    _titles(MILESTONE_TEST_CASES),
-    "needs the roadmap module (RoadmapModule, chunk 8): the milestone: link resolver",
-)
-
 
 def milestone_setup(tc):
     boo = Milestone()
@@ -587,9 +582,7 @@ CASES = [
     *wikisyntax_test_cases(
         REPORT_TEST_CASES, report_setup, __file__, xfail=REPORT_XFAIL
     ),
-    *wikisyntax_test_cases(
-        MILESTONE_TEST_CASES, milestone_setup, __file__, xfail=MILESTONE_XFAIL
-    ),
+    *wikisyntax_test_cases(MILESTONE_TEST_CASES, milestone_setup, __file__),
     *wikisyntax_test_cases(
         QUERY_TEST_CASES,
         ticket_setup,

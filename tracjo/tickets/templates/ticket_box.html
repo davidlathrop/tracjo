@@ -1,0 +1,186 @@
+{% comment %} Copyright (C) 2010-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Ticket Box (ticket fields along with description).
+
+  Arguments:
+   - ticket: the ticket to be shown
+   - fields: ticket field metadata
+   - description_change: metadata about changes in the description
+   - can_append: True if the user is allowed to append to tickets
+   - preview_mode: if True, show the "draft" background
+   - hide=False: if True, hide the box
+   - reporter_link=None: rendered link for the reporter field
+   - owner_link=None: rendered link for the owner field
+   - chrome_info_script=False: if True, load what the content needs
+     (when the box answers the automatic preview)
+{% endcomment %}{% load i18n trac wiki ticket %}
+<div id="ticket">
+  {% if not ticket.exists and preview_mode %}
+  {% warnings chrome.warnings 'trac-preview-warning' %}
+  {% endif %}
+  <div id="ticketbox"{% class_attr 'trac-content' ticketdraft=preview_mode %}{% if hide %} style="display: none"{% endif %}>
+    <div class="date">
+      {% if ticket.exists %}
+      {% pretty_dateinfo ticket.time as created %}
+      <p>{% blocktranslate %}Opened {{ created }}{% endblocktranslate %}</p>
+      {% endif %}
+      {% if closetime %}
+      {% pretty_dateinfo closetime as closed %}
+      <p>{% blocktranslate %}Closed {{ closed }}{% endblocktranslate %}</p>
+      {% endif %}
+      {% if ticket.changetime != ticket.time and ticket.changetime != closetime %}
+      {% pretty_dateinfo ticket.changetime as modified %}
+      <p>{% blocktranslate %}Last modified {{ modified }}{% endblocktranslate %}</p>
+      {% endif %}
+      {% if not ticket.exists %}
+      <p><span class="trac-loading"></span><i>{% translate "(ticket not yet created)" %}</i></p>
+      {% endif %}
+    </div>
+
+    <h2>
+      <a href="{% href 'ticket' ticket.id %}" class="trac-id">#{{ ticket.id|default_if_none:'' }}</a>
+      <span class="trac-status">
+        {% rendered_or fields 'status' ticket.status %}
+      </span>
+      {% if ticket.type %}
+      <span class="trac-type">
+        {% rendered_or fields 'type' ticket.type %}
+      </span>
+      {% endif %}
+      {% if ticket.resolution %}
+      <span class="trac-resolution">
+        ({% rendered_or fields 'resolution' ticket.resolution %})
+      </span>
+      {% endif %}
+    </h2>
+
+    <h1 id="trac-ticket-title" class="searchable">
+      <span class="summary">{{ ticket.summary|default_if_none:'' }}</span>
+      {% if version is not None %}
+      {% setblock version_link %}
+      {% if version == 0 %}
+      <a href="#comment:description">{% translate "Initial Version" %}</a>
+      {% else %}
+      <a href="#comment:{{ version }}">{% blocktranslate %}Version {{ version }}{% endblocktranslate %}</a>
+      {% endif %}
+      {% endsetblock %}
+      {% blocktranslate trimmed %}
+      &mdash; at {{ version_link }}
+      {% endblocktranslate %}
+      {% endif %}
+    </h1>
+
+    <table class="properties">
+      {% box_people ticket as people %}
+      <tr>
+        <th id="h_reporter"{% if not people.reporter %} class="missing"{% endif %}>{% translate "Reported by:" %}</th>
+        <td class="searchable" headers="h_reporter">{{ people.reporter }}</td>
+
+        <th id="h_owner"{% if not people.owner %} class="missing"{% endif %}>{% translate "Owned by:" %}</th>
+        <td headers="h_owner">{{ people.owner }}</td>
+      </tr>
+      {% for row in fields|box_fields|group_fields %}
+      <tr>
+        {% for field in row %}
+        {% if forloop.first or row|length > 1 %}
+        <th{% box_header_attrs field ticket %}>
+          {% if field %}
+          {% firstof field.label field.name as label %}
+          {% blocktranslate %}{{ label }}:{% endblocktranslate %}
+          {% endif %}
+        </th>
+        <td{% box_cell_attrs field row %}>
+          {% if field %}
+          {% with value=ticket|field:field.name %}
+          {% if 'rendered' in field %}
+          {{ field.rendered|default_if_none:'' }}
+          {% elif not value %}
+          {% elif field.type == 'time' %}
+          {% field_dateinfo value field %}
+          {% elif field.type == 'text' and field.format == 'wiki' %}
+          {% wiki_to_oneliner context value %}
+          {% elif field.type == 'textarea' and field.format == 'wiki' %}
+          {% wiki_to_html context value escape_newlines=preserve_newlines %}
+          {% elif field.type == 'textarea' %}
+          {% for line in value.splitlines %}
+          {% if not forloop.first %}
+          <br />
+          {% endif %}
+          {{ line }}
+          {% endfor %}
+          {% else %}
+          {{ value }}
+          {% endif %}
+          {% endwith %}
+          {% endif %}
+        </td>
+        {% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+    <div class="description">
+      <h2 id="comment:description">{% translate "Description" %}
+        {% if description_change %}
+        <a href="{% href 'ticket' ticket.id action='diff' version=description_change.cnum %}"
+           class="lastmod trac-diff"
+           title="{{ description_change.date|stringformat:'s' }}">
+          {% authorinfo description_change.author as author %}
+          {% blocktranslate trimmed %}
+          (last modified by {{ author }})
+          {% endblocktranslate %}
+        </a>
+        {% endif %}
+      </h2>
+
+      {% comment %} Quote the description (only for existing tickets) {% endcomment %}
+      {% if ticket.exists and can_append %}
+      <form id="addreply" method="get" action="#comment">
+        <div class="inlinebuttons{% if not ticket.description %} trac-noreplybutton{% endif %}">
+          <input type="hidden" name="replyto" value="description" />
+          <input type="submit" name="reply"
+                 value="{% captioned_button '↳' 'Reply' %}"
+                 title="{% translate 'Reply, quoting this description' %}" />
+        </div>
+      </form>
+      {% endif %}
+
+      <script>
+        // float left elements like inlinebuttons will be presented in
+        // right-to-left order, i.e. those added before #addreply will
+        // be on the right, those added after will be on the left
+        function insertNearReplyToDescription(content, side) {
+          if (side === 'right') {
+            $("#ticket .description #addreply").before(content);
+          } else if (side === 'rightmost') {
+            $("#ticket .description > h2").after(content);
+          } else if (side === 'leftmost') {
+            $("#ticket .description").children(".searchable, br")
+              .before(content);
+          } else { // 'left'
+            $("#ticket .description #addreply").after(content);
+          }
+        }
+      </script>
+
+      {% if ticket.description %}
+      <div class="searchable">
+        {% wiki_to_html context ticket.description escape_newlines=preserve_newlines %}
+      </div>
+      {% else %}
+      <br style="clear: both" />
+      {% endif %}
+    </div>
+    {% if chrome_info_script %}
+    {% chrome_info_script %}
+    {% endif %}
+  </div>
+</div>

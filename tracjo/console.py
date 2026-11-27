@@ -19,6 +19,17 @@ def main(argv=None):
 
         create_env_dir(get_env_dir())
 
+    if len(argv) > 2 and argv[1] == "version":
+        # Django answers ``version`` with its own version number, whatever
+        # follows; ``tracjo-admin version list`` is the command managing
+        # the versions of the ticket system (``--version`` stays Django's).
+        import django
+        from django.core.management import ManagementUtility
+
+        django.setup()
+        ManagementUtility(argv).fetch_command("version").run_from_argv(argv)
+        return
+
     from django.core.management import execute_from_command_line
 
     execute_from_command_line(argv)

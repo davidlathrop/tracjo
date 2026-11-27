@@ -1,0 +1,32 @@
+{% comment %} Copyright (C) 2011-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Render data relevant to automatic ticket preview.
+{% endcomment %}{% load i18n trac ticket %}
+{% has_perm 'TICKET_APPEND' ticket.resource as can_append %}
+{% include "ticket_box.html" with chrome_info_script=False %}
+<div id="changelog">
+  {% for change in changes %}
+  <div{% change_attrs change start_time %}>
+    {% include "ticket_change.html" with edited_comment=None cnum_edit=0 %}
+  </div>
+  {% endfor %}
+</div>
+<input type="hidden" name="view_time"
+       value="{{ ticket.changetime|utimestamp }}"/>
+<div id="preview">
+  {% if change_preview.fields or change_preview.comment %}
+  {% include "ticket_change.html" with change=change_preview preview=True %}
+  {% endif %}
+</div>
+{% warnings chrome.warnings 'trac-preview-warning' close_message=False %}
+{% if chrome_info_script %}
+{% chrome_info_script %}
+{% endif %}

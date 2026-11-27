@@ -692,6 +692,8 @@ def test_panels_are_sorted_and_grouped(admin, actions):
             return "admin_sample.html", {"page": page, "path_info": path_info}
 
     registry.enable_component(TicketPanels)
+    # The real panels of the ticket system are left out.
+    registry.disable_component("tracjo.tickets.admin")
     req = MockRequest(authname=admin, path_info="/admin")
     response = process_request(req)
 
@@ -754,6 +756,8 @@ def test_navigation_item(admin):
 
 def test_panels_require_permissions(actions):
     ps = PermissionSystem()
+    # The panels of the General category only.
+    registry.disable_component("tracjo.tickets.admin")
 
     def panels(authname):
         return [

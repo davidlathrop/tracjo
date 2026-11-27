@@ -754,20 +754,48 @@ class Ticket(models.Model):
         the `permanent` flag is used to distinguish collateral changes
         that are not yet immutable (like attachments, currently).
         """
-        # TODO: Trac adds the attachments of the ticket here, as
-        # ``attachment`` and ``comment`` changes that are not permanent.
-        # They come with the attachment app.
+        from tracjo.attachments.models import Attachment
+
         changes = TicketChange.objects.filter(ticket_id=self.id)
+        attachments = Attachment.objects.filter(
+            parent_realm=self.realm, parent_id=str(self.id)
+        )
         if to_utimestamp(when):
             changes = changes.filter(time=when)
+            attachments = attachments.filter(date=when)
+        rows = {
+            (*row, 1)
+            for row in changes.values_list(
+                "time", "author", "field", "oldvalue", "newvalue"
+            )
+        }
+        # The attachments of the ticket, each an ``attachment`` change and a
+        # ``comment`` change (its description).
+        for t, author, filename, description in attachments.values_list(
+            "date", "author", "filename", "description"
+        ):
+            rows.add((t, author, "attachment", None, filename, 0))
+            rows.add((t, author, "comment", None, description, 0))
+
+        # Trac's query is a UNION ordered by time, permanent, author and
+        # field, NULL first (and here by new value, for a stable order).
+        def order(row):
+            t, author, field, _old, new, permanent = row
+            return (
+                to_utimestamp(t) or 0,
+                permanent,
+                author is not None,
+                author or "",
+                field,
+                new or "",
+            )
+
         log = []
-        for t, author, field, oldvalue, newvalue in changes.order_by(
-            "time", "author", "field"
-        ).values_list("time", "author", "field", "oldvalue", "newvalue"):
+        for t, author, field, oldvalue, newvalue, permanent in sorted(rows, key=order):
             if field in self.time_fields:
                 oldvalue = _db_str_to_datetime(oldvalue)
                 newvalue = _db_str_to_datetime(newvalue)
-            log.append((t, author, field, oldvalue or "", newvalue or "", 1))
+            log.append((t, author, field, oldvalue or "", newvalue or "", permanent))
         return log
 
     def get_change(self, cnum=None, cdate=None):

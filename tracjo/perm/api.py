@@ -336,14 +336,12 @@ class PermissionSystem(Component, IPermissionRequestor):
         used for managing user and group permissions.""",
     )
 
-    # TODO: Trac's default has DefaultTicketPolicy after DefaultWikiPolicy;
-    # add it with the ticket pages (chunk 6), which define it. Naming a
-    # component that does not exist is a configuration error.
     policies = OrderedExtensionsOption(
         "trac",
         "permission_policies",
         IPermissionPolicy,
-        "DefaultWikiPolicy, DefaultPermissionPolicy, LegacyAttachmentPolicy",
+        "DefaultWikiPolicy, DefaultTicketPolicy, DefaultPermissionPolicy, "
+        "LegacyAttachmentPolicy",
         False,
         """List of components implementing `IPermissionPolicy`, in the order
         in which they will be applied. These components manage fine-grained

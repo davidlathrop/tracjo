@@ -1,0 +1,103 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac wiki roadmap %}
+
+{% block title %}{% translate "Roadmap" %} {{ block.super }}{% endblock title %}
+
+{% block content %}
+    <div id="content" class="roadmap">
+
+      <form id="prefs" method="get" action="{{ req.path }}">
+        <div>
+          <input type="checkbox" id="showcompleted" name="show"
+                 value="completed"{% if 'completed' in show %} checked="checked"{% endif %}/>
+          <label for="showcompleted">{% translate "Show completed milestones" %}</label>
+        </div>
+        <div>
+          <input type="checkbox" id="hidenoduedate" name="show"
+                 value="noduedate"{% if 'noduedate' in show %} checked="checked"{% endif %}/>
+          <label for="hidenoduedate">{% translate "Hide milestones with no due date" %}</label>
+        </div>
+        <div class="buttons">
+          <input type="submit" value="{% translate 'Update' %}"/>
+        </div>
+      </form>
+
+      <h1>{% translate "Roadmap" %}</h1>
+
+      <div class="milestones">
+        {% for milestone, mstats in milestones|zip_with:milestone_stats %}
+        <div class="milestone">
+          <div class="info trac-progress">
+            <h2><a href="{% href 'milestone' milestone.name %}">
+                {% setblock name %}<em>{{ milestone.name }}</em>{% endsetblock %}
+                {% blocktranslate trimmed %}
+                Milestone: {{ name }}
+                {% endblocktranslate %}
+            </a></h2>
+            <p class="date">
+              {% if milestone.completed %}
+              {% dateinfo milestone.completed as duration %}
+              {% format_datetime milestone.completed as date %}
+              {% blocktranslate trimmed %}
+              Completed {{ duration }} ago ({{ date }})
+              {% endblocktranslate %}
+              {% elif milestone.is_late %}
+              {% dateinfo milestone.due as duration %}
+              <strong>
+                {% blocktranslate trimmed %}
+                {{ duration }} late
+                {% endblocktranslate %}
+              </strong> ({% format_datetime milestone.due %})
+              {% elif milestone.due %}
+              {% dateinfo milestone.due as duration %}
+              {% format_datetime milestone.due as date %}
+              {% blocktranslate trimmed %}
+              Due in {{ duration }} ({{ date }})
+              {% endblocktranslate %}
+              {% else %}
+              {% blocktranslate trimmed %}
+              No date set
+              {% endblocktranslate %}
+              {% endif %}
+            </p>
+            {% if mstats.stats.count %}
+            {% include "progress_bar.html" with stats=mstats.stats interval_hrefs=mstats.interval_hrefs stats_href=mstats.stats_href %}
+            {% endif %}
+          </div>
+
+          <div class="description">
+
+            {% wiki_to_html context|child:milestone.resource milestone.description %}
+          </div>
+
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if 'MILESTONE_CREATE' in perm %}
+      <div class="buttons">
+        <form id="add" method="get" action="{% href 'milestone' %}"><div>
+          <input type="hidden" name="action" value="new" />
+          <input type="submit" value="{% translate 'Add new milestone' %}" />
+        </div></form>
+      </div>
+      {% endif %}
+
+      {% wikihelp 'TracRoadmap' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using the roadmap.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+    {{ block.super }}
+{% endblock content %}

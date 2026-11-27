@@ -69,13 +69,6 @@ def _assert_redirected(response):
     assert response.status_code in (302, 303)
 
 
-needs_ticket_pages = pytest.mark.xfail(
-    strict=True,
-    reason="needs the ticket pages (TicketModule, chunk 6): nothing handles "
-    "/newticket and /ticket/<id> yet",
-)
-
-
 def test_get_all_actions_custom_attribute(ctlr):
     """Custom attribute in ticket-workflow."""
     section = config["ticket-workflow"]
@@ -92,7 +85,6 @@ def test_get_all_actions_custom_attribute(ctlr):
     assert resolve_action["set_milestone"] == "reject"
 
 
-@needs_ticket_pages
 def test_owner_from_component(ctlr):
     """Verify that the owner of a new ticket is set to the owner
     of the component.
@@ -116,7 +108,6 @@ def test_owner_from_component(ctlr):
     assert ticket["owner"] == "cowner3"
 
 
-@needs_ticket_pages
 def test_component_change(ctlr):
     """New ticket owner is updated when the component is changed."""
     _add_component("component3", "cowner3")
@@ -149,7 +140,6 @@ def test_component_change(ctlr):
     assert ticket["owner"] == "cowner4"
 
 
-@needs_ticket_pages
 def test_component_change_and_owner_change(ctlr):
     """New ticket owner is not updated if owner is explicitly
     changed.
@@ -184,7 +174,6 @@ def test_component_change_and_owner_change(ctlr):
     assert ticket["owner"] == "owner1"
 
 
-@needs_ticket_pages
 def test_old_owner_not_old_component_owner(ctlr):
     """New ticket owner is not updated if old owner is not the owner
     of the old component.
@@ -219,7 +208,6 @@ def test_old_owner_not_old_component_owner(ctlr):
     assert ticket["owner"] == "owner1"
 
 
-@needs_ticket_pages
 def test_new_component_has_no_owner(ctlr):
     """Ticket is not disowned when the component is changed to a
     component with no owner.

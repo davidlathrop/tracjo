@@ -25,9 +25,9 @@ expected next to this repository, in `../Trac-1.6`.
 | 3 | Wiki rendering engine: parser, formatters, processors, macros and link resolvers | done |
 | 4 | Mimeview and attachments | done |
 | 5 | Wiki app: pages, history, diff, rename, built-in macros, import/export | done |
-| 6 | Ticket core: models, custom fields, workflow, ticket pages | model layer done; ticket pages ported, to be committed with chunk 8 (they need `MILESTONE_VIEW`) |
+| 6 | Ticket core: models, custom fields, workflow, ticket pages | done |
 | 7 | Query, reports, batch modify | |
-| 8 | Roadmap, milestones, ticket admin panels | in progress |
+| 8 | Roadmap, milestones, ticket admin panels | done |
 | 9 | Site modules: timeline, search, preferences, about, general admin panels | done |
 | 10 | Notifications | in progress |
 | 11 | Version control core and Git | done |
@@ -289,26 +289,27 @@ ported code must take into account:
   and `ISearchSource` (`tracjo/search/api.py`) exist ahead of the timeline
   and search pages, so that modules can implement them as they are ported.
   `search_to_q` replaces Trac's `search_to_sql`.
-- `[trac] permission_policies` defaults to `DefaultWikiPolicy,
-  DefaultPermissionPolicy, LegacyAttachmentPolicy`. Add `DefaultTicketPolicy`
-  after `DefaultWikiPolicy` with the ticket pages (chunk 6), as in Trac's
-  default; naming a component that does not exist is a configuration error.
+- `[trac] permission_policies` defaults to Trac's chain: `DefaultWikiPolicy,
+  DefaultTicketPolicy, DefaultPermissionPolicy, LegacyAttachmentPolicy`.
 - All of Trac's golden wiki syntax cases pass (`tracjo/wiki/tests/
   test_formatter.py`).
 - Tests that need modules not ported yet are strict expected failures
   (`xfail(strict=True)`), which fail loudly once the module lands: remove
-  the marker then. Among them: the five owner/component workflow tests in
-  `tracjo/tickets/tests/test_default_workflow.py` (ticket pages, chunk 6),
-  the report, query and milestone cases of `tracjo/tickets/tests/
-  test_wikisyntax.py` (chunks 7 and 8). Find them all with
-  `grep -rn "xfail" tracjo`.
+  the marker then. Find them all with `grep -rn "xfail" tracjo`; most wait
+  for the query module and the reports (chunk 7): the query links of the
+  ticket pages, the report and query cases of `tracjo/tickets/tests/
+  test_wikisyntax.py`, three milestone scenarios.
 - Stand-ins defined in test fixtures, to replace when the real component
   lands: a component declaring `TICKET_BATCH_MODIFY` (chunk 7) and a
   one-rule `AuthzPolicy` (chunk 13), in `tracjo/tickets/tests/`; a
-  permission policy in place of `AuthzPolicy` in the wiki functional tests.
+  permission policy in place of `AuthzPolicy` in the wiki functional tests;
+  an `extra_permission` fixture in `tracjo/tickets/tests/test_web_ui.py` in
+  place of `ExtraPermissionsProvider` (chunk 13).
 - `tracjo/wiki/tests/test_functional.py` drives Trac's functional scenarios
-  through a small form-filling test browser with real CSRF checks. Move it
-  to `tracjo/web/testing.py` when other apps port their functional tests.
+  through a small form-filling test browser with real CSRF checks. The
+  ticket, roadmap and version control tests import or copy it
+  (`tracjo/tickets/tests/web_ui_helpers.py`, `roadmap_helpers.py`): move it
+  to `tracjo/web/testing.py` and make them use it from there.
 - Django's upload parser keeps only what follows the last backslash of an
   uploaded file's name (`back\slash.txt` becomes `slash.txt`); Trac keeps
   the whole name. One wiki scenario is an expected failure for this.
@@ -330,12 +331,29 @@ ported code must take into account:
   renamed, ticket deleted, milestone deleted or renamed. Bulk deletes
   through a queryset send no signal and leave the attachments behind:
   delete tickets and milestones one by one.
-- No milestone resource manager exists until chunk 8: until then a
-  milestone cannot get attachments, and renaming one that has some
-  (imported data) fails and is rolled back.
-- `Ticket.get_changelog` must merge the ticket's attachments into the
-  changelog as Trac's UNION query does (TODO in `tracjo/tickets/models.py`),
-  then `test_changelog_with_attachment` can be ported (chunk 6).
+- Query and reports (chunk 7) must provide `tracjo.tickets.query.QueryModule`
+  at exactly that path: the ticket pages and the roadmap link field values
+  and progress bars to queries only when it exists and is enabled. The query
+  writes the session keys `query_tickets` (space-separated ids) and
+  `query_href` to `request.prefs`, which the ticket pages read for their
+  prev/next links.
+- Notifications (chunk 10) must provide `tracjo.notification.api.
+  NotificationSystem` and `tracjo.tickets.notification.BatchTicketChangeEvent`
+  under these names: milestone retargeting sends them when they exist. The
+  ticket pages send their notifications from `TicketModule._notify`.
+- `tracjo/tickets/web_ui.py` keeps a fallback `_group_milestones` for when
+  the roadmap module is missing; the roadmap is ported, so it can go.
+- `tracjo-admin version ...` is routed to the ticket `version` command by
+  `tracjo/console.py`, because Django answers `version` itself;
+  `tracjo-admin version` alone and `--version` still print Django's version.
+- `TicketAdminCommand` (`tracjo/tickets/admin.py`) turns Trac's command
+  declarations into subcommands with completion and per-command help; chunk
+  14 should move it to `tracjo/core/management/base.py` for every command.
+- Generic template filters written for one app that belong in
+  `tracjo/web/templatetags/trac.py`: `zip_with` and `capitalize`
+  (`tracjo/tickets/templatetags/roadmap.py`), `utimestamp`,
+  `chrome_info_script`, `captioned_button` and `warnings`
+  (`tracjo/tickets/templatetags/ticket.py`).
 - Management commands report errors as `AdminCommandError: <message>` with
   exit status 1 (`SubcommandCommand`); `trac-admin` prints the exception
   class (`ResourceNotFound: ...`) and exits with status 2. Chunk 14 should
@@ -345,13 +363,6 @@ ported code must take into account:
 - In templates, wiki text is rendered with `{% load wiki %}` and
   `{% wiki_to_html context text %}` / `{% wiki_to_oneliner context text %}`.
 
-- `[trac] permission_policies` defaults to `DefaultPermissionPolicy` only.
-  Trac's default is `DefaultWikiPolicy, DefaultTicketPolicy,
-  DefaultPermissionPolicy, LegacyAttachmentPolicy`; extend it as chunks 4,
-  5 and 6 add those policies.
-- `tracjo-admin session set default_handler` does not validate the handler
-  name yet, and `session purge` parses only ISO dates and "N units ago".
-  Both wait for chunk 2 (request handlers, `datefmt`).
 - The error page for internal errors shows administrators the traceback and
   the system information. Trac's offer to file the error on
   trac.edgewall.org or with a plugin's maintainer is not ported: those
@@ -370,8 +381,11 @@ ported code must take into account:
   corrupt Trac's microsecond keys (`ticket_change.time`). Backup and
   database conversion (chunk 14) must not go through `dumpdata` in JSON.
 - A time custom field holding seconds (imported data) is displayed without
-  them, so re-saving the ticket form would record a change. Chunk 6 should
-  compare such fields at the precision of the display format.
+  them; the ticket pages keep the stored value when the submitted text is
+  what the stored value displays as, so re-saving records no change.
+- `[ticket] preserve_newlines = default` means yes, Tracjo environments
+  being new. The importer of Trac environments (chunk 14) must set it to no
+  for databases created before Trac 0.11, as Trac's own default does.
 - Static files are served by Tracjo itself under `/chrome/`, as Trac does,
   unless `TRACJO_SERVE_STATIC` is false. The deployment documentation
   (chunk 14) must describe `collectstatic` and serving `STATIC_ROOT` from

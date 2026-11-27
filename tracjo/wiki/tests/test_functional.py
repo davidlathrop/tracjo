@@ -59,10 +59,10 @@ from tracjo.wiki.web_ui import WikiModule
 
 pytestmark = pytest.mark.django_db
 
-#: Trac's default ``[trac] permission_policies``, less the policy of the
-#: ticket pages, which are not ported yet.
+#: Trac's default ``[trac] permission_policies``.
 PERMISSION_POLICIES = (
-    "DefaultWikiPolicy, DefaultPermissionPolicy, LegacyAttachmentPolicy"
+    "DefaultWikiPolicy, DefaultTicketPolicy, DefaultPermissionPolicy, "
+    "LegacyAttachmentPolicy"
 )
 
 
