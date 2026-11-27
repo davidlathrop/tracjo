@@ -32,7 +32,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 10 | Notifications | done |
 | 11 | Version control core and Git | done |
 | 12 | Version control web UI | done |
-| 13 | Subversion and optional integrations (`tracopt`) | permission and ticket components done; Subversion backend in progress (its Python bindings cannot be installed here: written, tested only where the bindings are not needed) |
+| 13 | Subversion and optional integrations (`tracopt`) | done; the Subversion backend could not be run here (see the notes) |
 | 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | translations done; Trac environment importer in progress |
 
 Chunks 0 to 4 are sequential. After that, wiki (5), tickets (6, 7, 8, 10)
@@ -332,12 +332,17 @@ ported code must take into account:
   the whole name. One wiki scenario is an expected failure for this.
 - The commit ticket updater (chunk 13) listens to the `changeset_added`
   and `changeset_modified` signals of `tracjo/versioncontrol/signals.py`.
-- Subversion (chunk 13): its property renderers implement
-  `IPropertyRenderer` and `IPropertyDiffRenderer` of
-  `tracjo.versioncontrol.web_ui`; its functional tests can mirror the Git
-  fixtures of `tracjo/versioncontrol/tests/conftest.py` (`WorkingCopy`,
-  `add_git_repository`) and restore Trac's exact expectations (numbered
-  revisions, `/log?revs=1-2`, revision 0 of an empty repository).
+- **The Subversion backend has never run.** Its SWIG Python bindings could
+  not be installed for Python 3.15 on the development machine, so
+  `tracjo/contrib/versioncontrol/svn/svn_fs.py` is ported from Trac's code
+  but untested: its repository tests (Trac's, on Trac's dump) and its
+  functional scenarios are written and skipped without the bindings and
+  `svnadmin`. The property renderers and the pure helpers (`util.py`) are
+  tested. Run `uv run pytest tracjo/contrib/versioncontrol/svn` on a
+  machine with the bindings before relying on Subversion support.
+- As in Trac, the bindings are imported when `SubversionConnector` is
+  created: without them, the connector loads and explains that Subversion
+  is not supported.
 - Version control API changes beyond the dropped `env`: `BlameAnnotator`
   takes only the rendering context, and `render_zip` returns a streaming
   response instead of raising `RequestDone`.
