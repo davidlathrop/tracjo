@@ -7,6 +7,5 @@ class NotificationConfig(AppConfig):
     verbose_name = "Notifications"
 
     def ready(self):
-        # Import the modules defining components here, so that they are
-        # registered when Django starts.
-        pass
+        # Importing these modules registers their components.
+        from . import api, mail, prefs  # noqa: F401

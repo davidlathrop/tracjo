@@ -1,0 +1,25 @@
+{% load i18n mimeview %}{% trimblocks %}{% comment %}
+  The body of the notification of a batch modification, in plain text:
+  its output is Trac's, line for line. A {% blocktranslate %} counts as a
+  block for {% trimblocks %}, which removes the end of line after it:
+  hence the empty line that follows each one used as a line of text.
+  Trac's template has empty lines after some of its line statements,
+  which Jinja2 removes with the statement: they are left out here.
+{% endcomment %}
+{% autoescape off %}
+{% blocktranslate trimmed with tickets=tickets_descr author=author %}Batch modification to {{ tickets }} by {{ author }}:{% endblocktranslate %}
+
+{{ changes_descr }}
+{% if action %}
+{% blocktranslate trimmed with action=action %}Action: {{ action }}{% endblocktranslate %}
+
+{% endif %}
+{% if comment %}
+{% translate "Comment:" %}
+{{ comment }}
+{% endif %}
+{{ "-- " }}
+{% blocktranslate trimmed with link=ticket_query_link %}Tickets URL: <{{ link }}>{% endblocktranslate %}
+
+{{ project.name }} <{{ project.url|default:abs_href }}>
+{{ project.descr }}{% endautoescape %}

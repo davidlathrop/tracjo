@@ -29,7 +29,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 7 | Query, reports, batch modify | in progress |
 | 8 | Roadmap, milestones, ticket admin panels | done |
 | 9 | Site modules: timeline, search, preferences, about, general admin panels | done |
-| 10 | Notifications | in progress |
+| 10 | Notifications | done |
 | 11 | Version control core and Git | done |
 | 12 | Version control web UI | in progress |
 | 13 | Subversion and optional integrations (`tracopt`) | |
@@ -337,10 +337,9 @@ ported code must take into account:
   writes the session keys `query_tickets` (space-separated ids) and
   `query_href` to `request.prefs`, which the ticket pages read for their
   prev/next links.
-- Notifications (chunk 10) must provide `tracjo.notification.api.
-  NotificationSystem` and `tracjo.tickets.notification.BatchTicketChangeEvent`
-  under these names: milestone retargeting sends them when they exist. The
-  ticket pages send their notifications from `TicketModule._notify`.
+- The commit ticket updater (chunk 13) sends its notifications with
+  `NotificationSystem().notify(TicketChangeEvent("changed", ticket, when,
+  author, comment))`, as `TicketModule._notify` does.
 - `tracjo/tickets/web_ui.py` keeps a fallback `_group_milestones` for when
   the roadmap module is missing; the roadmap is ported, so it can go.
 - `tracjo-admin version ...` is routed to the ticket `version` command by
@@ -358,8 +357,6 @@ ported code must take into account:
   exit status 1 (`SubcommandCommand`); `trac-admin` prints the exception
   class (`ResourceNotFound: ...`) and exits with status 2. Chunk 14 should
   decide whether the interactive shell mimics Trac here.
-- Chunk 10 should take over `EMAIL_LOOKALIKE_PATTERN`, defined for now in
-  `tracjo/wiki/parser.py`.
 - In templates, wiki text is rendered with `{% load wiki %}` and
   `{% wiki_to_html context text %}` / `{% wiki_to_oneliner context text %}`.
 
@@ -375,8 +372,20 @@ ported code must take into account:
   eggs). The preference panel for the session key shows it read-only: an
   anonymous visitor can restore another session's settings by typing its
   key, but cannot rename their own.
-- Django 6.1 replaces the `EMAIL_*` settings with `MAILERS`; chunk 10 must
-  send through `django.core.mail.mailers`.
+- Notifications send through Django 6.1's `MAILERS` setting (it replaces the
+  `EMAIL_*` settings): messages are built exactly as Trac builds them and
+  passed to the default mailer unchanged. When it is Django's SMTP backend,
+  Trac's `[notification] smtp_*`, `use_tls` and `use_ssl` options, when set,
+  override its `OPTIONS` (see `SmtpEmailSender`). `use_ssl` is not in Trac.
+- Notification subject templates (`[notification] ticket_subject_template`)
+  are Jinja2 expressions in Trac; Tracjo renders `${expression}` with
+  Jinja2's lookup rules and a few filters, without depending on Jinja2. A
+  template using `{% %}` statements or other filters is an error.
+- `tracjo.notification.testing` (`Outbox`, `parse_smtp_message`) reads sent
+  messages from Django's locmem outbox the way Trac's tests read their
+  fake SMTP server.
+- Anonymous visitors' notification rules and e-mail addresses live in their
+  Django session, so they need a server-side session engine (the default).
 - Django's JSON serializer truncates datetimes to milliseconds, which would
   corrupt Trac's microsecond keys (`ticket_change.time`). Backup and
   database conversion (chunk 14) must not go through `dumpdata` in JSON.

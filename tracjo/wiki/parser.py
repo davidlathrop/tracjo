@@ -9,19 +9,9 @@ formatters of `tracjo.wiki.formatter` apply them.
 import re
 
 from tracjo.core.components import Component
+from tracjo.notification.api import EMAIL_LOOKALIKE_PATTERN
 
 __all__ = ["EMAIL_LOOKALIKE_PATTERN", "WikiParser", "parse_processor_args"]
-
-#: What is taken for an e-mail address in wiki text. Trac defines it in
-#: ``trac.notification.mail``.
-EMAIL_LOOKALIKE_PATTERN = (
-    # the local part
-    r"[a-zA-Z0-9.'+_-]+"
-    "@"
-    # the domain name part (RFC:1035)
-    r"(?:[a-zA-Z0-9_-]+\.)+"  # labels (but also allow '_')
-    r"[a-zA-Z](?:[-a-zA-Z\d]*[a-zA-Z\d])?"  # TLD
-)
 
 
 def _lhref_relative_target(sep):

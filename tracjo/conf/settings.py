@@ -212,8 +212,15 @@ MEDIA_ROOT = TRACJO_ENV_DIR / "files"
 # -- E-mail
 
 # Django's mailers; the default one delivers through an SMTP server on
-# localhost. Trac's [notification] smtp_* options map to its OPTIONS.
-MAILERS = {"default": {"BACKEND": "django.core.mail.backends.smtp.EmailBackend"}}
+# localhost. Trac's [notification] smtp_server, smtp_port, smtp_user,
+# smtp_password, use_tls and use_ssl options, when set, override its
+# OPTIONS for notifications (see tracjo.notification.mail.SmtpEmailSender).
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {"host": "localhost"},
+    }
+}
 
 # -- Logging
 

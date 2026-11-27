@@ -1616,14 +1616,18 @@ class TicketModule(
         An exception raised here is reported to the user as a warning; the
         change itself is saved.
 
-        TODO(chunk 10): the notification system is not ported yet, so
-        nothing is sent. Chunk 10 must make this method send the event
-        (``category`` is ``'created'`` or ``'changed'``; for a created
-        ticket, `author` is the authenticated user, not the reporter,
-        Trac's #11949). The model signals ``ticket_created`` and
+        ``category`` is ``'created'`` or ``'changed'``; for a created
+        ticket, `author` is the authenticated user, not the reporter
+        (Trac's #11949). The model signals ``ticket_created`` and
         ``ticket_changed`` are not the place: they are sent for every
         change, made through these pages or not.
         """
+        from tracjo.notification.api import NotificationSystem
+
+        from .notification import TicketChangeEvent
+
+        event = TicketChangeEvent(category, ticket, time, author, comment)
+        NotificationSystem().notify(event)
 
     def _do_create(self, req, ticket, action):
         # Save the action controllers we need to call side-effects for before

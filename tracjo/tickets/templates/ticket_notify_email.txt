@@ -1,0 +1,40 @@
+{% load i18n mimeview %}{% trimblocks %}{% comment %}
+  The body of the notification of a ticket change, in plain text: its
+  output is Trac's, line for line. A {% blocktranslate %} counts as a
+  block for {% trimblocks %}, which removes the end of line after it:
+  hence the empty line that follows each one used as a line of text.
+  Trac's template has empty lines after some of its line statements,
+  which Jinja2 removes with the statement: they are left out here.
+{% endcomment %}
+{% autoescape off %}
+{{ ticket_body_hdr }}
+{{ ticket_props }}
+{% if ticket.new %}
+{{ ticket.description }}
+{% else %}
+{% if changes_body %}
+{% blocktranslate trimmed with author=change.author %}Changes (by {{ author }}):{% endblocktranslate %}
+
+
+{{ changes_body }}
+{% endif %}
+{% if changes_descr %}
+{% if not changes_body and not change.comment and change.author %}
+{% blocktranslate trimmed with author=change.author %}Description changed by {{ author }}:{% endblocktranslate %}
+
+{% endif %}
+{{ changes_descr }}
+--
+{% endif %}
+{% if change.comment %}
+{% if changes_body %}{% translate "Comment:" %}{% else %}{% blocktranslate trimmed with author=change.author %}Comment (by {{ author }}):{% endblocktranslate %}{% endif %}
+
+
+{{ change.comment }}
+{% endif %}
+{% endif %}
+{{ "-- " }}
+{% blocktranslate trimmed with link=ticket.link %}Ticket URL: <{{ link }}>{% endblocktranslate %}
+
+{{ project.name }} <{{ project.url|default:abs_href }}>
+{{ project.descr }}{% endautoescape %}
