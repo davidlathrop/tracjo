@@ -26,7 +26,9 @@ Project options (Trac's ``trac.ini``) are not settings: see
 """
 
 import os
+from pathlib import Path
 
+from django.conf import global_settings
 from django.core.exceptions import ImproperlyConfigured
 
 from tracjo.utils import as_bool
@@ -188,6 +190,25 @@ LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
+
+# Tracjo's message catalogs, converted from Trac's by
+# scripts/import_trac_catalogs.py. Django finds the locale directories of
+# the apps by itself, but tracjo/ is not an app.
+LOCALE_PATHS = [Path(__file__).resolve().parent.parent / "locale"]
+
+# As Trac lists the locales it has catalogs for, Tracjo offers the
+# languages of its compiled catalogs, under Django's names, and English,
+# the language of the messages. Directory names are Django locale names
+# (pt_BR, zh_Hans), whose language codes are pt-br, zh-hans.
+_TRACJO_CATALOGS = {
+    path.parent.parent.name.lower().replace("_", "-")
+    for path in LOCALE_PATHS[0].glob("*/LC_MESSAGES/django.mo")
+}
+LANGUAGES = [
+    (code, name)
+    for code, name in global_settings.LANGUAGES
+    if code == "en" or code in _TRACJO_CATALOGS
+]
 
 # -- Static files and uploads
 
