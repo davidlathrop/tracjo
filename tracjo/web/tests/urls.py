@@ -121,6 +121,7 @@ urlpatterns = [
     path("conditional", conditional),
     path("trac-error", trac_error),
     path("not-found", not_found),
+    path("not-found/", not_found),
     path("forbidden", forbidden),
     path("plain-forbidden", plain_forbidden),
     path("bad-request", bad_request),

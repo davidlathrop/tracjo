@@ -1,0 +1,31 @@
+{% comment %} Copyright (C) 2008-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Snippet for a <th> corresponding to a sortable column.
+
+  Expects the following variables to be set specifically:
+
+   - `class_`: the CSS class for the column
+   - `title`:  the title attribute for the column
+
+  e.g.
+
+    {% include "sortable_th.html" with class_="name" title=_("Name") %}
+
+  Expects the following variables from the context:
+
+  order, desc, href, reponame, path, stickyrev
+{% endcomment %}
+{% load i18n versioncontrol %}
+<th{% if order == class_ %} class="{% if desc %}desc{% else %}asc{% endif %}"{% endif %}>
+  {% if order == class_ and not desc %}{% translate "(descending)" as direction %}{% else %}{% translate "(ascending)" as direction %}{% endif %}
+  <a title="{% blocktranslate with col=class_ %}Sort by {{ col }} {{ direction }}{% endblocktranslate %}"
+     href="{% sort_href class_ %}">{{ title }}</a>
+</th>

@@ -1,0 +1,56 @@
+{% load trac wiki mimeview versioncontrol %}{% trimblocks %}<?xml version="1.0"?>
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at http://trac.edgewall.com/license.html.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at http://trac.edgewall.org/.
+
+  The whitespace of the feed is that of Trac's: a line holding a one-line
+  comment gives an empty line, a line of block tags gives nothing.
+{% endcomment %}
+{# #}
+{# Revision log view - RSS flavor #}
+{# #}
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  {# jinjacheck: "no DTD found" OK #}
+  {% abs_href 'log' reponame path rev=rev as log_href %}
+  <channel>
+    <title>Revisions of {{ path }}</title>
+    <link>{{ log_href }}</link>
+    <description>Trac Log - Revisions of {{ path }}{% if reponame %} in {{ reponame }}{% endif %}</description>
+    <language>en-US</language>
+    <generator>Tracjo {{ trac.version }}</generator>
+    {% if chrome.logo.src_abs %}
+    <image>
+      <title>{{ project.name }}</title>
+      <url>{{ chrome.logo.src_abs }}</url>
+      <link>{{ log_href }}</link>
+    </image>
+    {% endif %}
+
+    {% for item in items %}
+    {% with change=changes|get:item.rev %}
+    {% child_context context 'changeset' change.rev parent=repos.resource as item_context %}
+    <item>
+      {% include "author_or_creator.rss" with author=change.author %}
+      <pubDate>{{ change.date|http_date }}</pubDate>
+      <title>Revision {% display_rev item.rev %}: {{ change.message|shorten_line }}</title>
+      {% abs_href 'changeset' item.rev reponame item.path as changeset_href %}
+      <link>{{ changeset_href }}</link>
+      <guid isPermaLink="false">{{ changeset_href }}</guid>
+      {% if verbose %}
+      {% wiki_to_html item_context change.message as description %}
+      {% elif wiki_format_messages %}
+      {% wiki_to_oneliner item_context change.message as description %}
+      {% endif %}
+      <description>{% if verbose or wiki_format_messages %}{{ description|force_escape }}{% else %}{{ change.message|force_escape }}{% endif %}</description>
+      <category>Log</category>
+    </item>
+    {% endwith %}
+    {% endfor %}
+ </channel>
+</rss>

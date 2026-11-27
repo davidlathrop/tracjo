@@ -14,11 +14,10 @@ Deviations from Trac's scenarios:
   the test in place of ``AuthzPolicy`` (``tracopt.perm.authz_policy`` is
   not ported yet), with the same rules.
 - ``RegressionTestTicket11584`` creates an empty Git repository instead of
-  a Subversion one. It ends on the repository browser (chunk 12): a strict
-  expected failure until then.
+  a Subversion one.
 
 The scenarios about the repository browser, the changeset, log and search
-pages and the timeline are those of the pages of chunk 12.
+pages and the timeline are in `test_functional_browser`.
 """
 
 import os
@@ -267,9 +266,6 @@ def test_regression_ticket11355(tc, tmp_path):
     tc.find("The repository directory must be an absolute path.")
 
 
-@pytest.mark.xfail(
-    strict=True, reason="needs the repository browser (/browser), chunk 12"
-)
 def test_regression_ticket11584(tc, tmp_path):
     """Test for regression of https://trac.edgewall.org/ticket/11584
     don't raise NoSuchChangeset for empty repository if no "rev" parameter

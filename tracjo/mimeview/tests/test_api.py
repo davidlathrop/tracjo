@@ -732,7 +732,7 @@ def test_render_with_line_numbers(context, renderers):
     # a list of lines, with unknown annotations and rendering hints
     context.set_hints(id="b-", lineno=10, marks="11-12")
     rendered = mimeview.render(
-        context, "text/x-sample-lines", "content", annotations=["blame", "lineno"]
+        context, "text/x-sample-lines", "content", annotations=["unknown", "lineno"]
     )
     assert str(rendered) == (
         '<table class="code"><thead><tr>'
@@ -768,9 +768,7 @@ def test_line_number_annotator_with_invalid_marks(context):
         "marks": None,
         "offset": 0,
     }
-    assert list(Mimeview().get_annotation_types()) == [
-        ("lineno", "Line", "Line numbers")
-    ]
+    assert ("lineno", "Line", "Line numbers") in Mimeview().get_annotation_types()
 
 
 @pytest.mark.django_db

@@ -4,9 +4,8 @@
 The tests of ``GitRepositoryTestCase`` run twice, as Trac's do: with the
 repository as it is and wrapped in the cache (``GitCachedRepositoryTestCase``
 inherits them). Those that drive the repository browser and the log
-(chunk 12) are strict expected failures until those pages exist: the
-backend part of the test runs first, and only a missing page is
-expected.
+call the views of those pages, where Trac's call ``match_request`` and
+``process_request``.
 """
 
 import io
@@ -17,6 +16,7 @@ import subprocess
 from datetime import datetime, timedelta
 
 import pytest
+from django.urls import resolve
 
 from tracjo.contrib.versioncontrol.git.git_fs import (
     GitCachedRepository,
@@ -39,7 +39,7 @@ from tracjo.versioncontrol.api import (
 )
 from tracjo.versioncontrol.models import RepositoryAttribute, Revision
 from tracjo.versioncontrol.tests.helpers import set_config
-from tracjo.web.testing import MockRequest
+from tracjo.web.testing import MockPerm, MockRequest
 
 from .helpers import GIT_BIN, GitCommands, requires_git
 
@@ -48,12 +48,6 @@ pytestmark = [pytest.mark.django_db, requires_git]
 log = logging.getLogger("tracjo.test")
 
 gitignore_content = b"*.py[co]\n\312\326\267\347\307\331.txt\n"
-
-needs_browser = pytest.mark.xfail(
-    strict=True,
-    raises=ImportError,
-    reason="needs the repository browser and log modules (chunk 12)",
-)
 
 
 class StopSync(Exception):
@@ -326,30 +320,31 @@ def _test_on_empty_repos(git, repos_path, cached_repository):
     with pytest.raises(NoSuchNode):
         repos.get_node("/path", youngest_rev)
 
-    from tracjo.versioncontrol.web_ui.browser import BrowserModule
-    from tracjo.versioncontrol.web_ui.log import LogModule
+    from tracjo.versioncontrol.web_ui.browser import browser
+    from tracjo.versioncontrol.web_ui.log import log
 
+    # Trac's MockRequest grants everything when no user is named.
     req = MockRequest(path_info="/browser/gitrepos")
-    browser_mod = BrowserModule()
-    assert browser_mod.match_request(req)
-    rv = browser_mod.process_request(req)
-    assert rv[0] == "browser.html"
-    assert rv[1]["rev"] is None
+    req.perm = MockPerm()
+    match = resolve(req.path_info)
+    assert match.func is browser
+    rv = match.func(req, *match.args, **match.kwargs)
+    assert rv.template_name == "browser.html"
+    assert rv.context_data["rev"] is None
 
     req = MockRequest(path_info="/log/gitrepos")
-    log_mod = LogModule()
-    assert log_mod.match_request(req)
-    rv = log_mod.process_request(req)
-    assert rv[0] == "revisionlog.html"
-    assert rv[1]["items"] == []
+    req.perm = MockPerm()
+    match = resolve(req.path_info)
+    assert match.func is log
+    rv = match.func(req, *match.args, **match.kwargs)
+    assert rv.template_name == "revisionlog.html"
+    assert rv.context_data["items"] == []
 
 
-@needs_browser
 def test_on_empty_and_cached_repos(git, repos_path):
     _test_on_empty_repos(git, repos_path, True)
 
 
-@needs_browser
 def test_on_empty_and_non_cached_repos(git, repos_path):
     _test_on_empty_repos(git, repos_path, False)
 
@@ -767,7 +762,6 @@ from :17
 """
 
 
-@needs_browser
 def test_iter_nodes(cached_repository, git, repos_path):
     _git_init(git, data=False)
     git.fast_import(_data_iter_nodes)

@@ -1,9 +1,9 @@
 """Git backend of the version control API (ported from
 ``tracopt.versioncontrol.git.git_fs``).
 
-Trac's ``CsetPropertyRenderer``, which renders the properties of the Git
-changesets (parents, children, branches, committer) on the changeset page,
-implements an interface of the repository browser and comes with it.
+`CsetPropertyRenderer` renders the properties of the Git changesets
+(parents, children, branches, committer and author) on the changeset
+page.
 """
 
 import itertools
@@ -17,8 +17,13 @@ from tracjo.core.components import Component
 from tracjo.core.config import BoolOption, IntOption, ListOption, Option, PathOption
 from tracjo.core.exceptions import TracError
 from tracjo.core.sysinfo import ISystemInfoProvider
-from tracjo.utils.datefmt import FixedOffset, to_timestamp
-from tracjo.utils.html import tag
+from tracjo.utils.datefmt import (
+    FixedOffset,
+    format_datetime,
+    to_timestamp,
+    user_time,
+)
+from tracjo.utils.html import Markup, tag
 from tracjo.utils.text import exception_to_unicode, shorten_line, to_unicode
 from tracjo.utils.translation import _
 from tracjo.versioncontrol.api import (
@@ -37,11 +42,14 @@ from tracjo.versioncontrol.cache import (
     CachedChangeset,
     CachedRepository,
 )
+from tracjo.versioncontrol.web_ui import IPropertyRenderer
+from tracjo.web.chrome import Chrome
 from tracjo.wiki.api import IWikiSyntaxProvider
 
 from . import PyGIT
 
 __all__ = [
+    "CsetPropertyRenderer",
     "GitCachedChangeset",
     "GitCachedRepository",
     "GitChangeset",
@@ -483,6 +491,114 @@ class GitConnector(
             self.log.debug("disabled CachedRepository for '%s'", dir)
 
         return repos
+
+
+class CsetPropertyRenderer(Component, IPropertyRenderer):
+    # relied upon by GitChangeset
+    def match_property(self, name, mode):
+        # default renderer has priority 1
+        names = ("Parents", "Children", "Branches", "git-committer", "git-author")
+        return 4 if name in names and mode == "revprop" else 0
+
+    def render_property(self, name, mode, context, props):
+        def sha_link(sha, label=None):
+            # sha is assumed to be a non-abbreviated 40-chars sha id
+            try:
+                reponame = context.resource.parent.id
+                repos = RepositoryManager().get_repository(reponame)
+                cset = repos.get_changeset(sha)
+                if label is None:
+                    label = repos.display_rev(sha)
+
+                return tag.a(
+                    label,
+                    class_="changeset",
+                    title=shorten_line(cset.message),
+                    href=context.href.changeset(sha, repos.reponame),
+                )
+
+            except Exception as e:
+                return tag.a(
+                    sha, class_="missing changeset", title=to_unicode(e), rel="nofollow"
+                )
+
+        if name == "Branches":
+            branches = props[name]
+
+            # simple non-merge commit
+            return tag(
+                *intersperse(", ", (sha_link(rev, label) for label, rev in branches))
+            )
+
+        elif name in ("Parents", "Children"):
+            revs = props[name]  # list of commit ids
+
+            if name == "Parents" and len(revs) > 1:
+                # we got a merge...
+                current_sha = context.resource.id
+                reponame = context.resource.parent.id
+
+                parent_links = intersperse(
+                    ", ",
+                    (
+                        (
+                            sha_link(rev),
+                            " (",
+                            tag.a(
+                                _("diff"),
+                                title=_(
+                                    "Diff against this parent (show the "
+                                    "changes merged from the other parents)"
+                                ),
+                                href=context.href.changeset(
+                                    current_sha, reponame, old=rev
+                                ),
+                            ),
+                            ")",
+                        )
+                        for rev in revs
+                    ),
+                )
+
+                return tag(
+                    list(parent_links),
+                    tag.br(),
+                    tag.span(
+                        Markup(
+                            _(
+                                "Note: this is a <strong>merge"
+                                "</strong> changeset, the "
+                                "changes displayed below "
+                                "correspond to the merge "
+                                "itself."
+                            )
+                        ),
+                        class_="hint",
+                    ),
+                    tag.br(),
+                    tag.span(
+                        Markup(
+                            _(
+                                "Use the <code>(diff)</code> "
+                                "links above to see all the "
+                                "changes relative to each "
+                                "parent."
+                            )
+                        ),
+                        class_="hint",
+                    ),
+                )
+
+            # simple non-merge commit
+            return tag(*intersperse(", ", map(sha_link, revs)))
+
+        elif name in ("git-committer", "git-author"):
+            user_, time_ = props[name]
+            author = Chrome().format_author(context.req, user_)
+            date = user_time(context.req, format_datetime, time_)
+            return f"{author} ({date})"
+
+        raise TracError(_("Internal error"))
 
 
 def _no_rlookup(_):

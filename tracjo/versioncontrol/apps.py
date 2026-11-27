@@ -48,6 +48,7 @@ class VersionControlConfig(AppConfig):
         # Importing these modules registers their components.
         from . import admin, api, cache, svn_authz  # noqa: F401
         from .models import RepositoryAttribute
+        from .web_ui import browser, changeset, log  # noqa: F401
 
         for signal in (post_save, post_delete):
             signal.connect(

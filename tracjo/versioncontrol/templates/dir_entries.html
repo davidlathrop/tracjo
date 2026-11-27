@@ -1,0 +1,59 @@
+{% comment %} Copyright (C) 2007-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Template for generating rows corresponding to directory entries
+{% endcomment %}
+{% load i18n trac wiki versioncontrol %}
+{% for entry in dir.entries %}
+{% cycle 'odd' 'even' as odd_even silent %}
+{% with change=dir.changes|get:entry.created_rev isdir=entry.isdir %}
+{% with chgset_view=change|viewable_by:perm %}
+<tr class="{{ odd_even }}">
+  <td class="name">
+    <a class="{{ entry.kind }}"
+       title="{% if isdir %}{% translate 'View Directory' %}{% else %}{% translate 'View File' %}{% endif %}"
+       href="{% href 'browser' reponame entry.path rev=stickyrev order=order|none_if:'name' desc=desc %}">{{ entry.name }}</a>
+  </td>
+  <td class="size">
+    {% if entry.content_length is not None %}
+    <span title="{% ngettext '%(num)d byte' '%(num)d bytes' entry.content_length %}">{{ entry.content_length|pretty_size }}</span>
+    {% endif %}
+    {% if entry.raw_href %}
+    <a href="{{ entry.raw_href }}"
+       class="{% if isdir %}trac-ziplink{% else %}trac-rawlink{% endif %}"
+       title="{% if isdir %}{% translate 'Download as Zip archive' %}{% else %}{% translate 'Download' %}{% endif %}">&#8203;</a>
+    {% endif %}
+  </td>
+  <td class="rev">
+    <a title="{% translate 'View Revision Log' %}"
+       href="{% href 'log' reponame entry.path rev=rev %}">{% display_rev entry.created_rev %}</a>
+    <a title="{% translate 'View Changeset' %}" class="chgset"
+       href="{% href 'changeset' change.rev reponame %}">&nbsp;</a>
+  </td>
+  <td class="age"{% if chgset_view %}{% age_style dir change.date %}{% endif %}>
+    {% if chgset_view %}{% pretty_dateinfo change.date dateonly=True %}{% else %}&ndash;{% endif %}
+  </td>
+  <td class="author">{% if chgset_view %}{{ change.author|authorinfo_short }}{% else %}&ndash;{% endif %}</td>
+  <td class="change">
+    {% if chgset_view %}
+    {% if wiki_format_messages %}
+    {% child_context context 'changeset' change.rev parent=repos.resource as chgset_context %}
+    {% wiki_to_oneliner chgset_context change.message shorten=True %}
+    {% else %}
+    {{ change.message|shorten_line }}
+    {% endif %}
+    {% else %}
+    &ndash;
+    {% endif %}
+  </td>
+</tr>
+{% endwith %}
+{% endwith %}
+{% endfor %}

@@ -258,6 +258,12 @@ def test_entity_tag(client):
     assert response.content == b""
 
 
+def test_no_redirect_when_a_view_answers_not_found(client):
+    """A 404 from a view that serves the URL is not a reason to redirect."""
+    response = client.get("/not-found/")
+    assert response.status_code == 404
+
+
 def test_trailing_slash_redirects_to_the_canonical_url(client):
     response = client.get("/unhandled/?x=1")
     assert response.status_code == 301

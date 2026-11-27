@@ -31,7 +31,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 9 | Site modules: timeline, search, preferences, about, general admin panels | done |
 | 10 | Notifications | done |
 | 11 | Version control core and Git | done |
-| 12 | Version control web UI | in progress |
+| 12 | Version control web UI | done |
 | 13 | Subversion and optional integrations (`tracopt`) | permission and ticket components in progress; Subversion waits for chunk 12 (its Python bindings cannot be installed here, so it will be written but not run) |
 | 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | |
 
@@ -313,14 +313,21 @@ ported code must take into account:
 - Django's upload parser keeps only what follows the last backslash of an
   uploaded file's name (`back\slash.txt` becomes `slash.txt`); Trac keeps
   the whole name. One wiki scenario is an expected failure for this.
-- Version control (chunk 12 must know): `BROWSER_VIEW`, `CHANGESET_VIEW`,
-  `FILE_VIEW` and `LOG_VIEW` are defined by the browser modules, so until
-  then `VERSIONCONTROL_ADMIN` expands without them. Five strict expected
-  failures in `tracjo/versioncontrol/tests` and
-  `tracjo/contrib/versioncontrol/git/tests` wait for the browser
-  (`BrowserModule`), and Git's `CsetPropertyRenderer` comes with it.
-  The commit ticket updater (chunk 13) listens to the `changeset_added`
+- The commit ticket updater (chunk 13) listens to the `changeset_added`
   and `changeset_modified` signals of `tracjo/versioncontrol/signals.py`.
+- Subversion (chunk 13): its property renderers implement
+  `IPropertyRenderer` and `IPropertyDiffRenderer` of
+  `tracjo.versioncontrol.web_ui`; its functional tests can mirror the Git
+  fixtures of `tracjo/versioncontrol/tests/conftest.py` (`WorkingCopy`,
+  `add_git_repository`) and restore Trac's exact expectations (numbered
+  revisions, `/log?revs=1-2`, revision 0 of an empty repository).
+- Version control API changes beyond the dropped `env`: `BlameAnnotator`
+  takes only the rendering context, and `render_zip` returns a streaming
+  response instead of raising `RequestDone`.
+- Helpers written for one app that belong in `tracjo/web`: `is_xhr`
+  (`tracjo.versioncontrol.web_ui.util`; the ticket pages have their own
+  `_is_xhr`), and the `child_context`, `resource_child` and `none_if`
+  template filters (`tracjo/versioncontrol/templatetags/versioncontrol.py`).
 - The `changeset added|modified` command (the commit hook entry point)
   prints exactly what `trac-admin` prints and exits with status 2 on
   invalid arguments, as hooks may rely on it.

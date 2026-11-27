@@ -1,0 +1,82 @@
+{% comment %} Copyright (C) 2008-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Template snippet for a table of repositories
+{% endcomment %}
+{% load i18n trac wiki versioncontrol %}
+<table class="listing dirlist"{% if repoindex %} id="{{ repoindex }}"{% endif %}>
+  {% include "dirlist_thead.html" %}
+  <tbody>
+    {% for reponame, repoinfo, repos, change, err, raw_href in repo.repositories %}
+    {% cycle 'odd' 'even' as odd_even silent %}
+    {% with chgset_view=change|viewable_by:perm %}
+    <tr class="{{ odd_even }}">
+      <td class="name">
+        {% setblock root_dir_link %}
+        <a class="dir" title="{% translate 'View Root Directory' %}"
+           href="{% if repos %}{% href 'browser' repos.reponame order=order|none_if:'name' desc=desc %}{% else %}{% href 'browser' reponame order=order|none_if:'name' desc=desc %}{% endif %}">{{ reponame }}</a>
+        {% endsetblock %}
+        {% if err %}
+        {% setblock checked_root_dir_link %}<em>{{ root_dir_link }}</em>{% endsetblock %}
+        {% else %}
+        {% setblock checked_root_dir_link %}{{ root_dir_link }}{% endsetblock %}
+        {% endif %}
+        {% if repoinfo|get:'alias' == '' %}
+        <strong>{{ checked_root_dir_link }}</strong>
+        {% else %}
+        {{ checked_root_dir_link }}
+        {% endif %}
+      </td>
+      <td class="size">
+        {% if raw_href %}
+        <a class="trac-ziplink" href="{{ raw_href }}"
+           title="{% translate 'Download as Zip archive' %}">&#8203;</a>
+        {% endif %}
+      </td>
+      <td class="rev">
+        {% if change and not err %}
+        <a title="{% translate 'View Revision Log' %}"
+           href="{% href 'log' repos.reponame %}">{{ change.rev|display_rev_in:repos }}</a>
+
+        <a title="{% translate 'View Changeset' %}" class="chgset"
+           href="{% href 'changeset' change.rev repos.reponame %}">&nbsp;</a>
+        {% endif %}
+      </td>
+      <td class="age"{% if chgset_view %}{% age_style repo change.date %}{% endif %}>
+        {% if chgset_view %}{% pretty_dateinfo change.date dateonly=True %}{% else %}&ndash;{% endif %}
+      </td>
+      <td class="author">{% if chgset_view %}{{ change.author|authorinfo_short }}{% else %}&ndash;{% endif %}</td>
+      <td class="change">
+        {% if err %}
+        <em>{{ err }}</em>
+        {% elif chgset_view %}
+        {% if wiki_format_messages %}
+        {% child_context context 'changeset' change.rev parent=repos.resource as chgset_context %}
+        {% wiki_to_oneliner chgset_context change.message shorten=True %}
+        {% else %}
+        {{ change.message|shorten_line }}
+        {% endif %}
+        {% else %}
+        &ndash;
+        {% endif %}
+      </td>
+    </tr>
+
+    {% if repoinfo.description %}
+    <tr class="{{ odd_even }}" >
+      {% child_context context 'source' '/' parent=repos.resource as repos_context %}
+      <td class="description" colspan="6">{% wiki_to_html repos_context repoinfo.description %}</td>
+    </tr>
+    {% endif %}
+    {% endwith %}
+
+    {% endfor %}
+  </tbody>
+</table>

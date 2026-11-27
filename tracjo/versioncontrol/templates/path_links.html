@@ -1,0 +1,37 @@
+{% comment %} Copyright (C) 2008-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  Displays a sequence of path components.
+
+  Each component is a link to the corresponding location in the browser.
+
+  We expect the following variables to be available in the calling
+  context:
+
+   * `path_links`, a list of dicts each having the following keys:
+     * `name`, the path component name
+     * `href`, a link pointing to this path
+   * `stickyrev`, the optional revision information to show
+   * `reponame`, the optional repository name
+
+  Note: the links are written without any space characters between
+        them, so that one can easily copy the path to the clipboard.
+{% endcomment %}
+{% load i18n trac versioncontrol %}
+{% if path_links %}{% with first=path_links.0 %}<a class="pathentry first" href="{{ first.href }}"
+   title="{% if reponame %}{% translate 'Go to repository index' %}{% else %}{% translate 'Go to repository root' %}{% endif %}">{{ first.name }}</a>{% endwith %}{% for part in path_links|slice:"1:" %}<a class="pathentry" href="{{ part.href }}"
+   title="{% blocktranslate with name=part.name %}View {{ name }}{% endblocktranslate %}">{{ part.name }}</a>{% if not forloop.last %}<span class="pathentry sep">/</span>{% endif %}{% endfor %}{% endif %}
+{% if stickyrev %}
+{% display_rev stickyrev as drev %}
+<span class="pathentry sep">@</span>
+<a class="pathentry" href="{% href 'changeset' stickyrev reponame %}"
+   title="{% blocktranslate with rev=drev %}View changeset {{ rev }}{% endblocktranslate %}">{{ drev }}</a>
+{% endif %}
+<br style="clear: both" />

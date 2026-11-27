@@ -1,0 +1,268 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac wiki versioncontrol %}
+
+{% block title %}{% if path_links %}{{ path_links|link_names:1 }}{% else %}/{% endif %}
+      (log) {{ block.super }}{% endblock title %}
+
+{% block head %}
+{{ block.super }}
+    {% if graph %}
+    <script>
+      jQuery(function($) {
+        $('th.trac-graph, td.trac-graph').show();
+        var canvas = $('<canvas>').css({width: '{% widthratio graph.columns 1 2 %}em',
+                                        height: '{% widthratio items|length 1 2 %}em'})
+                                  .appendTo('td.trac-graph')[0];
+        canvas.width = $(canvas).width();
+        canvas.height = $(canvas).height();
+        if (typeof(G_vmlCanvasManager) != 'undefined')
+          canvas = G_vmlCanvasManager.initElement(canvas);
+        $.paintLogGraph(graph, canvas);
+      });
+    </script>
+    {% endif %}
+{% endblock head %}
+
+{% block content %}
+    <div id="content" class="log">
+      <h1>
+        {% include "path_links.html" %}
+      </h1>
+
+      <form id="prefs" action="{{ req.path }}" method="get">
+        <div>
+          <input type="hidden" name="action" value="{{ mode }}" />
+          {% if revranges %}
+          <input type="hidden" name="revs" value="{{ revranges }}"/>
+          {% endif %}
+          <div class="choice">
+            <fieldset>
+              <legend>{% translate "Revision Log Mode:" %}</legend>
+              <label>
+                <input type="radio" id="stop_on_copy" name="mode"
+                       value="stop_on_copy"
+                       {% if mode is None or mode == 'stop_on_copy' %} checked="checked"{% endif %}/>
+                {% translate "Stop on copy" %}
+              </label>
+              <label>
+                <input type="radio" id="follow_copy" name="mode"
+                       value="follow_copy"
+                       {% if mode == 'follow_copy' %} checked="checked"{% endif %}/>
+                {% translate "Follow copies" %}
+              </label>
+              <label>
+                <input type="radio" id="path_history" name="mode"
+                       value="path_history"
+                       {% if mode == 'path_history' %} checked="checked"{% endif %}/>
+                {% translate "Show only adds and deletes" %}
+              </label>
+            </fieldset>
+          </div>
+          {% setblock input_start %}
+          <input type="text" id="rev" name="rev" value="{{ rev|default_if_none:'' }}" size="5" />
+          {% endsetblock %}
+          {% setblock input_end %}
+          <input type="text" id="stop_rev" name="stop_rev"
+                 value="{{ stop_rev|default_if_none:'' }}" size="5" />
+          {% endsetblock %}
+          {% blocktranslate trimmed with start=input_start end=input_end %}
+          <label>View log starting at {{ start }}</label>
+          <label>and back to {{ end }}</label>
+          {% endblocktranslate %}
+          <br />
+          {% setblock input_max %}
+          <input type="text" id="limit" name="limit" value="{{ limit }}"
+                 size="3" maxlength="3" />
+          {% endsetblock %}
+          <label>
+            {% blocktranslate trimmed %}
+            Show at most {{ input_max }} revisions per page.
+            {% endblocktranslate %}
+          </label>
+          <br />
+          <label>
+            <input type="checkbox" id="verbose" name="verbose"
+                   {% if verbose %} checked="checked"{% endif %}/>
+            {% translate "Show full log messages" %}
+          </label>
+        </div>
+        <div class="buttons">
+          <input type="submit" value="{% translate 'Update' %}" />
+        </div>
+      </form>
+
+      <div class="diff">
+        <div class="legend" id="file-legend">
+          <h3>{% translate "Legend:" %}</h3>
+          <dl>
+            <dt class="add"></dt><dd>{% translate "Added" %}</dd>
+            {% if mode == 'path_history' %}
+            <dt class="rem" ></dt><dd>{% translate "Removed" %}</dd>
+            {% endif %}
+            <dt class="mod"></dt><dd>{% translate "Modified" %}</dd>
+            <dt class="cp"></dt><dd>{% translate "Copied or renamed" %}</dd>
+          </dl>
+        </div>
+      </div>
+
+      {% for items in item_ranges %}
+      <form class="printableform" action="{% href 'changeset' %}" method="get">
+        <div class="buttons">
+          <input type="hidden" name="reponame" value="{{ reponame|default_if_none:'' }}"/>
+          <input type="submit" value="{% translate 'View changes' %}"
+                 title="{% translate 'Diff from Old Revision to New Revision (as selected in the Diff column)' %}"/>
+        </div>
+        <table class="listing chglist{% if graph %} trac-graph{% endif %}">
+          <thead>
+            <tr>
+              {% if graph %}
+              <th class="trac-graph">{% translate "Graph" %}</th>
+              {% endif %}
+              <th class="diff" title="{% translate 'Old / New' %}">{% translate "Diff" %}</th>
+              <th class="change"></th>
+              <th class="rev">{% translate "Rev" %}</th>
+              <th class="age">{% if dateinfo_format == 'relative' %}{% translate "Age" %}{% else %}{% translate "Date" %}{% endif %}</th>
+              <th class="author">{% translate "Author" %}</th>
+              <th class="summary">
+                {% if not verbose %}
+                {% translate "Log Message" %}
+                {% endif %}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if not items %}
+            <tr class="even">
+              {% if graph %}
+              <td class="trac-graph"></td>
+              {% endif %}
+              <td></td>
+              <td></td>
+              <td class="copyfrom_path" colspan="6">{% translate "No revisions found" %}</td>
+            </tr>
+            {% endif %}
+
+            {% for item in items %}
+            {% cycle 'odd' 'even' as odd_even silent %}
+            {% with change=changes|get:item.rev %}
+            {% child_context context 'changeset' change.rev parent=repos.resource as chgset_context %}
+            {% display_rev item.rev as drev %}
+
+            {% comment %} highlight copy or rename operations {% endcomment %}
+            {% if item.change is not None and item.copyfrom_path %}
+            <tr class="{{ odd_even }}">
+              <td></td>
+              <td class="copyfrom_path" colspan="6"
+                  style="padding-left: {{ item.depth|add:-1 }}em">
+                {% setblock copied_path %}<a href="{% href 'browser' reponame item.path rev=item.rev %}">{{ item.copyfrom_path }}</a>{% endsetblock %}
+                {% blocktranslate with path=copied_path %}copied from {{ path }}{% endblocktranslate %}
+              </td>
+            </tr>
+            {% endif %}
+
+            <tr class="{% classes odd_even verbose=verbose %}">
+              {% if graph and forloop.first %}
+              <td class="trac-graph" rowspan="{{ items|length }}"></td>
+              {% endif %}
+              <td class="diff">
+                <input type="radio" name="old" value="{{ item.rev }}@{{ item.path }}"
+                       {% if forloop.last %} checked="checked"{% endif %}
+                       title="{% blocktranslate with rev=drev %}From [{{ rev }}]{% endblocktranslate %}" />
+                <input type="radio" name="new" value="{{ item.rev }}@{{ item.path }}"
+                       {% if forloop.first %} checked="checked"{% endif %}
+                       title="{% blocktranslate with rev=drev %}To [{{ rev }}]{% endblocktranslate %}" />
+              </td>
+              {% if item.change is not None %}
+              <td class="change" style="padding-left: {{ item.depth }}em">
+                <a href="{% href 'log' reponame item.path rev=item.rev %}"
+                   title="{% translate 'View log starting at this revision' %}">
+                  <span class="{{ item.change }}"></span>
+                  <span class="comment">({{ item.change }})</span>
+                </a>
+              </td>
+              <td class="rev">
+                {% display_rev item.existing_rev as existing_drev %}
+                <a href="{% href 'browser' reponame item.path rev=item.existing_rev %}"
+                   title="{% blocktranslate with rev=existing_drev %}Browse at revision {{ rev }}{% endblocktranslate %}">
+                  @{{ existing_drev }}</a>
+                {% if item.change == 'delete' %}
+                <a class="chgset" href="{% href 'changeset' item.rev %}"
+                   title="{% blocktranslate with rev=drev %}View removal changeset [{{ rev }}]{% endblocktranslate %}">&nbsp;</a>
+                {% else %}
+                <a class="chgset"
+                   href="{% href 'changeset' item.rev reponame item.path %}"
+                   title="{% blocktranslate with rev=drev path=item.path|default:'/' %}View changeset [{{ rev }}] restricted to {{ path }}{% endblocktranslate %}"
+                   >&nbsp;</a>
+                {% endif %}
+              </td>
+              <td class="age">{% pretty_dateinfo change.date dateonly=True %}</td>
+              <td class="author">{{ change.author|authorinfo_short }}</td>
+              <td class="summary"
+                  style="{% graph_style graph forloop.counter0 %}">
+                {% if verbose %}
+                {% elif wiki_format_messages %}
+                {% wiki_to_oneliner chgset_context change.message shorten=True %}
+                {% else %}
+                {{ change.message|shorten_line }}
+                {% endif %}
+                {% for branch, head in change|visible_branches %}
+                <span class="{% classes 'branch' head=head %}"
+                      title="{% if head %}{% translate 'Branch head' %}{% else %}{% translate 'Branch' %}{% endif %}">{{ branch }}</span>
+                {% endfor %}
+                {% for tag in change.get_tags %}
+                <span class="tag" title="{% translate 'Tag' %}">{{ tag }}</span>
+                {% endfor %}
+                {% for bookmark in change.get_bookmarks %}
+                <span class="trac-bookmark" title="{% translate 'Bookmark' %}">{{ bookmark }}</span>
+                {% endfor %}
+              </td>
+              {% else %}
+              <td colspan="5"></td>
+              {% endif %}
+            </tr>
+
+            {% if verbose and item.change is not None %}
+            <tr class="{% classes 'summary' 'verbose' odd_even %}">
+              <td class="filler" colspan="2"></td>
+              <td class="log" colspan="4">
+                {% if wiki_format_messages %}
+                {% wiki_to_html chgset_context change.message escape_newlines=True %}
+                {% else %}
+                <pre>{{ change.message }}</pre>
+                {% endif %}
+              </td>
+            </tr>
+            {% endif %}
+            {% endwith %}
+            {% endfor %}
+            {% resetcycle odd_even %}
+          </tbody>
+        </table>
+
+        {% if items|length > 10 and item_ranges|length == 1 %}
+        <div class="buttons">
+          <input type="submit" value="{% translate 'View changes' %}"
+                 title="{% translate 'Diff from Old Revision to New Revision (as selected in the Diff column)' %}"/>
+        </div>
+        {% endif %}
+      </form>
+      {% endfor %}
+
+      {% wikihelp 'TracRevisionLog' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using the revision log.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+    {{ block.super }}
+{% endblock content %}

@@ -1,0 +1,326 @@
+{% comment %} Copyright (C) 2009-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+
+  The content of the changeset page, which is also sent alone to the
+  script showing the changeset of a line of an annotated file
+  (``blame.js``). `jmacros` is set by ``changeset.html``: the help box
+  is only on the page.
+{% endcomment %}
+{% load i18n trac wiki mimeview versioncontrol %}
+<div id="content" class="changeset">
+  <div id="title">
+    {% href 'changeset' new_rev reponame as cset_href %}
+    {% display_rev old_rev as old_drev %}
+    {% display_rev new_rev as new_drev %}
+
+    {% setblock newpath %}
+    <a title="{% translate 'Show entry in browser' %}"
+       href="{% href 'browser' reponame new_path rev=new_rev %}"
+       >{{ new_path }}</a>
+    {% endsetblock %}
+    {% setblock oldpath %}
+    <a title="{% translate 'Show entry in browser' %}"
+       href="{% href 'browser' reponame old_path rev=old_rev %}"
+       >{{ old_path }}</a>
+    {% endsetblock %}
+    {% setblock newrev %}
+    <a title="{% translate 'Show full changeset' %}"
+       href="{{ cset_href }}">{{ new_drev }}</a>
+    {% endsetblock %}
+    {% setblock oldrev %}
+    <a title="{% translate 'Show full changeset' %}"
+       href="{% href 'changeset' old_rev reponame %}">{{ old_drev }}</a>
+    {% endsetblock %}
+    {% setblock newrrev %}
+    <a title="{% translate 'Show full changeset' %}"
+       href="{{ cset_href }}">r{{ new_drev }}</a>
+    {% endsetblock %}
+    {% setblock shortnewrev %}
+    <a href="{{ cset_href }}">{{ new_drev }}</a>
+    {% endsetblock %}
+    {% setblock oldrrev %}
+    <a title="{% translate 'Show full changeset' %}"
+       href="{% href 'changeset' old_rev reponame %}">r{{ old_drev }}</a>
+    {% endsetblock %}
+    {% setblock logoldnew %}
+    <a title="{% translate 'Show revision log' %}"
+       href="{% href 'log' reponame new_path rev=new_rev stop_rev=old_rev %}"
+       >[{{ old_drev }}:{{ new_drev }}]</a>
+    {% endsetblock %}
+
+    <h1>
+    {% if reponame %}
+    {% if changeset and restricted %}
+    {% blocktranslate trimmed %}
+    Changeset {{ newrev }} in {{ reponame }} for {{ newpath }}
+    {% endblocktranslate %}
+    {% elif not changeset and restricted %}
+    {% blocktranslate trimmed %}
+    Changes in {{ newpath }} {{ logoldnew }} in {{ reponame }}
+    {% endblocktranslate %}
+    {% elif not changeset and not restricted %}
+    {% blocktranslate trimmed %}
+    Changes in {{ reponame }} from {{ oldpath }} at {{ oldrev }}
+    to {{ newpath }} at {{ newrev }}
+    {% endblocktranslate %}
+    {% else %}
+    {% if annotated %}
+    {% blocktranslate trimmed %}
+    Changeset {{ shortnewrev }} in {{ reponame }}
+    {% endblocktranslate %}
+    {% else %}
+    {% blocktranslate trimmed %}
+    Changeset {{ new_drev }} in {{ reponame }}
+    {% endblocktranslate %}
+    {% endif %}
+    {% endif %}
+    {% else %}
+    {% if changeset and restricted %}
+    {% blocktranslate trimmed %}
+    Changeset {{ newrev }} for {{ newpath }}
+    {% endblocktranslate %}
+    {% elif not changeset and restricted %}
+    {% blocktranslate trimmed %}
+    Changes in {{ newpath }} {{ logoldnew }}
+    {% endblocktranslate %}
+    {% elif not changeset and not restricted %}
+    {% blocktranslate trimmed %}
+    Changes from {{ oldpath }} at {{ oldrrev }} to {{ newpath }} at {{ newrrev }}
+    {% endblocktranslate %}
+    {% else %}
+    {% if annotated %}
+    {% blocktranslate trimmed %}
+    Changeset {{ shortnewrev }}
+    {% endblocktranslate %}
+    {% else %}
+    {% blocktranslate trimmed %}
+    Changeset {{ new_drev }}
+    {% endblocktranslate %}
+    {% endif %}
+    {% endif %}
+    {% endif %}
+    </h1>
+  </div>
+
+  {% with o=diff.options %}
+  {% if not req|is_xhr %}
+  {% if has_diffs or o.ignoreblanklines or o.ignorecase or o.ignorewhitespace %}
+  <form id="prefs" action="{{ req.path }}">
+    <div>
+      {% if not changeset %}
+      <input type="hidden" name="old_path"
+             value="{{ reponame|rooted_path:old_path }}" />
+      <input type="hidden" name="new_path"
+             value="{{ reponame|rooted_path:new_path }}" />
+      <input type="hidden" name="old" value="{{ old_rev|default_if_none:'' }}" />
+      <input type="hidden" name="new" value="{{ new_rev|default_if_none:'' }}" />
+      {% endif %}
+      {% include "diff_options.html" %}
+    </div>
+  </form>
+  {% endif %}
+  {% endif %}
+  {% endwith %}
+
+  <dl id="overview">
+    {% if changeset %}
+    <dt class="property time">{% translate "Timestamp:" %}</dt>
+    <dd class="time">
+      {% format_datetime changeset.date %}
+      {% if changeset.date|within_the_hour %}
+      {% translate "(less than one hour ago)" %}
+      {% else %}
+      {% dateinfo changeset.date as age %}
+      {% blocktranslate trimmed %}
+      ({{ age }} ago)
+      {% endblocktranslate %}
+      {% endif %}
+    </dd>
+    <dt class="property author">{% translate "Author:" %}</dt>
+    <dd class="author">{% authorinfo changeset.author %}</dd>
+    {% for prop in properties %}
+    {% if prop.rendered %}
+    <dt{{ prop.rendered.name_attributes|htmlattr }}>
+      {{ prop.rendered.name }}</dt>
+    <dd{{ prop.rendered.content_attributes|htmlattr }}>
+      {{ prop.rendered.content }}</dd>
+    {% else %}
+    <dt class="property">{{ prop.name }}:</dt>
+    <dd>{{ prop.value }}</dd>
+    {% endif %}
+    {% endfor %}
+    <dt class="property message">{% translate "Message:" %}</dt>
+    <dd class="message searchable">
+      {% if not changeset.message.strip %}
+      &nbsp;
+      {% elif wiki_format_messages %}
+      {% wiki_to_html context changeset.message escape_newlines=True %}
+      {% else %}
+      <pre>{{ changeset.message }}</pre>
+      {% endif %}
+    </dd>
+    {% endif %}
+
+    {% if location %}
+    <dt class="property location">{% translate "Location:" %}</dt>
+    <dd class="searchable"
+        ><a href="{% href 'browser' reponame location rev=new_rev %}">{{ location }}</a></dd>
+    {% endif %}
+    <dt class="property files">
+      {% if files %}{% ngettext "File:" "Files:" files|length %}{% else %}{% translate "(No files)" %}{% endif %}
+    </dt>
+    <dd class="files">
+      {% if filestats %}
+      <div class="legend" id="file-legend">
+        <dl>
+          {% if filestats.add %}
+          <dt class="add"></dt><dd>
+            {% ngettext "%(num)d added" "%(num)d added" filestats.add %}</dd>
+          {% endif %}
+          {% if filestats.delete %}
+          <dt class="rem"></dt><dd>
+            {% ngettext "%(num)d deleted" "%(num)d deleted" filestats.delete %}</dd>
+          {% endif %}
+          {% if filestats.edit %}
+          <dt class="mod"></dt><dd>
+            {% ngettext "%(num)d edited" "%(num)d edited" filestats.edit %}</dd>
+          {% endif %}
+          {% if filestats.copy %}
+          <dt class="cp"></dt><dd>
+            {% ngettext "%(num)d copied" "%(num)d copied" filestats.copy %}</dd>
+          {% endif %}
+          {% if filestats.move %}
+          <dt class="mv"></dt><dd>{% ngettext "%(num)d moved" "%(num)d moved" filestats.move %}</dd>
+          {% endif %}
+        </dl>
+      </div>
+      {% endif %}
+      <br />
+      <ul>
+        {% for item in changes %}
+        <li>
+          {% with cl=item.change|change_class kind=item.change|change_label %}
+          {% if item and cl %}
+          {% with ndiffs=item.diffs|length nprops=item.props|length %}
+          {% if cl == 'rem' %}
+          {% with path=item.old.path|strip_location:location %}
+          {% display_rev item.old.rev as old_drev %}
+          <div class="{{ cl }}"> </div>
+          <a href="{{ item.old.href }}"
+             title="{% blocktranslate with old_rev=old_drev %}Show what was removed (content at revision {{ old_rev }}){% endblocktranslate %}">
+            {{ path }}
+          </a>
+          {% endwith %}
+          {% else %}
+          {% with path=item.new.path|strip_location:location %}
+          <div class="{{ cl }}"> </div>
+          <a title="{% translate 'Show entry in browser' %}" href="{{ item.new.href }}">
+            {% if path %}{{ path }}{% elif location %}.{% else %}{% translate "(root)" %}{% endif %}
+          </a>
+          {% endwith %}
+          {% endif %}
+          <span class="comment">({{ kind }})</span>
+          {% if item.old and item.old.path %}
+          {% if item.change == 'copy' or item.change == 'move' %}
+          {% display_rev item.old.rev as old_drev %}
+          <small><em>
+              {% setblock oldpath %}
+              <a href="{{ item.old.href }}"
+                 title="{% blocktranslate with old_rev=old_drev %}Show original file (revision {{ old_rev }}){% endblocktranslate %}">
+                {{ item.old.path }}</a>
+              {% endsetblock %}
+              {% blocktranslate trimmed %}
+              ({{ kind }} from {{ oldpath }})
+              {% endblocktranslate %}
+          </em></small>
+          {% endif %}
+          {% endif %}
+          {% if 'hide_diff' in item %}
+          (<a title="{% translate 'Show differences' %}" href="{{ item.href }}">{% translate "view diffs" %}</a>)
+          {% elif ndiffs|add:nprops > 0 %}
+          (<a title="{% translate 'Show differences' %}" href="#file{{ forloop.counter0 }}">{% if ndiffs %}{% ngettext '%(num)d diff' '%(num)d diffs' ndiffs %}{% endif %}{% if ndiffs and nprops %}, {% endif %}{% if nprops %}{% ngettext '%(num)d prop' '%(num)d props' nprops %}{% endif %}</a>)
+          {% endif %}
+          {% if cl == 'mod' and item.diffs is None %}
+          (<a title="{% translate 'Show previous version in browser' %}" href="{{ item.old.href }}">
+            previous</a>)
+          {% endif %}
+          {% endwith %}
+          {% endif %}
+          {% endwith %}
+        </li>
+        {% endfor %}
+      </ul>
+    </dd>
+  </dl>
+
+  <div class="diff">
+    {% if has_diffs %}
+    <div class="legend" id="diff-legend">
+      <h3>{% translate "Legend:" %}</h3>
+      <dl>
+        <dt class="unmod"></dt><dd>{% translate "Unmodified" %}</dd>
+        <dt class="add"></dt><dd>{% translate "Added" %}</dd>
+        <dt class="rem"></dt><dd>{% translate "Removed" %}</dd>
+        {% if diff.style != 'inline' %}
+        <dt class="mod"></dt><dd>{% translate "Modified" %}</dd>
+        {% endif %}
+      </dl>
+    </div>
+    {% endif %}
+
+    {% if show_diffs is False %}
+    {% has_perm 'WIKI_VIEW' 'wiki' 'TracIni' as can_view_trac_ini %}
+    {% if max_diff_bytes and diff_bytes > max_diff_bytes %}
+    {% if not can_view_trac_ini %}
+    {% setblock pretty_max_bytes %}{{ max_diff_bytes|pretty_size }}{% endsetblock %}
+    {% else %}
+    {% setblock pretty_max_bytes %}
+    <a href="{% href 'wiki' 'TracIni' %}#changeset-max_diff_bytes-option"
+       >{{ max_diff_bytes|pretty_size }}</a>
+    {% endsetblock %}
+    {% endif %}
+    <p class="message">
+      {% blocktranslate trimmed with pretty_diff_bytes=diff_bytes|pretty_size %}
+      <strong>Changeset view not shown</strong>, since the total size
+      ({{ pretty_diff_bytes }}) exceeds {{ pretty_max_bytes }}
+      {% endblocktranslate %}
+    </p>
+    {% endif %}
+    {% if max_diff_files and diff_files > max_diff_files %}
+    {% if not can_view_trac_ini %}
+    {% setblock pretty_max_files %}{{ max_diff_files }}{% endsetblock %}
+    {% else %}
+    {% setblock pretty_max_files %}
+    <a href="{% href 'wiki' 'TracIni' %}#changeset-max_diff_files-option"
+       >{{ max_diff_files }}</a>
+    {% endsetblock %}
+    {% endif %}
+    <p class="message">
+      {% blocktranslate trimmed %}
+      <strong>Changeset view not shown</strong>, since the number of files
+      ({{ diff_files }}) exceeds {{ pretty_max_files }}
+      {% endblocktranslate %}
+    </p>
+    {% endif %}
+    {% endif %}
+
+    {% with no_id=False %}
+    {% include "diff_div.html" %}
+    {% endwith %}
+
+    {% if jmacros %}
+    {% wikihelp 'TracChangeset' %}
+    {% blocktranslate trimmed %}
+    {{ note }} See {{ page }} for help on using the changeset viewer.
+    {% endblocktranslate %}
+    {% endwikihelp %}
+    {% endif %}
+  </div>
+</div>

@@ -173,9 +173,17 @@ class TracRequestMiddleware:
     @staticmethod
     def redirect_trailing_slash(request):
         """Trac's URLs have no trailing slash: redirect ``/wiki/`` to
-        ``/wiki`` when only the latter exists."""
+        ``/wiki`` when only the latter exists. As in Trac, this is for URLs
+        that no handler serves: a 404 of a page that exists (a missing file
+        of the repository browser) is left alone."""
         path = request.path_info
         if not path.endswith("/") or path == "/":
+            return None
+        try:
+            resolve(path)
+        except Resolver404:
+            pass
+        else:
             return None
         target = path.rstrip("/")
         try:

@@ -1,0 +1,94 @@
+{% extends "layout.html" %}
+{% comment %} Copyright (C) 2006-2023 Edgewall Software
+
+  This software is licensed as described in the file COPYING, which
+  you should have received as part of this distribution. The terms
+  are also available at https://trac.edgewall.org/wiki/TracLicense.
+
+  This software consists of voluntary contributions made by many
+  individuals. For the exact contribution history, see the revision
+  history and logs, available at https://trac.edgewall.org/.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block title %}{% translate "Prepare Diff" %} {{ block.super }}{% endblock title %}
+
+{% block head %}
+{{ block.super }}
+    <script>
+      jQuery(function($) {
+        $("#anydiff input[name$='_path']").autocomplete({
+          source: window.location.pathname
+        }).each(function() {
+          $(this).data("ui-autocomplete")._renderItem = function(ul, item) {
+            return $("<li>")
+              .data("ui-autocomplete-item", item.value)
+              .addClass(function() {
+                return item.isdir ? "trac-autocomplete-dir"
+                                  : "trac-autocomplete-file";
+              })
+              .append(item.label)
+              .appendTo(ul);
+          }
+        })
+      });
+    </script>
+{% endblock head %}
+
+{% block content %}
+    <div id="content" class="changeset">
+      <div id="title">
+        <h1>{% translate "Prepare Diff" %}</h1>
+      </div>
+
+      <div id="anydiff">
+        <form action="{% href 'changeset' %}" method="get">
+          <fieldset>
+            <legend>
+              {% translate "Select the base and the target for the diff:" %}
+            </legend>
+            <table>
+              <tr>
+                <th><label for="old_path">{% translate "From:" %}</label></th>
+                <td>
+                  <input type="text" id="old_path" name="old_path"
+                         value="{{ old_path|default_if_none:'' }}" size="44" />
+                  <label>{% translate "at revision:" %}
+                    <input type="text" name="old" value="{{ old_rev|default_if_none:'' }}" size="4" />
+                  </label>
+                </td>
+              </tr>
+              <tr>
+                <th><label for="new_path">{% translate "To:" %}</label></th>
+                <td>
+                  <input type="text" id="new_path" name="new_path"
+                         value="{{ new_path|default_if_none:'' }}" size="44" />
+                  <label>{% translate "at revision:" %}
+                    <input type="text" name="new" value="{{ new_rev|default_if_none:'' }}" size="4" />
+                  </label>
+                </td>
+              </tr>
+            </table>
+            <p class="hint">
+              {% blocktranslate trimmed %}
+              For either path, you can start typing the path and will
+              be presented a list of existing directories and files to
+              select from. Select an entry by clicking on it, or by
+              using the up/down cursor keys and hitting tab.
+              {% endblocktranslate %}
+            </p>
+          </fieldset>
+          <div class="buttons">
+            <input type="submit" value="{% translate 'View changes' %}" />
+          </div>
+        </form>
+      </div>
+
+      {% wikihelp 'TracChangeset' '#ExaminingDifferencesBetweenBranches' %}
+      {% blocktranslate trimmed %}
+      {{ note }} See {{ page }} for help on using the diff feature.
+      {% endblocktranslate %}
+      {% endwikihelp %}
+    </div>
+    {{ block.super }}
+{% endblock content %}
