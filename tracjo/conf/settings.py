@@ -87,6 +87,7 @@ INSTALLED_APPS = [
     "tracjo.timeline",
     "tracjo.search",
     "tracjo.versioncontrol",
+    "tracjo.notification",
     "tracjo.contrib",
 ]
 
