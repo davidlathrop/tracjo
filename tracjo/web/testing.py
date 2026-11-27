@@ -8,6 +8,7 @@ from django.test import RequestFactory
 from django.urls import set_script_prefix
 
 from tracjo.accounts.prefs import RequestPreferences
+from tracjo.core.testing import reset_static_storage
 from tracjo.perm.api import PermissionCache
 
 from .main import RequestDispatcher
@@ -80,6 +81,7 @@ def MockRequest(
     # What Django's handlers do for a real request. The test suite resets
     # the prefix after each test (see `tracjo.core.testing`).
     set_script_prefix(script_name.rstrip("/") + "/")
+    reset_static_storage()
     make = getattr(factory, method.lower())
     request = make(path_info, params)
 

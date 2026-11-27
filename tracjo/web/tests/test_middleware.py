@@ -217,6 +217,10 @@ def test_filters_are_ordered_by_the_option(recording_filter):
     class Other(Component, IRequestFilter):
         pass
 
+    # only the two filters of the test
+    for cls in registry.implementations(IRequestFilter):
+        if cls is not RecordingFilter:
+            registry.disable_component(cls)
     registry.enable_component(Other)
     dispatcher = RequestDispatcher()
     assert [type(f).__name__ for f in dispatcher.filters] == [
