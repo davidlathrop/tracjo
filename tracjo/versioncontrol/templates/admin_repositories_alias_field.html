@@ -1,0 +1,22 @@
+{% comment %}
+  The repository an alias stands for, in the forms of
+  admin_repositories.html (Trac's macro alias_field). Parameters: editable,
+  multiline, selected.
+{% endcomment %}{% load i18n %}      <div class="field">
+        <label>
+          {% translate "Repository:" %}
+          {% if multiline %}
+          <br />
+          {% endif %}
+          <select size="1" id="trac-repository" name="alias"{% if not editable %} disabled="disabled"{% endif %}>
+            {% for reponame, info in sorted_repos %}
+            {% if 'alias' not in info %}
+            <option{% if info.name == selected %} selected="selected"{% endif %} value="{{ info.name }}">{% if info.name %}{{ info.name }}{% else %}{% translate "(default)" %}{% endif %}</option>
+            {% endif %}
+            {% endfor %}
+            {% if selected is not None and selected not in repositories %}
+            <option selected="selected">{{ selected }}</option>
+            {% endif %}
+          </select>
+        </label>
+      </div>

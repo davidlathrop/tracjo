@@ -1,0 +1,24 @@
+{% comment %}
+  The type of a repository, in the forms of admin_repositories.html (Trac's
+  macro type_field). Parameters: editable, multiline, selected.
+{% endcomment %}{% load i18n %}      <div class="field">
+        <label>
+          {% translate "Type:" %}
+          {% if multiline %}
+          <br />
+          {% endif %}
+          <select size="1" id="trac-type" name="type"{% if not editable %} disabled="disabled"{% endif %}>
+            {% for type in types %}
+            <option{% if type == selected %} selected="selected"{% endif %} value="{{ type }}">{% if type %}{{ type }}{% else %}{% translate "(default)" %}{% endif %}</option>
+            {% endfor %}
+            {% if selected and selected not in types %}
+            <option selected="selected">{{ selected }}</option>
+            {% endif %}
+          </select>
+        </label>
+        <span class="hint">
+          {% blocktranslate trimmed %}
+          Default: {{ default_type }}
+          {% endblocktranslate %}
+        </span>
+      </div>

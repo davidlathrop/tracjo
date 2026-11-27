@@ -30,7 +30,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 8 | Roadmap, milestones, ticket admin panels | in progress |
 | 9 | Site modules: timeline, search, preferences, about, general admin panels | done |
 | 10 | Notifications | |
-| 11 | Version control core and Git | in progress (`tracjo/versioncontrol`, `tracjo/contrib/versioncontrol/git`) |
+| 11 | Version control core and Git | done |
 | 12 | Version control web UI | |
 | 13 | Subversion and optional integrations (`tracopt`) | |
 | 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | |
@@ -126,6 +126,10 @@ imports models inside functions.
   is `TextField`.
 - User names stored in domain tables (`owner`, `reporter`, `author`) stay
   plain text, as in Trac: they need not match an account.
+- One exception to the surrogate key: Trac's `repository` table has a
+  column named `id` in its key `(id, name)`, which Django only accepts as a
+  composite primary key (`RepositoryAttribute`). Such a model cannot be
+  registered in Django's admin.
 - References between domain tables stay by name (`ticket.milestone` holds
   the milestone's name), as reports expect.
 
@@ -306,6 +310,17 @@ ported code must take into account:
 - `diff_view.html` and `history_view.html` are generic Trac templates that
   live in `tracjo/wiki/templates/`; move them to `tracjo/web/templates/`
   when the ticket or version control pages need them.
+- Version control (chunk 12 must know): `BROWSER_VIEW`, `CHANGESET_VIEW`,
+  `FILE_VIEW` and `LOG_VIEW` are defined by the browser modules, so until
+  then `VERSIONCONTROL_ADMIN` expands without them. Five strict expected
+  failures in `tracjo/versioncontrol/tests` and
+  `tracjo/contrib/versioncontrol/git/tests` wait for the browser
+  (`BrowserModule`), and Git's `CsetPropertyRenderer` comes with it.
+  The commit ticket updater (chunk 13) listens to the `changeset_added`
+  and `changeset_modified` signals of `tracjo/versioncontrol/signals.py`.
+- The `changeset added|modified` command (the commit hook entry point)
+  prints exactly what `trac-admin` prints and exits with status 2 on
+  invalid arguments, as hooks may rely on it.
 - `ticket_change.ticket` and `ticket_custom.ticket` are foreign keys without
   database constraint, as in Trac's schema, so that databases holding rows
   of deleted tickets can be imported. Django still cascades deletes.
