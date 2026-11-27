@@ -32,8 +32,8 @@ expected next to this repository, in `../Trac-1.6`.
 | 10 | Notifications | done |
 | 11 | Version control core and Git | done |
 | 12 | Version control web UI | done |
-| 13 | Subversion and optional integrations (`tracopt`) | permission and ticket components in progress; Subversion waits for chunk 12 (its Python bindings cannot be installed here, so it will be written but not run) |
-| 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | |
+| 13 | Subversion and optional integrations (`tracopt`) | in progress: permission and ticket components; Subversion backend (its Python bindings cannot be installed here: written, tested only where the bindings are not needed) |
+| 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | translations in progress |
 
 Chunks 0 to 4 are sequential. After that, wiki (5), tickets (6, 7, 8, 10)
 and version control (11, 12, 13) are independent; 9 can start after 3.
