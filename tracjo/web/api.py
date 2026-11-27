@@ -21,7 +21,6 @@ from abc import abstractmethod
 
 from django.core import exceptions as django_exceptions
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseNotModified
-from django.utils.html import format_html
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -29,6 +28,8 @@ from django.utils.translation import gettext_lazy
 from tracjo.core.components import Interface
 from tracjo.core.exceptions import TracBaseError, TracError
 from tracjo.utils import as_bool, as_int
+from tracjo.utils.html import tag
+from tracjo.utils.translation import tag_
 
 __all__ = [
     "HTTPBadRequest",
@@ -239,10 +240,7 @@ class HTTPForbidden(TracBaseError, django_exceptions.PermissionDenied):
 
 def _invalid_argument(name):
     return HTTPBadRequest(
-        format_html(
-            _("Invalid value for request argument {name}."),
-            name=format_html("<em>{}</em>", name),
-        )
+        tag_("Invalid value for request argument %(name)s.", name=tag.em(name))
     )
 
 
@@ -335,12 +333,10 @@ class RequestArgs(dict):
         the request."""
         if name not in self:
             raise HTTPBadRequest(
-                format_html(
-                    _(
-                        "Missing request argument. The {name} argument "
-                        "must be included in the request."
-                    ),
-                    name=format_html("<em>{}</em>", name),
+                tag_(
+                    "Missing request argument. The %(name)s argument "
+                    "must be included in the request.",
+                    name=tag.em(name),
                 )
             )
 

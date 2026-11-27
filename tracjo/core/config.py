@@ -38,7 +38,6 @@ import os
 import re
 import time
 from contextlib import suppress
-from inspect import cleandoc
 from pathlib import Path
 
 from asgiref.local import Local
@@ -49,7 +48,7 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from tracjo.utils import as_bool
-from tracjo.utils.text import to_unicode
+from tracjo.utils.text import cleandoc, to_unicode
 
 from .cache import cached
 from .components import ExtensionPoint, registry
@@ -118,6 +117,8 @@ def _dumps(value):
 
 
 def _getdoc(option_or_section):
+    # The message id is the docstring cleaned as Trac's `cleandoc` does
+    # (stripped, unlike `inspect.cleandoc`), so that Trac's catalogs apply.
     doc = option_or_section.__doc__
     if doc:
         doc = gettext(doc)

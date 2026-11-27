@@ -1,0 +1,6810 @@
+# Norwegian Bokmål (Norway) translations for Trac.
+# Copyright (C) 2008-2023 Edgewall Software
+# This file is distributed under the same license as the Trac project.
+# Odd Simon Simonsen <simon-code@bvnetwork.no>, 2008.
+#
+#
+# Converted for Tracjo from Trac's messages.po and tracini.po
+# by scripts/import_trac_catalogs.py.
+msgid ""
+msgstr ""
+"Project-Id-Version: Trac 0.12\n"
+"Report-Msgid-Bugs-To: trac-dev@googlegroups.com\n"
+"POT-Creation-Date: 2013-02-02 15:20+0100\n"
+"PO-Revision-Date: 2008-06-28 21:56+0200\n"
+"Last-Translator: Odd Simon Simonsen <simon-code@bvnetwork.no>\n"
+"Language-Team: nb_NO <trac-dev@googlegroups.com>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 0.9.6dev-r0\n"
+"Language: nb\n"
+
+msgid ""
+"You appear to be using the PHP CGI binary. Trac requires the CLI version "
+"for syntax highlighting."
+msgstr ""
+"Det virker som om du benytter PHP CGI binærfil. Trac behøver CLI versjonen "
+"for syntaksmarkering."
+
+#, python-format
+msgid "%(summary)s (cloned)"
+msgstr ""
+
+#, python-format
+msgid ""
+"Cloned from #%(id)s:\n"
+"----\n"
+"%(description)s"
+msgstr ""
+
+#, fuzzy
+msgid "Clone"
+msgstr "lukket"
+
+msgid "Create a copy of this ticket"
+msgstr ""
+
+msgid ""
+"Insert a changeset message into the output.\n"
+"\n"
+"This macro must be called using wiki processor syntax as follows:\n"
+"{{{\n"
+"{{{\n"
+"#!CommitTicketReference repository=\"reponame\" revision=\"rev\"\n"
+"}}}\n"
+"}}}\n"
+"where the arguments are the following:\n"
+" - `repository`: the repository containing the changeset\n"
+" - `revision`: the revision of the desired changeset"
+msgstr ""
+
+msgid "Delete"
+msgstr "Slett"
+
+msgid "Delete ticket"
+msgstr "Slett sak"
+
+#, python-format
+msgid "Delete comment %(num)s"
+msgstr "Slett kommentar %(num)s"
+
+#, python-format
+msgid "The ticket #%(id)s has been deleted."
+msgstr "Saken #%(id)s er slettet."
+
+#, python-format
+msgid "The ticket comment %(num)s on ticket #%(id)s has been deleted."
+msgstr "Kommentar %(num)s for sak #%(id)s er slettet."
+
+#, python-format
+msgid "Comment %(num)s not found"
+msgstr "Kommentaren %(num)s ikke funnet"
+
+#, python-format
+msgid "Delete Ticket #%(id)s"
+msgstr "Slett sak #%(id)s"
+
+#, python-format
+msgid "Delete comment %(num)s on Ticket #%(id)s"
+msgstr "Slett kommentar %(num)s for sak #%(id)s"
+
+#, python-format
+msgid "Delete [1:Ticket #%(id)s]"
+msgstr "Slett [1:Sak #%(id)s]"
+
+msgid "Are you sure you want to delete this ticket?"
+msgstr "Er du sikker på at du ønsker å slette denne kommentaren?"
+
+#, python-format
+msgid ""
+"(comments: %(comments)s,\n"
+"                 attachments: %(attachments)s)"
+msgstr ""
+"(kommentarer: %(comments)s,\n"
+"                 vedlegg: %(attachments)s)"
+
+msgid "This is an irreversible operation."
+msgstr "Denne handlingen kan ikke gjøres om."
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Are you sure you want to delete this ticket comment?"
+msgstr "Er du sikker på at du ønsker å slette denne kommentaren?"
+
+msgid "Delete comment"
+msgstr "Slett kommentar"
+
+#, python-format
+msgid "Subversion >= 1.0 required, found %(version)s"
+msgstr "Subversion >= 1.0 nødvendig, fant %(version)s"
+
+#, python-format
+msgid "%(path)s does not appear to be a Subversion repository."
+msgstr "%(path)s virker ikke å være et Subversion repository"
+
+#, python-format
+msgid "Couldn't open Subversion repository %(path)s: %(svn_error)s"
+msgstr "Kan ikke åpne Subversion repository %(path)s: %(svn_error)s"
+
+#, python-format
+msgid ""
+"Diff mismatch: Base is a %(oldnode)s (%(oldpath)s in revision %(oldrev)s) "
+"and Target is a %(newnode)s (%(newpath)s in revision %(newrev)s)."
+msgstr ""
+"Diff feil: Utgangspunkt %(oldnode)s (%(oldpath)s i revisjon %(oldrev)s) og "
+"Målet er %(newnode)s (%(newpath)s i revisjon %(newrev)s)."
+
+#, python-format
+msgid "svn blame failed on %(path)s: %(error)s"
+msgstr "svn blame feilet for %(path)s: %(error)s"
+
+msgid "No svn:externals configured in trac.ini"
+msgstr "Ingen svn:externals er konfigurert i trac.ini"
+
+msgid "blocked"
+msgstr "blokkert"
+
+msgid "merged"
+msgstr "merget"
+
+msgid "non-inheritable"
+msgstr ""
+
+msgid "merged on the directory itself but not below"
+msgstr ""
+
+msgid "eligible"
+msgstr "kvalifisert"
+
+msgid "(toggle deleted branches)"
+msgstr "Vis/skjul slettede grener"
+
+msgid "View merge source"
+msgstr "Vis merge kilde"
+
+msgid "No revisions"
+msgstr "Ingen revisjoner"
+
+#, fuzzy, python-format
+msgid "%(title)s: %(revs)s"
+msgstr ""
+
+msgid "merged: "
+msgstr "merged: "
+
+msgid "blocked: "
+msgstr "blokkert: "
+
+msgid "reverse-merged: "
+msgstr "reverse-merged: "
+
+msgid "un-blocked: "
+msgstr "ikke-blokkert: "
+
+msgid "marked as non-inheritable: "
+msgstr ""
+
+msgid "unmarked as non-inheritable: "
+msgstr ""
+
+msgid " (added)"
+msgstr " (lagt til)"
+
+msgid "removed"
+msgstr "fjernet"
+
+msgid " (with no actual effect on merging)"
+msgstr " (uten effekt for faktisk fusjonering)"
+
+#, python-format
+msgid "Property %(prop)s changed"
+msgstr "Egenskap %(prop)s endret"
+
+msgid "About Trac"
+msgstr "Om Trac"
+
+#, python-format
+msgid "Attachment '%(title)s' does not exist."
+msgstr "Vedlegget '%(title)s' finnes ikke."
+
+msgid "Invalid Attachment"
+msgstr "Ugyldig Vedlegg"
+
+msgid "Could not delete attachment"
+msgstr "Kunne ikke slette vedlegget"
+
+#, fuzzy, python-format
+msgid "Cannot reparent attachment \"%(att)s\" as %(realm)s:%(id)s is invalid"
+msgstr ""
+"Kan ikke flytte vedlegget \"%(att)s\" da det allerede finnes på "
+"%(realm)s:%(id)s"
+
+#, python-format
+msgid ""
+"Cannot reparent attachment \"%(att)s\" as it already exists in "
+"%(realm)s:%(id)s"
+msgstr ""
+"Kan ikke flytte vedlegget \"%(att)s\" da det allerede finnes på "
+"%(realm)s:%(id)s"
+
+#, python-format
+msgid "Could not reparent attachment %(name)s"
+msgstr "Kunne ikke flytte vedlegget %(name)s"
+
+#, fuzzy, python-format
+msgid "Cannot create attachment \"%(att)s\" as %(realm)s:%(id)s is invalid"
+msgstr ""
+"Kan ikke flytte vedlegget \"%(att)s\" da det allerede finnes på "
+"%(realm)s:%(id)s"
+
+#, python-format
+msgid "Attachment '%(filename)s' not found"
+msgstr "Vedlegget '%(filename)s' finnes ikke"
+
+msgid "Bad request"
+msgstr "Feil i forespørselen"
+
+#, python-format
+msgid "Back to %(parent)s"
+msgstr "Tilbake til %(parent)s"
+
+#, python-format
+msgid "%(attachment)s attached to %(resource)s"
+msgstr "%(attachment)s lagt til %(resource)s"
+
+#, python-format
+msgid "Unparented attachment %(id)s"
+msgstr "Vedlegg uten tilhørighet %(id)s"
+
+#, python-format
+msgid "Attachment '%(id)s' in %(parent)s"
+msgstr "Vedlegg '%(id)s' til %(parent)s"
+
+#, python-format
+msgid "Attachments of %(parent)s"
+msgstr "Vedlegg til %(parent)s"
+
+#, python-format
+msgid "%(parent)s doesn't exist, can't create attachment"
+msgstr "%(parent)s finnes ikke, kan ikke lagre vedlegget"
+
+msgid "No file uploaded"
+msgstr "Ingen fil lastet opp"
+
+msgid "Can't upload empty file"
+msgstr "Kan ikke laste opp en tom fil"
+
+#, fuzzy, python-format
+msgid "Maximum attachment size: %(num)s"
+msgstr "Maksimum størrelse for vedlegg: %(num)s bytes"
+
+msgid "Upload failed"
+msgstr "Opplasting feilet"
+
+#, python-format
+msgid "Attachment field %(field)s is invalid: %(message)s"
+msgstr "Vedleggsfeltet %(field)s er ikke gyldig: %(message)s"
+
+#, python-format
+msgid "Invalid attachment: %(message)s"
+msgstr "Ugyldig vedlegg: %(message)s"
+
+#, fuzzy
+msgid "Note: File must be selected again."
+msgstr "Ingen milepæl valgt"
+
+#, python-format
+msgid ""
+"You don't have permission to replace the attachment %(name)s. You can only "
+"replace your own attachments. Replacing other's attachments requires "
+"ATTACHMENT_DELETE permission."
+msgstr ""
+"Du har ikke rettigheter til å erstatte vedlegget %(name)s. Du kan bare "
+"erstatte dine egne vedlegg. Erstatting av andres vedlegg krever "
+"ATTACHMENT_DELETE rettighet."
+
+#, python-format
+msgid "%(attachment)s (delete)"
+msgstr "%(attachment)s (slett)"
+
+#, fuzzy, python-format
+msgid "Maximum total attachment size: %(num)s"
+msgstr "Maksimum størrelse for vedlegg: %(num)s bytes"
+
+#, fuzzy
+msgid "Download failed"
+msgstr "Opplasting feilet"
+
+msgid "Plain Text"
+msgstr "Ren tekst"
+
+msgid "Original Format"
+msgstr "Orginalt format"
+
+msgid "Download"
+msgstr "Last ned"
+
+#, python-format
+msgid "Invalid resource identifier '%(id)s'"
+msgstr "Ugyldig ressurs-identifikator '%(id)s'"
+
+msgid "Name"
+msgstr "Navn"
+
+msgid "Size"
+msgstr "Størrelse"
+
+msgid "Author"
+msgstr "Forfatter"
+
+msgid "Date"
+msgstr "Dato"
+
+msgid "Description"
+msgstr "Beskrivelse"
+
+#, python-format
+msgid "File '%(name)s' exists"
+msgstr "Filen '%(name)s' finnes"
+
+msgid "Configuration Error"
+msgstr "Konfigurasjonsfeil"
+
+#, python-format
+msgid "Error reading '%(file)s', make sure it is readable."
+msgstr ""
+
+#, python-format
+msgid "[%(section)s] %(entry)s: expected integer, got %(value)s"
+msgstr "[%(section)s] %(entry)s: forventet heltall, fant %(value)s"
+
+#, python-format
+msgid "[%(section)s] %(entry)s: expected float, got %(value)s"
+msgstr "[%(section)s] %(entry)s: forventet flyttall, fant %(value)s"
+
+#, python-format
+msgid "[%(section)s] %(entry)s: expected one of (%(choices)s), got %(value)s"
+msgstr "[%(section)s] %(entry)s: forventet en av (%(choices)s), fant %(value)s"
+
+#, python-format
+msgid "Option '%(option)s' doesn't exist in section '%(section)s'"
+msgstr ""
+
+msgid "Trac Error"
+msgstr "Trac feil"
+
+msgid ""
+"Visit the Trac open source project at<br /><a "
+"href=\"http://trac.edgewall.org/\">http://trac.edgewall.org/</a>"
+msgstr ""
+
+msgid "Database newer than Trac version"
+msgstr "Databasen er nyere enn Trac-versjonen"
+
+#, python-format
+msgid "No upgrade module for version %(num)i (%(version)s.py)"
+msgstr "Ingen oppgraderingsmodul for versjon %(num)i (%(version)s.py"
+
+msgid ""
+"Missing environment variable \"TRAC_ENV\". Trac requires this variable to "
+"point to a valid Trac environment."
+msgstr ""
+"Manglende miljøvariabel \"TRAC_ENV\". Trac avhenger av denne\"\n"
+"\" variabelen og den må peke til et gyldig Trac-prosjekt."
+
+#, python-format
+msgid ""
+"The Trac Environment needs to be upgraded.\n"
+"\n"
+"Run \"trac-admin %(path)s upgrade\""
+msgstr ""
+"Trac-prosjektet må oppgraderes.\n"
+"\n"
+"Kjør \"trac-admin %(path)s upgrade\""
+
+msgid "Copying resources from:"
+msgstr "Kopiérer ressurser fra:"
+
+msgid "Creating scripts."
+msgstr "Oppretter scripts."
+
+#, fuzzy, python-format
+msgid "Invalid argument '%(arg)s'"
+msgstr "Ugyldige argumenter"
+
+#, python-format
+msgid "hotcopy can't overwrite existing '%(dest)s'"
+msgstr "Sikkerhetskopi kan ikke overskrive ekisterende '%(dest)s'"
+
+#, python-format
+msgid "Hotcopying %(src)s to %(dst)s ..."
+msgstr "Sikkerhetskopierer %(src)s til %(dst)s ..."
+
+msgid "The following errors happened while copying the environment:"
+msgstr "Følgende feil oppstod når prosjektområdet ble kopiert:"
+
+msgid "Backing up database ..."
+msgstr ""
+
+msgid "Hotcopy done."
+msgstr "Sikkerhetskopiering ferdig."
+
+msgid "Invalid arguments"
+msgstr "Ugyldige argumenter"
+
+msgid "Database is up to date, no upgrade necessary."
+msgstr "Databasen er allerede oppdatert, ingen oppgradering nødvendig."
+
+#, fuzzy
+msgid ""
+"The pre-upgrade backup failed.\n"
+"Use '--no-backup' to upgrade without doing a backup.\n"
+msgstr ""
+"Sikkerhetskopiering feilet med beskjed '%(msg)s'.\n"
+"Bruk '--no-backup' for oppgradering uten sikkerhetskopi."
+
+msgid "The upgrade failed. Please fix the issue and try again.\n"
+msgstr ""
+
+msgid ""
+"Warning: the wiki-macros directory in the environment is non-empty, but "
+"Trac\n"
+"doesn't load plugins from there anymore. Please remove it by hand."
+msgstr ""
+"Advarsel: Mappen wiki-macros i prosjektområdet er ikke tomt, men Trac\n"
+"laster ikke lenger plugins derfra. Vennligst fjern manuelt."
+
+#, python-format
+msgid ""
+"Error while removing wiki-macros: %(err)s\n"
+"Trac doesn't load plugins from wiki-macros anymore. Please remove it by "
+"hand."
+msgstr ""
+"Feil ved fjerning av wiki-makroer: %(err)s\n"
+"Trac laster ikke lenger plugins derfra. Vennligst fjern manuelt."
+
+#, python-format
+msgid ""
+"Upgrade done.\n"
+"\n"
+"You may want to upgrade the Trac documentation now by running:\n"
+"\n"
+"  trac-admin %(path)s wiki upgrade"
+msgstr ""
+
+msgid "TLS enabled but server does not support TLS"
+msgstr "TLS er aktivert, men serveren støtter ikke TLS"
+
+#, python-format
+msgid "Invalid email encoding setting: %(pref)s"
+msgstr "Ugyldig tegnsettvalg for e-post: %(pref)s"
+
+msgid "Unable to send email due to identity crisis."
+msgstr "Kan ikke sende e-post grunnet identitetsfeil"
+
+#, python-format
+msgid "Neither %(from_)s nor %(reply_to)s are specified in the configuration."
+msgstr "Hverken %(from_)s eller %(reply_to)s er spesifisert i konfigurasjonen."
+
+msgid "SMTP Notification Error"
+msgstr ""
+
+msgid "Header length is too short"
+msgstr "Lengden på header er for kort"
+
+#, fuzzy, python-format
+msgid ""
+"%(perm)s privileges are required to perform this operation on %(resource)s. "
+"You don't have the required permissions."
+msgstr ""
+"%(perm)s rettigheter er nødvendig for å utføre denne operasjonen på "
+"%(resource)s"
+
+#, fuzzy, python-format
+msgid ""
+"%(perm)s privileges are required to perform this operation. You don't have "
+"the required permissions."
+msgstr ""
+
+msgid "Insufficient privileges to perform this operation."
+msgstr "Manglende rettigheter til å utføre denne operasjonen."
+
+#, python-format
+msgid "%(name)s is not a valid action."
+msgstr "%(name)s er ikke en gyldig rolle."
+
+msgid "User"
+msgstr "Bruker"
+
+msgid "Action"
+msgstr "Rolle"
+
+msgid "Available actions:"
+msgstr "Tilgjengelige rettigheter:"
+
+msgid "All upper-cased tokens are reserved for permission names"
+msgstr "Store bokstaver er reservert for navn på rettigheter"
+
+#, fuzzy, python-format
+msgid "The user %(user)s already has permission %(action)s."
+msgstr "Subjektet %(user)s har blitt tildelt rettigheten %(action)s."
+
+#, python-format
+msgid "Cannot remove permission %(action)s for user %(user)s."
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Cannot export to %(filename)s: %(error)s"
+msgstr "Rapport feilet: %(error)s"
+
+#, python-format
+msgid "Invalid row %(line)d. Expected <user>, <action>, [action], [...]"
+msgstr ""
+
+#, fuzzy, python-format
+msgid ""
+"Invalid user %(user)s on line %(line)d: All upper-cased tokens are reserved "
+"for permission names."
+msgstr "Store bokstaver er reservert for navn på rettigheter"
+
+#, python-format
+msgid "Cannot import from %(filename)s line %(line)d: %(error)s "
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Cannot import from %(filename)s: %(error)s"
+msgstr ""
+
+#, python-format
+msgid "%(name)s at version %(version)s"
+msgstr "%(name)s i versjon %(version)s"
+
+msgid "Command not found"
+msgstr "Kommando ikke funnet"
+
+#, fuzzy, python-format
+msgid "Error: %(msg)s"
+msgstr "Feil: %(msg)s"
+
+#, python-format
+msgid ""
+"Welcome to trac-admin %(version)s\n"
+"Interactive Trac administration console.\n"
+"Copyright (C) %(year)s Edgewall Software\n"
+"\n"
+"Type:  '?' or 'help' for help on commands.\n"
+"        "
+msgstr ""
+"Velkommen til trac-admin %(version)s\n"
+"Interaktiv Trac administrasjonskonsoll.\n"
+"Copyright (c) %(year)s Edgewall Software\n"
+"\n"
+"Skriv:  '?' eller 'help' for hjelp om kommandoer.\n"
+"        "
+
+#, python-format
+msgid "Failed to open environment: %(err)s"
+msgstr "Feil ved åpning av prosjektet: %(err)s"
+
+#, python-format
+msgid "Completion error: %(err)s"
+msgstr "Feil ved fullføring: %(err)s"
+
+#, fuzzy, python-format
+msgid ""
+"No documentation found for '%(cmd)s'. Use 'help' to see the list of "
+"commands."
+msgstr "Ingen dokumentasjon funnet for '%(cmd)s'"
+
+msgid "Did you mean this?"
+msgid_plural "Did you mean one of these?"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "trac-admin - The Trac Administration Console %(version)s"
+msgstr "trac-admin - Trac Administrasjonskonsoll %(version)s"
+
+msgid ""
+"Usage: trac-admin </path/to/projenv> [command [subcommand] [option ...]]\n"
+msgstr ""
+"Bruk: trac-admin </path/to/projenv> [command [subcommand] [option ...]]\n"
+
+msgid "Invoking trac-admin without command starts interactive mode.\n"
+msgstr "Kjøring av trac-admin uten kommando starter interaktivt modus.\n"
+
+#, python-format
+msgid "Creating a new Trac environment at %(envname)s"
+msgstr "Oppretter nytt Trac-prosjektområde %(envname)s"
+
+#, fuzzy
+msgid ""
+"\n"
+"Trac will first ask a few questions about your environment\n"
+"in order to initialize and prepare the project database.\n"
+"\n"
+" Please enter the name of your project.\n"
+" This name will be used in page titles and descriptions.\n"
+msgstr ""
+"\n"
+"Trac vil først spørre noen spørsmål om prosjektet \n"
+"for å kunne klargjøre prosjekt databasen.\n"
+"\n"
+" Vennligst angi navn på prosjektet.\n"
+" Navnet vil brukes i sidetitler og beskrivelser.\n"
+
+#, python-format
+msgid "Project Name [%(default)s]> "
+msgstr "Prosjektnavn [%(default)s]> "
+
+#, fuzzy
+msgid ""
+"\n"
+" Please specify the connection string for the database to use.\n"
+" By default, a local SQLite database is created in the environment\n"
+" directory. It is also possible to use an already existing\n"
+" PostgreSQL database (check the Trac documentation for the exact\n"
+" connection string syntax).\n"
+msgstr ""
+" \n"
+" Vennligst angi tilkoblingsstrengen til databasen.\n"
+" Standardvalget er å opprette en lokal SQLite database i\n"
+" prosjektområdet. Det er også mulig å benytte en eksisterende\n"
+" PostgreSQL database (se Trac-dokumentasjonen for korrekt\n"
+" form på tilkoblingsstrengen).\n"
+
+#, python-format
+msgid "Database connection string [%(default)s]> "
+msgstr "Database tilkoblingsstreng [%(default)s]> "
+
+#, python-format
+msgid "Initenv for '%(env)s' failed."
+msgstr "Initenv for '%(env)s' feilet."
+
+msgid "Does an environment already exist?"
+msgstr "Eksisterer prosjektet allerede?"
+
+msgid "Directory exists and is not empty."
+msgstr "Mappen finnes og har innhold."
+
+#, fuzzy, python-format
+msgid ""
+"Base directory '%(env)s' does not exist. Please create it manually and "
+"retry."
+msgstr ""
+
+msgid "Creating and Initializing Project"
+msgstr "Oppretter og initialiserer prosjektet"
+
+msgid "Failed to create environment."
+msgstr "Feil ved opprettelse av prosjekt."
+
+msgid " Installing default wiki pages"
+msgstr " Installerer standard wiki-sider"
+
+msgid " Indexing default repository"
+msgstr " Indekserer standard repository"
+
+msgid ""
+"\n"
+"---------------------------------------------------------------------\n"
+"Warning: couldn't index the default repository.\n"
+"\n"
+"This can happen for a variety of reasons: wrong repository type,\n"
+"no appropriate third party library for this repository type,\n"
+"no actual repository at the specified repository path...\n"
+"\n"
+"You can nevertheless start using your Trac environment, but\n"
+"you'll need to check again your trac.ini file and the [trac]\n"
+"repository_type and repository_path settings.\n"
+msgstr ""
+
+#, python-format
+msgid ""
+"\n"
+"---------------------------------------------------------------------\n"
+"Project environment for '%(project_name)s' created.\n"
+"\n"
+"You may now configure the environment by editing the file:\n"
+"\n"
+"  %(config_path)s\n"
+"\n"
+"If you'd like to take this new project environment for a test drive,\n"
+"try running the Trac standalone web server `tracd`:\n"
+"\n"
+"  tracd --port 8000 %(project_path)s\n"
+"\n"
+"Then point your browser to http://localhost:8000/%(project_dir)s.\n"
+"There you can also browse the documentation for your installed\n"
+"version of Trac, including information on further setup (such as\n"
+"deploying Trac to a real web server).\n"
+"\n"
+"The latest documentation can also always be found on the project\n"
+"website:\n"
+"\n"
+"  http://trac.edgewall.org/\n"
+"\n"
+"Congratulations!\n"
+msgstr ""
+
+msgid ""
+"Display help for trac-admin commands.\n"
+"\n"
+"Examples:\n"
+"{{{\n"
+"[[TracAdminHelp]]               # all commands\n"
+"[[TracAdminHelp(wiki)]]         # all wiki commands\n"
+"[[TracAdminHelp(wiki export)]]  # the \"wiki export\" command\n"
+"[[TracAdminHelp(upgrade)]]      # the upgrade command\n"
+"}}}"
+msgstr ""
+
+#, python-format
+msgid "Non-ascii environment path '%(path)s' not supported."
+msgstr "Kun ren ASCII støttes for stien til prosjektet ('%(path)s')."
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Administration"
+msgstr "Administrasjon"
+
+msgid "No administration panels available"
+msgstr "Ingen administrasjonspanel tilgjengelig"
+
+msgid "Unknown administration panel"
+msgstr "Ukjent administrasjonspanel"
+
+#, fuzzy
+msgid "Untitled"
+msgstr "Tittel"
+
+msgid "Your changes have been saved."
+msgstr "Dine endringer har blitt lagret."
+
+msgid ""
+"Error writing to trac.ini, make sure it is writable by the web server. Your "
+"changes have not been saved."
+msgstr ""
+"Feil ved skriving til trac.ini. Påse at filen er skrivbar av web serveren. "
+"Dine endringer har ikke blitt lagret."
+
+msgid "General"
+msgstr "Generelt"
+
+msgid "Basic Settings"
+msgstr "Grunninnstillinger"
+
+msgid "Logging"
+msgstr "Logging"
+
+msgid "None"
+msgstr "Ingen"
+
+msgid "Console"
+msgstr "Konsoll"
+
+msgid "File"
+msgstr "Fil"
+
+msgid "Syslog"
+msgstr "Systemlogg"
+
+msgid "Windows event log"
+msgstr "Windows hendelseslogg"
+
+#, python-format
+msgid "Unknown log type %(type)s"
+msgstr "Ukjent loggtype %(type)s"
+
+msgid "Invalid log type"
+msgstr "Ugyldig loggtype"
+
+#, python-format
+msgid "Unknown log level %(level)s"
+msgstr "Ukjent loggnivå %(level)s"
+
+msgid "Invalid log level"
+msgstr "Ugyldig loggnivå"
+
+msgid "You must specify a log file"
+msgstr "Loggfil må angis"
+
+msgid "Missing field"
+msgstr "Manglende felt"
+
+msgid "Permissions"
+msgstr "Rettigheter"
+
+msgid "Unknown action"
+msgstr "Ukjent rolle"
+
+#, python-format
+msgid "The subject %(subject)s has been granted the permission %(action)s."
+msgstr "Subjektet %(subject)s har blitt tildelt rettigheten %(action)s."
+
+#, python-format
+msgid "The permission %(action)s was already granted to %(subject)s."
+msgstr "Rettighet \"%(action)s\" allerede gitt til \"%(subject)s\""
+
+#, python-format
+msgid "The subject %(subject)s has been added to the group %(group)s."
+msgstr "Subjektet %(subject)s har blitt lagt til i gruppen %(group)s."
+
+#, python-format
+msgid "The subject %(subject)s was already added to the group %(group)s."
+msgstr "Subjektet %(subject)s var allerede medlem i gruppen %(group)s."
+
+msgid "The selected permissions have been revoked."
+msgstr "Valgte rettigheter har blitt fjernet."
+
+msgid "Plugins"
+msgstr "Plugins"
+
+msgid "Uploaded file is not a Python source file or egg"
+msgstr "Opplastet fil er ikke Python fil eller egg"
+
+#, python-format
+msgid "Plugin %(name)s already installed"
+msgstr "Plugin %(name)s allerede installert"
+
+msgid "The following component has been disabled:"
+msgid_plural "The following components have been disabled:"
+msgstr[0] "Følgende komponent har blitt deaktivert:"
+msgstr[1] "Følgende komponenter har blitt deaktivert:"
+
+msgid "The following component has been enabled:"
+msgid_plural "The following components have been enabled:"
+msgstr[0] "Følgende komponent har blitt aktivert:"
+msgstr[1] "Følgende komponenter har blitt aktivert:"
+
+msgid "Administration:"
+msgstr "Administrasjon:"
+
+msgid "Basics"
+msgstr "Grunninnstillinger"
+
+msgid "Project"
+msgstr "Prosjekt"
+
+msgid "Name:"
+msgstr "Navn"
+
+msgid "URL:"
+msgstr "URL:"
+
+msgid "Description:"
+msgstr "Beskrivelse:"
+
+#, fuzzy
+msgid "Default timezone:"
+msgstr "Standard tidssone"
+
+#, fuzzy
+msgid "Server's local time zone"
+msgstr "Standard tidssone"
+
+#, fuzzy
+msgid "Default language:"
+msgstr "standard språk"
+
+msgid "Browser's language"
+msgstr ""
+
+msgid "Default date format:"
+msgstr ""
+
+msgid "ISO 8601 format"
+msgstr ""
+
+msgid "Apply changes"
+msgstr "Utfør endringer"
+
+msgid "Components"
+msgstr "Komponenter"
+
+msgid "Manage Components"
+msgstr "Administrere komponenter"
+
+msgid "Owner:"
+msgstr "Eier:"
+
+msgid "Modify Component:"
+msgstr "Endre komponent:"
+
+msgid ""
+"Description (you may use\n"
+"                [1:WikiFormatting]\n"
+"                here):"
+msgstr ""
+"Beskrivelse (du kan benytte\\                [1:WikiFormatting]\n"
+"                her):"
+
+msgid "Save"
+msgstr "Lagre"
+
+msgid "Add Component:"
+msgstr "Legg til komponent"
+
+msgid "Add"
+msgstr "Legg til"
+
+msgid "Owner"
+msgstr "Eier"
+
+msgid "Default"
+msgstr "Standardverdi"
+
+msgid "Remove selected items"
+msgstr "Fjern valgte verdier"
+
+msgid ""
+"You can remove all items from this list to completely hide this\n"
+"              field from the user interface."
+msgstr ""
+"Du kan fjerne alle verdier i denne listen for å skjule dette\n"
+"              feltet fra brukergrensesnittet."
+
+msgid ""
+"As long as you don't add any items to the list, this field\n"
+"            will remain completely hidden from the user interface."
+msgstr ""
+"Så lenge du ikke legger til verdier i denne listen vil dette\n"
+"            feltet være skjult fra brukergrensesnittet."
+
+#, python-format
+msgid "Manage %(label_plural)s"
+msgstr "Administrér %(label_plural)s"
+
+#, python-format
+msgid "Modify %(label_singular)s"
+msgstr "Endre %(label_singular)s"
+
+#, python-format
+msgid "Add %(label_singular)s"
+msgstr "Legg til %(label_singular)s"
+
+msgid "Order"
+msgstr "Rekkefølge"
+
+msgid ""
+"[1:Note:] The order of priorities determines the\n"
+"              coloring of entries in the ticket queries and reports."
+msgstr ""
+
+msgid "Configuration"
+msgstr "Konfigurasjon"
+
+msgid "Type:"
+msgstr "Type:"
+
+msgid "Log level:"
+msgstr "Logg nivå:"
+
+msgid "Log file:"
+msgstr "Loggfil:"
+
+#, python-format
+msgid ""
+"If you specify a relative path, the log file will be stored inside the\n"
+"            [1:log] directory of the project environment ([2:%(dir)s])."
+msgstr ""
+"Hvis du angir en relativ sti vil loggfilen lagres inni\n"
+"            [1:log] mappen i prosjektområdet ([2:%(dir)s])."
+
+msgid "Milestones"
+msgstr "Milepæler"
+
+msgid "Manage Milestones"
+msgstr "Administrere Milepæler"
+
+msgid "Modify Milestone:"
+msgstr "Endre Milepæl:"
+
+msgid "Due:"
+msgstr "Frist:"
+
+#, python-format
+msgid "Format: %(datehint)s"
+msgstr "Format: %(datehint)s"
+
+msgid "Completed:"
+msgstr "Ferdig:"
+
+msgid "Description (you may use [1:WikiFormatting] here):"
+msgstr "Beskrivelse (du kan bruke [1:WikiFormatting] her):"
+
+msgid "Add Milestone:"
+msgstr "Legg til Milepæl"
+
+#, fuzzy, python-format
+msgid "Format: %(datetimehint)s"
+msgstr "Format: %(datetimehint)s"
+
+msgid "Due"
+msgstr "Frist"
+
+msgid "Completed"
+msgstr "Ferdig"
+
+msgid "Tickets"
+msgstr "Saker"
+
+#, fuzzy
+msgid "Manage Permissions and Groups"
+msgstr "Administrere Rettigheter"
+
+msgid "Grant Permission:"
+msgstr "Tildel rettighet:"
+
+msgid "Subject:"
+msgstr "Subjekt:"
+
+msgid "Action:"
+msgstr "Rolle:"
+
+#, fuzzy
+msgid ""
+"Grant permission for an action to a subject, which can be either a user\n"
+"            or a group."
+msgstr "Tildel rettighet for en rolle til en bruker eller en gruppe."
+
+msgid "Add Subject to Group:"
+msgstr "Legg subjekt til gruppe:"
+
+msgid "Group:"
+msgstr "Gruppe:"
+
+msgid "Add a user or group to an existing permission group."
+msgstr "Legg bruker eller gruppe til en eksisterende gruppe."
+
+msgid "Subject"
+msgstr "Subjekt"
+
+msgid "Action is no longer defined"
+msgstr ""
+
+#, fuzzy
+msgid "No permissions"
+msgstr "Rettigheter"
+
+msgid "Group Membership"
+msgstr ""
+
+#, fuzzy
+msgid "Group"
+msgstr "Gruppe:"
+
+msgid "No group memberships"
+msgstr ""
+
+msgid ""
+"Note that [1:Subject] or [2:Group] names can't be all upper-case,\n"
+"      as that is reserved for permission names."
+msgstr ""
+"Merk at [1:brukernavn] eller [2:gruppenavn] ikke kan bestå kun av store "
+"bokstaver\n"
+"      da dette er reservert for navn på rettigheter."
+
+msgid "Manage Plugins"
+msgstr "Administrere Plugins"
+
+msgid "Install Plugin:"
+msgstr "Installer Plugin:"
+
+msgid "File: [1:]"
+msgstr "Fil: [1:]"
+
+msgid "Install"
+msgstr "Installér"
+
+msgid ""
+"The web server does not have sufficient permissions to store files in\n"
+"            the environment plugins directory."
+msgstr ""
+"Web-serveren har ikke nødvendige rettigheter til å lagre filer i\n"
+"            prosjektets plugin-mappe."
+
+msgid "Upload a plugin packaged as Python egg."
+msgstr "Last opp en plugin pakket som Python egg."
+
+msgid "Author:"
+msgstr "Forfatter:"
+
+msgid "Home page:"
+msgstr "Hjemmeside:"
+
+msgid "License:"
+msgstr "Lisens:"
+
+msgid "Component"
+msgstr "Komponent"
+
+msgid "Show all descriptions"
+msgstr "Vis alle beskrivelser"
+
+msgid "Hide all descriptions"
+msgstr "Skjul alle beskrivelser"
+
+msgid "Enabled"
+msgstr "Aktivert"
+
+msgid "Versions"
+msgstr "Versjoner"
+
+msgid "Manage Versions"
+msgstr "Administrere versjoner"
+
+msgid "Modify Version:"
+msgstr "Endre Versjon:"
+
+msgid "Date:"
+msgstr "Dato:"
+
+msgid "Add Version:"
+msgstr "Legg til versjon"
+
+msgid "Released:"
+msgstr "Lansert:"
+
+msgid "Released"
+msgstr "Lansert"
+
+#, python-format
+msgid "Unsupported database type \"%(scheme)s\""
+msgstr "Database typen \"%(scheme)s\" er ikke støttet"
+
+#, python-format
+msgid ""
+"Unknown scheme \"%(scheme)s\"; database connection string must start with "
+"{scheme}:/"
+msgstr ""
+"Ukjent skjema \"%(scheme)s\"; tilkoblingsstreng for database må starte med "
+"{scheme}:/"
+
+msgid "Cannot load Python bindings for MySQL"
+msgstr "Kan ikke laste Python-bindinger for MySQL"
+
+#, fuzzy, python-format
+msgid "Unable to run %(path)s: %(msg)s"
+msgstr ""
+
+#, python-format
+msgid "mysqldump failed: %(msg)s"
+msgstr ""
+
+#, fuzzy
+msgid "No destination file created"
+msgstr "Ingen versjon valgt"
+
+#, fuzzy, python-format
+msgid "Unable to get database connection within %(time)d seconds."
+msgstr "Fikk ikke forbindelse med databasen innen %(time)d sekunder"
+
+msgid "Cannot load Python bindings for PostgreSQL"
+msgstr "Kan ikke laste Python-bindinger for PostgreSQL"
+
+#, python-format
+msgid "pg_dump failed: %(msg)s"
+msgstr ""
+
+msgid "Cannot load Python bindings for SQLite"
+msgstr "Kan ikke laste Python-bindinger for SQLite"
+
+#, python-format
+msgid "Need at least PySqlite %(version)s or higher"
+msgstr "Behøver minst PySqlite %(version)s eller høyere"
+
+msgid "PySqlite 2.5.2 - 2.5.4 break Trac, please use 2.5.5 or higher"
+msgstr ""
+
+#, python-format
+msgid "Database already exists at %(path)s"
+msgstr "Databasen finnes allerede i %(path)s"
+
+#, python-format
+msgid "Database \"%(path)s\" not found."
+msgstr "Database \"%(path)s\" ikke funnet."
+
+#, python-format
+msgid ""
+"The user %(user)s requires read _and_ write permissions to the database "
+"file %(path)s and the directory it is located in."
+msgstr ""
+"Brukeren %(user)s må ha lese _og_ skrive rettigheter til database filen "
+"%(path)s og til mappen den ligger i."
+
+#, python-format
+msgid "No available MIME conversions from %(old)s to %(new)s"
+msgstr "Ingen MIME-oversettelse fra %(old)s til %(new)s tilgjengelig"
+
+#, python-format
+msgid "HTML preview using %(renderer)s failed (%(err)s)"
+msgstr "HTML-forhåndsvisning via %(renderer)s feilet (%(err)s)"
+
+#, python-format
+msgid "Can't use %(annotator)s annotator: %(error)s"
+msgstr "Kan ikke bruke %(annotator)s annotator: %(error)s"
+
+msgid "Line"
+msgstr "Linje"
+
+msgid "Line numbers"
+msgstr "Linjenummer"
+
+#, python-format
+msgid "new file %(new)s"
+msgstr "ny fil %(new)s"
+
+#, python-format
+msgid "deleted file %(deleted)s"
+msgstr "slettet fil %(deleted)s"
+
+msgid "this hunk was shorter than expected"
+msgstr "denne bolken var kortere enn forventet"
+
+msgid "Syntax Highlighting"
+msgstr "Syntaksmarkering"
+
+msgid "Your preferences have been saved."
+msgstr "Dine innstillinger har blitt lagret."
+
+#, fuzzy, python-format
+msgid "%(link)s is not a valid TracLink"
+msgstr ""
+
+msgid "Preferences"
+msgstr "Innstillinger"
+
+msgid "Unknown preference panel"
+msgstr "Ukjent innstillingspanel"
+
+msgid "Date & Time"
+msgstr "Dato & Tid"
+
+msgid "Keyboard Shortcuts"
+msgstr "Tastatursnarveier"
+
+msgid "User Interface"
+msgstr ""
+
+msgid "Language"
+msgstr "Språk"
+
+msgid "Advanced"
+msgstr "Avansert"
+
+#, fuzzy
+msgid "The session has been loaded."
+msgstr "Versjonen %(name)s har blitt opprettet."
+
+msgid "Preferences:"
+msgstr "Innstillinger:"
+
+msgid ""
+"This page lets you customize your personal settings for this site.\n"
+"      These settings are stored on the server and are identified by a "
+"session\n"
+"      key stored in a browser cookie. That cookie allows your settings to "
+"be\n"
+"      restored on subsequent visits."
+msgstr ""
+"Denne siden lar deg endre personlige innstillinger for prosjektet.\n"
+"      Disse innstillingene lagres på serveren, identifisert via en "
+"sesjonsnøkkel\n"
+"      lagret i en informasjonskapsel. Denne gjør at dine innstillinger kan\n"
+"      hentes frem ved fremtidige besøk."
+
+msgid "Save changes"
+msgstr "Lagre endringer"
+
+msgid "Session key:"
+msgstr "Sesjonsnøkkel:"
+
+#, fuzzy
+msgid "Change"
+msgstr "Endringen"
+
+msgid ""
+"The session key is used to identify stored custom\n"
+"      settings and session data on the server. Although it is\n"
+"      automatically generated by default, you may change it to something\n"
+"      easier to remember at any time if you wish to load your settings\n"
+"      in a different web browser."
+msgstr ""
+"Sesjonsnøkkelen benyttes for å identifisere lagrede\n"
+"      innstillinger og sesjonsinformasjon på serveren. Selv om den er\n"
+"      automatisk generert kan du endre den til noe\n"
+"      som er lettere å huske om du ønsker å laste innstillingene\n"
+"      i en annen nettleser."
+
+msgid "Restore session:"
+msgstr "Last sesjon:"
+
+msgid "Load"
+msgstr "Last"
+
+msgid ""
+"You may load a previously created session by entering the\n"
+"      corresponding session key below. This lets you share settings "
+"between\n"
+"      multiple computers and web browsers."
+msgstr ""
+"Du kan laste en tidligere lagret sesjon ved å legge inn\n"
+"      sesjonsnøkkelen nedenfor. Dette lar det dele innstillinger mellom\n"
+"      flere datamaskiner og nettlesere."
+
+msgid "Time zone:"
+msgstr "Tidssone:"
+
+msgid "Default time zone"
+msgstr "Standard tidssone"
+
+msgid ""
+"Configuring your time zone will result in all\n"
+"      dates and times displayed on this site to use your time zone\n"
+"      instead of that of the server."
+msgstr ""
+"Konfigurering av tidssone vil gjøre at alle viste\n"
+"      datoer og tider i dette prosjektet vil benytte denne\n"
+"      i stedet for serverens verdier."
+
+#, python-format
+msgid "Example: The current time is [1:%(time)s] (UTC)."
+msgstr "Eksempel: Tiden nå er [1:%(time)s] (UTC)."
+
+#, python-format
+msgid ""
+"In your time zone %(tz)s, this would be displayed as\n"
+"            [1:%(formatted)s]."
+msgstr ""
+"I din tidssone %(tz)s ville dette vises som\n"
+"            [1:%(formatted)s]."
+
+#, fuzzy, python-format
+msgid "In the default time zone, this would be displayed as [1:%(formatted)s]."
+msgstr ""
+"I standard tidssone ville dette vises som\n"
+"            [1:%(formatted)s]."
+
+msgid ""
+"Note: Universal Co-ordinated Time (UTC) is also known as Greenwich Mean "
+"Time (GMT).[1:]\n"
+"        A positive offset is used to indicate a timezone at the east of "
+"Greenwich, i.e. ahead of Universal Time."
+msgstr ""
+"Merk: Universell tid (UTC) er synonymt med Greenwich Mean Time (GMT).[1:]\n"
+"Positivt avvik benyttes for å indikere en tidssone øst for Greenwich, altså "
+"foran Universell tid."
+
+#, fuzzy
+msgid "Date format:"
+msgstr "Systeminformasjon:"
+
+#, fuzzy
+msgid "Default date format"
+msgstr "Standard tidssone"
+
+msgid "Your language setting"
+msgstr ""
+
+#, fuzzy
+msgid ""
+"Configuring your date format will result in formatting\n"
+"      and parsing datetime displayed on this site to use your date format\n"
+"      instead of that of the server."
+msgstr ""
+"Konfigurering av tidssone vil gjøre at alle viste\n"
+"      datoer og tider i dette prosjektet vil benytte denne\n"
+"      i stedet for serverens verdier."
+
+msgid "Date relative/absolute format:"
+msgstr ""
+
+#, fuzzy
+msgid "Default format"
+msgstr "(standardverdi)"
+
+msgid "Relative format"
+msgstr ""
+
+#, fuzzy
+msgid "Absolute format"
+msgstr "Systeminformasjon"
+
+#, fuzzy
+msgid ""
+"Configuring your relative/absolute format will result in\n"
+"      formatting datetime displayed on this site to use your format instead "
+"of\n"
+"      that of the server."
+msgstr ""
+"Konfigurering av tidssone vil gjøre at alle viste\n"
+"      datoer og tider i dette prosjektet vil benytte denne\n"
+"      i stedet for serverens verdier."
+
+msgid "Full name:"
+msgstr "Fullt navn:"
+
+msgid "Email address:"
+msgstr "E-postadresse:"
+
+msgid ""
+"This information is used to automatically populate some forms\n"
+"        on this site with your contact details."
+msgstr ""
+"Denne informasjonen benyttes i prosjektet til automatisk å fylle\\        "
+"inn noen skjema med dine kontaktdetaljer."
+
+msgid ""
+"This information is used to associate your login name with your\n"
+"        email address and full name, which is used for email\n"
+"        notification and RSS feeds, for example."
+msgstr ""
+"Denne informasjonen benytes til å knytte sammen ditt login navn med din\\   "
+"     email adresse og fulle navn, og benyttes for eksempel til\n"
+"        email varsling og RSS-strømmer."
+
+msgid "Enable access keys"
+msgstr "Aktiver tastatursnarveier"
+
+msgid ""
+"This site provides keyboard shortcuts for\n"
+"      faster access to certain functions of this site. As these shortcuts "
+"can\n"
+"      cause conflicts with shortcuts provided by the desktop system or\n"
+"      web browser, they are disabled by default. See\n"
+"      [1:TracAccessibility]\n"
+"      for more information on access keys."
+msgstr ""
+"Nettstedet tilbyr tastatursnarveier for\n"
+"      raskere tilgang til enkelte funksjoner. Da disse snarveiene kan\n"
+"      komme i konflikt med snarveier i operativsystem eller\n"
+"      nettleser, så er de ikke aktivert som standard. Se\n"
+"      [1:TracAccessibility]\n"
+"      for mer infomasjon om tastatursnarveier."
+
+msgid "Language:"
+msgstr "Språk:"
+
+#, fuzzy
+msgid "Default language"
+msgstr "standard språk"
+
+msgid ""
+"Configuring your language will result in all text\n"
+"      displayed on this site to use your language instead of that of the\n"
+"      server."
+msgstr ""
+"Endring av språk vil gjøre at all systemtekst\n"
+"      som vises i dette prosjektet vil benytte ditt språk i stedet for\n"
+"      standard for serveren."
+
+#, fuzzy
+msgid ""
+"The [1:Default language] option uses the browser's\n"
+"        language negotiation feature to select the appropriate language."
+msgstr ""
+"Valget [1:default language] bruker nettleserens\n"
+"        språk funksjonalitet for å velge korrekt språk."
+
+msgid ""
+"The Pygments syntax highlighter can be used with\n"
+"      different coloring styles."
+msgstr ""
+"Pygments syntax markering kan brukes med\n"
+"      forskjellige farger og markeringstema effekter."
+
+msgid "Style:"
+msgstr "Stil:"
+
+msgid "Preview:"
+msgstr "Forhåndsvisning:"
+
+msgid "Use only symbols for buttons."
+msgstr ""
+
+msgid ""
+"Display only the icon or symbol for\n"
+"      short inline buttons, and hide the text caption."
+msgstr ""
+
+msgid "Hide help links."
+msgstr ""
+
+msgid ""
+"Don't show the various help links.\n"
+"      This reduces the verbosity of the pages."
+msgstr ""
+
+msgid "Search"
+msgstr "Søk"
+
+#, python-format
+msgid "Browse repository path %(path)s"
+msgstr "Kodevisning for stien %(path)s"
+
+#, python-format
+msgid "Search query too short. Query must be at least %(num)s characters long."
+msgstr "Søkestrengen er for kort. Strengen må minst være %(num)s karakterer."
+
+msgid "Next Page"
+msgstr "Neste side"
+
+msgid "Previous Page"
+msgstr "Forrige side"
+
+#, fuzzy
+msgid "Search Results"
+msgstr "Ingen resultat"
+
+msgid "Results"
+msgstr "Resultater"
+
+#, python-format
+msgid "Quickjump to %(name)s"
+msgstr "Snarvei til %(name)s"
+
+#, python-format
+msgid "By %(author)s"
+msgstr "Etter %(author)s"
+
+msgid "No matches found."
+msgstr "Ingen treff."
+
+msgid ""
+"[1:Note:] See [2:TracSearch]\n"
+"        for help on searching."
+msgstr ""
+"[1:Hjelp:] Se [2:TracSearch]\n"
+"        for hjelp om søking."
+
+msgid "Trac: Integrated SCM & Project Management"
+msgstr "Trac: Integrert Kildekode & Prosjekt Management"
+
+msgid ""
+"Trac is a web-based software project management and bug/issue\n"
+"        tracking system emphasizing ease of use and low ceremony.\n"
+"        It provides an integrated Wiki, an interface to version control\n"
+"        systems, and a number of convenient ways to stay on top of events\n"
+"        and changes within a project."
+msgstr ""
+
+msgid ""
+"Trac is distributed under the modified BSD License.[1:]\n"
+"        The complete text of the license can be found\n"
+"        [2:online]\n"
+"        as well as in the [3:COPYING] file included in the distribution."
+msgstr ""
+"Trac distribueres under en modifisert BSD License.[1:]\n"
+"        Komplett tekst for lisensen finnes\n"
+"        [2:online]\n"
+"        og også i [3:COPYING] filen inkludert i distribusjonen."
+
+msgid "python powered"
+msgstr "basert på python"
+
+msgid ""
+"Please visit the Trac open source project:\n"
+"        [1:http://trac.edgewall.org/]"
+msgstr ""
+"Besøk Trac åpen kildekode prosjektet:\n"
+"        [1:http://trac.edgewall.org/]"
+
+#, python-format
+msgid "Copyright &copy; %(year)s %(edgewall)s"
+msgstr ""
+
+msgid "System Information"
+msgstr "Systeminformasjon"
+
+#, fuzzy
+msgid "Package"
+msgstr "Endringen"
+
+msgid "Version"
+msgstr "Versjon"
+
+msgid "Installed Plugins"
+msgstr "Installerte plugins:"
+
+#, fuzzy
+msgid "Location"
+msgstr "Lokasjon:"
+
+msgid "N/A"
+msgstr "N/A"
+
+msgid "Section"
+msgstr "Seksjon"
+
+msgid "Value"
+msgstr "Verdi"
+
+msgid "Attach file"
+msgstr "Legg ved fil"
+
+msgid "– Attachment"
+msgstr "- Vedlegg"
+
+msgid "– Attachments"
+msgstr "- Vedlegg"
+
+#, python-format
+msgid "%(filename)s on %(parent)s – Attachment"
+msgstr "%(filename)s for %(parent)s – Vedlegg"
+
+#, python-format
+msgid "Add Attachment to [1:%(parent)s]"
+msgstr "Nytt vedlegg til [1:%(parent)s]"
+
+#, python-format
+msgid "(size limit %(value)s)"
+msgstr "(størrelsesbegrensning %(value)s)"
+
+msgid "Attachment Info"
+msgstr "Vedleggsinformasjon"
+
+msgid "Your email or username:"
+msgstr "Din email eller brukernavn:"
+
+msgid "Description of the file (optional):"
+msgstr "Filbeskrivelse (ikke påkrevet):"
+
+msgid "Replace existing attachment of the same name"
+msgstr "Erstatt vedlegg med samme navn"
+
+msgid "Add attachment"
+msgstr "Legg til vedlegg"
+
+msgid "Are you sure you want to delete this attachment?"
+msgstr "Er du sikker på at du ønsker å slette dette vedlegget?"
+
+msgid "Delete attachment"
+msgstr "Slett vedlegg"
+
+msgid "Attach another file"
+msgstr "Legg til enda en fil"
+
+#, python-format
+msgid "%(size)s bytes"
+msgstr "%(size)s bytes"
+
+#, fuzzy, python-format
+msgid ""
+"File %(file)s,\n"
+"                [1:%(size)s]\n"
+"                (added by %(author)s, %(date)s)"
+msgstr ""
+"Filen %(file)s,\n"
+"                [1:%(size)s]\n"
+"                (lagt til av %(author)s,  %(date)s siden)"
+
+#, python-format
+msgid ""
+"Property %(name)s\n"
+"                  changed from %(old)s to %(new)s"
+msgstr ""
+"Egenskap %(name)s\n"
+"                  endret fra %(old)s til %(new)s"
+
+#, python-format
+msgid "Property %(name)s set to %(value)s"
+msgstr "Egenskap %(name)s satt til %(value)s"
+
+#, python-format
+msgid "Property %(name)s deleted"
+msgstr "Egenskapen %(name)s slettet"
+
+msgid "Differences"
+msgstr "Forskjeller"
+
+msgid "View differences"
+msgstr "Se forskjeller"
+
+msgid "inline"
+msgstr "sammenflettet"
+
+msgid "side by side"
+msgstr "side ved side"
+
+msgid ""
+"[1:[2:]\n"
+"             Show]\n"
+"      [3:[4:]\n"
+"             lines around each change]"
+msgstr ""
+"[1:[2:]\n"
+"             Vis]\n"
+"      [3:[4:]\n"
+"             linjer rundt hver endring]"
+
+msgid "Show the changes in full context"
+msgstr "Vis endringer i full kontekst"
+
+msgid "Ignore:"
+msgstr "Ignorer:"
+
+msgid "Blank lines"
+msgstr "Tomme linjer"
+
+msgid "Case changes"
+msgstr "Endringer store/små bokstaver"
+
+msgid "White space changes"
+msgstr "Endringer av mellomrom"
+
+msgid "Update"
+msgstr "Oppdater"
+
+#, python-format
+msgid ""
+"Changes between\n"
+"          [1:Version %(old)s] and\n"
+"          [2:Version %(new)s] of\n"
+"          [3:%(name)s]"
+msgstr ""
+"Endringer mellom\n"
+"          [1:versjon %(old)s] og\n"
+"          [2:versjon %(new)s] av\n"
+"          [3:%(name)s]"
+
+#, python-format
+msgid ""
+"Changes between\n"
+"          [1:Initial Version] and\n"
+"          [2:Version %(new)s] of\n"
+"          [3:%(name)s]"
+msgstr ""
+"Endringer mellom\n"
+"          [1:Første versjon] og\n"
+"          [2:versjon %(new)s] av\n"
+"          [3:%(name)s]"
+
+#, python-format
+msgid ""
+"Changes from\n"
+"          [1:Version %(new)s] of\n"
+"          [2:%(name)s]"
+msgstr ""
+"Endringer fra\n"
+"          [1:Versjon %(new)s] av\n"
+"          [2:%(name)s]"
+
+msgid "Timestamp:"
+msgstr "Tid:"
+
+msgid "(multiple changes)"
+msgstr "(flere endringer)"
+
+#, python-format
+msgid "%(date)s (%(duration)s ago)"
+msgstr "%(date)s (%(duration)s siden)"
+
+#, python-format
+msgid "(IP: %(ipnr)s)"
+msgstr ""
+
+msgid "Comment:"
+msgstr "Kommentar:"
+
+msgid "Legend:"
+msgstr "Forklaring:"
+
+msgid "Unmodified"
+msgstr "Uendret"
+
+msgid "Added"
+msgstr "Lagt til"
+
+msgid "Removed"
+msgstr "Fjernet"
+
+msgid "Modified"
+msgstr "Endret"
+
+msgid "Error"
+msgstr "Feil"
+
+msgid "Create"
+msgstr "Opprett"
+
+msgid "Oops…"
+msgstr "Oops…"
+
+msgid "Trac detected an internal error:"
+msgstr "En intern feil oppstod:"
+
+msgid ""
+"There was an internal error in Trac.\n"
+"                It is recommended that you notify your local\n"
+"                [1:\n"
+"                    Trac administrator] with the information needed to\n"
+"                reproduce the issue."
+msgstr ""
+"En intern feil oppstod i Trac.\n"
+"                Det anbefales at du kontakter din lokale\n"
+"                [1:\n"
+"                    Trac administrator] med nødvendig informasjon for\n"
+"                reprodusere feilen."
+
+#, python-format
+msgid "To that end, you could %(create)s a ticket."
+msgstr "Du kan %(create)s en sak for dette."
+
+msgid "The action that triggered the error was:"
+msgstr "Handlingen som forårsaket feilen var:"
+
+msgid "This is probably a local installation issue."
+msgstr "Dette er sannsynligvis en installasjonssak."
+
+#, python-format
+msgid ""
+"You should %(create)s a ticket at the admin Trac to report\n"
+"                    the issue."
+msgstr ""
+"Du kan %(create)s en sak til administrator Trac for å rapportere\n"
+"                    saken."
+
+msgid "Found a bug in Trac?"
+msgstr "Funnet en feil i Trac?"
+
+msgid ""
+"If you think this should work and you can reproduce the problem,\n"
+"              you should consider creating a bug report."
+msgstr ""
+"Hvis du mener dette burde ha virket og kan gjenskape feilen,\n"
+"              så burde du opprette en feilrapport."
+
+#, python-format
+msgid "Note that the %(name)s plugin seems to be involved."
+msgstr "Merk at %(name)s plugin virker å være involvert."
+
+msgid "Note that the following plugins seem to be involved:"
+msgstr "Merk at følgende plugins virker å være involvert:"
+
+msgid "Please report this issue to the plugin maintainer."
+msgstr "Vennligst rapporter denne feilen til den som vedlikeholder plugin."
+
+msgid ""
+"Before you do that, though, please first try\n"
+"                [1:[2:searching]\n"
+"                for similar issues], as it is quite likely that this "
+"problem\n"
+"                has been reported before. For questions about installation\n"
+"                and configuration of Trac or its plugins, please try the\n"
+"                [3:mailing list]\n"
+"                instead of creating a ticket."
+msgstr ""
+"Før du gjør det, vennligst først forsøk å\n"
+"                [1:[2:søke]\n"
+"                etter lignende saker], da det er sannsynlig at problemet\n"
+"                har blitt rapportert før. For spørsmål om installasjon\n"
+"                og konfigurasjon av Trac eller plugins, vennligst se\n"
+"                [3:e-post listen]\n"
+"                i stedet for å opprette ny sak."
+
+#, python-format
+msgid ""
+"Otherwise, please %(create)s a new bug report\n"
+"                describing the problem and explain how to reproduce it."
+msgstr ""
+"Ellers, vennligst %(create)s en ny feilrapport\n"
+"                som beskriver problemet og hvordan det kan gjenskapes."
+
+msgid "Python Traceback"
+msgstr "Python Traceback"
+
+msgid "Most recent call last:"
+msgstr "Nyeste kall sist:"
+
+#, python-format
+msgid ""
+"[1:File \"%(file)s\",\n"
+"                        line [2:%(line)s], in]\n"
+"                        [3:%(function)s]"
+msgstr ""
+"[1:Fil \"%(file)s\",\n"
+"                        linje [2:%(line)s], i]\n"
+"                        [3:%(function)s]"
+
+msgid "Code fragment:"
+msgstr "Kildekode fragment:"
+
+msgid "Local variables:"
+msgstr "Lokale variabler:"
+
+#, python-format
+msgid "File \"%(file)s\", line %(line)s, in %(function)s"
+msgstr "Fil \"%(file)s\", linje %(line)s, i %(function)s"
+
+msgid "Switch to plain text view"
+msgstr "Bytt til ren tekst visning"
+
+msgid "System Information:"
+msgstr "Systeminformasjon:"
+
+msgid "Enabled Plugins:"
+msgstr "Aktiverte Plugins:"
+
+msgid "TracGuide"
+msgstr "TracGuide"
+
+msgid "— The Trac User and Administration Guide"
+msgstr "- Trac Bruker- og Administrasjonsguide"
+
+#, python-format
+msgid "Change History for [1:%(name)s]"
+msgstr "Endringslogg for [1:%(name)s]"
+
+msgid "View changes"
+msgstr "Se endringer"
+
+msgid "Change history"
+msgstr "Endringlogg"
+
+msgid "Comment"
+msgstr "Kommentar"
+
+msgid "View this version"
+msgstr "Se denne versjonen"
+
+#, python-format
+msgid "IP-Address: %(ipnr)s"
+msgstr "IP-Addresse: %(ipnr)s"
+
+msgid "Available Projects"
+msgstr "Tilgjengelige Prosjekter"
+
+#, python-format
+msgid "Search %(project)s"
+msgstr "Søk i %(project)s"
+
+msgid "Download in other formats:"
+msgstr "Last ned i andre formater:"
+
+msgid "View attachment"
+msgstr "Vis vedlegg"
+
+#, fuzzy, python-format
+msgid ""
+"[1:%(file)s][2:​]\n"
+"       ([3:%(size)s]) -\n"
+"      added by [4:%(author)s] %(date)s."
+msgstr ""
+"[1:%(file)s]\n"
+"      [2:[3:]]\n"
+"       ([4:%(size)s]) -\n"
+"      lagt til av [5:%(author)s] for %(date)s siden."
+
+msgid "Attachments"
+msgstr "Vedlegg"
+
+#, fuzzy
+msgid "Download all attachments as:"
+msgstr "Legg til vedlegg"
+
+msgid ".zip"
+msgstr ""
+
+msgid "Previous"
+msgstr "Forrige"
+
+msgid "Next"
+msgstr "Neste"
+
+msgid "(The file is empty)"
+msgstr "(Filen er tom)"
+
+#, fuzzy, python-format
+msgid "[1:HTML preview not available], since the file size exceeds %(size)s."
+msgstr ""
+"[1:HTML forhåndsvisning ikke tilgjengelig] siden størrelsen på filen er mer "
+"enn %(size)s bytes."
+
+msgid ""
+"[1:HTML preview not available], since no preview renderer could handle it."
+msgstr ""
+"[1:HTML forhåndsvisning ikke tilgjengelig] da ingen forhåndsviser kunne "
+"håndtere det."
+
+msgid "Try [1:downloading] the file instead."
+msgstr "Forsøk å [1:last ned] filen i stedet."
+
+#, python-format
+msgid "%(count)s/%(total)s %(title)s"
+msgstr "%(count)s/%(total)s %(title)s"
+
+#, fuzzy, python-format
+msgid "Total number of %(unit)s: %(count)s"
+msgstr "Antall %(unit)s:"
+
+#, fuzzy, python-format
+msgid "%(title)s: %(count)s"
+msgstr ""
+
+msgid "(none)"
+msgstr "(ingen)"
+
+msgid "Search:"
+msgstr "Søk:"
+
+msgid "Context Navigation"
+msgstr "Kontekstnavigasjon"
+
+#, fuzzy
+msgid "Hide this warning"
+msgstr "Se denne versjonen"
+
+#, fuzzy
+msgid "close"
+msgstr "lukket"
+
+msgid "Warning:"
+msgstr "Advarsel:"
+
+#, fuzzy
+msgid "Hide this notice"
+msgstr "(denne saken)"
+
+#, python-format
+msgid ""
+"Powered by [1:[2:Trac %(version)s]][3:]\n"
+"        By [4:Edgewall Software]."
+msgstr ""
+
+msgid "(Undefined)"
+msgstr "(Udefinert)"
+
+msgid "Ticket System"
+msgstr "Sakssystem"
+
+#, fuzzy, python-format
+msgid "The component \"%(name)s\" already exists."
+msgstr "Komponenten %(name)s finnes allerede."
+
+#, python-format
+msgid "The component \"%(name)s\" has been added."
+msgstr "Komponenten \"%(name)s\" har blitt lagt til."
+
+msgid "Invalid component name."
+msgstr "Ugyldig komponentnavn."
+
+#, python-format
+msgid "Component %(name)s already exists."
+msgstr "Komponenten %(name)s finnes allerede."
+
+msgid "No component selected"
+msgstr "Ingen komponent valgt"
+
+msgid "The selected components have been removed."
+msgstr "Valgte komponenter har blitt fjernet."
+
+msgid "Milestone"
+msgstr "Milepæl"
+
+msgid "Completion date may not be in the future"
+msgstr "Ferdigstillelsesdato kan ikke være i fremtiden"
+
+msgid "Invalid Completion Date"
+msgstr "Ugyldig ferdigstillelsesdato"
+
+#, fuzzy, python-format
+msgid "The milestone \"%(name)s\" already exists."
+msgstr "Milepæl %(name)s finnes allerede."
+
+#, python-format
+msgid "The milestone \"%(name)s\" has been added."
+msgstr "Milepælen \"%(name)s\" har blitt opprettet."
+
+msgid "Invalid milestone name."
+msgstr "Ugyldig navn for milepæl"
+
+#, python-format
+msgid "Milestone %(name)s already exists."
+msgstr "Milepæl %(name)s finnes allerede."
+
+msgid "No milestone selected"
+msgstr "Ingen milepæl valgt"
+
+msgid "The selected milestones have been removed."
+msgstr "Valgte milepæler har blitt fjernet."
+
+#, fuzzy, python-format
+msgid "The version \"%(name)s\" already exists."
+msgstr "Versjon %(name)s finnes allerede."
+
+#, python-format
+msgid "The version \"%(name)s\" has been added."
+msgstr "Versjonen %(name)s har blitt opprettet."
+
+msgid "Invalid version name."
+msgstr "Ugyldig versjonsnavn."
+
+#, python-format
+msgid "Version %(name)s already exists."
+msgstr "Versjon %(name)s finnes allerede."
+
+msgid "No version selected"
+msgstr "Ingen versjon valgt"
+
+msgid "The selected versions have been removed."
+msgstr "Valgte versjoner har blitt fjernet."
+
+msgid "Time"
+msgstr "Tid"
+
+#, python-format
+msgid "%(type)s value \"%(name)s\" already exists"
+msgstr "%(type)s verdi \"%(name)s\" finnes allerede"
+
+#, python-format
+msgid "The %(field)s value \"%(name)s\" has been added."
+msgstr "VFeltverdien %(field)s til \"%(name)s\" har blit lagt til."
+
+#, python-format
+msgid "Invalid %(type)s value."
+msgstr "Ugyldig%(type)s verdi."
+
+#, python-format
+msgid "No %s selected"
+msgstr "Ingen %s valgt"
+
+#, python-format
+msgid "The selected %(field)s values have been removed."
+msgstr "Verdiene for valgt felt %(field)s har blitt fjernet."
+
+msgid ""
+"Error writing to trac.ini, make sure it is writable by the web server. The "
+"default value has not been saved."
+msgstr ""
+"Feil ved skriving til trac.ini, påse at filen kan skrives til av web "
+"server. Standardverien har ikke blitt lagret."
+
+msgid "Order numbers must be unique"
+msgstr "Nummer for rekkefølge må være unikt"
+
+msgid "Possible Values"
+msgstr "Mulige verdier"
+
+#, python-format
+msgid "Invalid up/down value: %(value)s"
+msgstr "Ugyldig opp/ned verdi: %(value)s"
+
+msgid "Priority"
+msgstr "Prioritet"
+
+msgid "Priorities"
+msgstr "Prioriteter"
+
+msgid "Resolution"
+msgstr "Løsning"
+
+msgid "Resolutions"
+msgstr "Løsninger"
+
+msgid "Severity"
+msgstr "Alvorlighetsgrad"
+
+msgid "Severities"
+msgstr "Alvorlighetsgrader"
+
+msgid "Ticket Type"
+msgstr "Sakstype"
+
+msgid "Ticket Types"
+msgstr "Sakstyper"
+
+msgid "<number> must be a number"
+msgstr "<number> må være et tall"
+
+#, python-format
+msgid "Ticket #%(num)s and all associated data removed."
+msgstr "Sak %(num)s og all tilhørende informasjon er slettet."
+
+#, fuzzy
+msgid "Attachment"
+msgstr "Vedlegg"
+
+msgid "Summary"
+msgstr "Sammendrag"
+
+msgid "Reporter"
+msgstr "Rapporterer"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Keywords"
+msgstr "Nøkkelord"
+
+msgid "Cc"
+msgstr "Cc"
+
+msgid "Created"
+msgstr "Opprettet"
+
+#, fuzzy, python-format
+msgid "Tickets %(ranges)s"
+msgstr ""
+
+#, python-format
+msgid "Comment %(cnum)s for Ticket #%(id)s"
+msgstr "Kommentar %(cnum)s for Sak #%(id)s"
+
+#, python-format
+msgid "Ticket #%(shortname)s"
+msgstr "Sak #%(shortname)s"
+
+#, python-format
+msgid "The changes could not be saved: %(message)s"
+msgstr ""
+
+#, fuzzy
+msgid "add"
+msgstr "lagt til"
+
+#, fuzzy
+msgid "remove"
+msgstr "fjernet"
+
+#, fuzzy
+msgid "add / remove"
+msgstr "fjernet"
+
+#, fuzzy
+msgid "set to"
+msgstr "på"
+
+#, fuzzy, python-format
+msgid ""
+"The changes have been saved, but an error occurred while sending "
+"notifications: %(message)s"
+msgstr ""
+
+msgid "Current state no longer exists"
+msgstr "Nåværende status finnes ikke lenger"
+
+msgid "The ticket will be disowned"
+msgstr "Saken vil bli uten eier"
+
+#, python-format
+msgid "to %(owner)s"
+msgstr "til %(owner)s"
+
+#, python-format
+msgid "The owner will be changed from %(current_owner)s"
+msgstr "Eier vil endres fra %(current_owner)s"
+
+#, python-format
+msgid "to %(owner)s "
+msgstr "til %(owner)s"
+
+#, python-format
+msgid "The owner will be changed from %(current_owner)s to %(selected_owner)s"
+msgstr "Eier vil endres fra %(current_owner)s til %(selected_owner)s"
+
+#, fuzzy, python-format
+msgid "The owner will be changed from %(current_owner)s to the selected user"
+msgstr ""
+
+#, python-format
+msgid "The owner will be changed from %(current_owner)s to %(authname)s"
+msgstr "Eier vil endres fra %(current_owner)s til %(authname)s"
+
+msgid ""
+"Your workflow attempts to set a resolution but none is defined "
+"(configuration issue, please contact your Trac admin)."
+msgstr ""
+"Arbeidsflyten forsøker å sette løsningstype men ingen er definert "
+"(konfigurasjonsproblem, vennligst kontakt Trac administrator)."
+
+#, python-format
+msgid "as %(resolution)s"
+msgstr " som %(resolution)s"
+
+#, python-format
+msgid "The resolution will be set to %(name)s"
+msgstr "Avslutningsgrunn vil settes til %(name)s"
+
+msgid "The resolution will be set"
+msgstr "Avslutningsgrunn vil settes"
+
+msgid "The resolution will be deleted"
+msgstr "Løsningstype vil bli slettet"
+
+#, python-format
+msgid "as %(status)s "
+msgstr "som %(status)s "
+
+#, python-format
+msgid "Next status will be '%(name)s'"
+msgstr "Neste status vil være '%(name)s'"
+
+msgid ""
+"Render a workflow graph.\n"
+"\n"
+"This macro accepts a TracWorkflow configuration and renders the states\n"
+"and transitions as a directed graph. If no parameters are given, the\n"
+"current ticket workflow is rendered. In WikiProcessors mode the `width`\n"
+"and `height` arguments can be specified.\n"
+"\n"
+"(Defaults: `width = 800` and `heigth = 600`)\n"
+"\n"
+"Examples:\n"
+"{{{\n"
+"    [[Workflow()]]\n"
+"\n"
+"    [[Workflow(go = here -> there; return = there -> here)]]\n"
+"\n"
+"    {{{\n"
+"    #!Workflow width=700 height=700\n"
+"    leave = * -> *\n"
+"    leave.operations = leave_status\n"
+"    leave.default = 1\n"
+"\n"
+"    accept = new,assigned,accepted,reopened -> accepted\n"
+"    accept.permissions = TICKET_MODIFY\n"
+"    accept.operations = set_owner_to_self\n"
+"\n"
+"    resolve = new,assigned,accepted,reopened -> closed\n"
+"    resolve.permissions = TICKET_MODIFY\n"
+"    resolve.operations = set_resolution\n"
+"\n"
+"    reassign = new,assigned,accepted,reopened -> assigned\n"
+"    reassign.permissions = TICKET_MODIFY\n"
+"    reassign.operations = set_owner\n"
+"\n"
+"    reopen = closed -> reopened\n"
+"    reopen.permissions = TICKET_CREATE\n"
+"    reopen.operations = del_resolution\n"
+"    }}}\n"
+"}}}"
+msgstr ""
+
+msgid "Enable JavaScript to display the workflow graph."
+msgstr ""
+
+#, python-format
+msgid "Ticket %(id)s does not exist."
+msgstr "Saken %(id)s finnes ikke."
+
+msgid "Invalid ticket number"
+msgstr "Ugyldig saksnummer"
+
+msgid "Multi-values fields not supported yet"
+msgstr "Felt for flere verdier er ikke støttet"
+
+#, python-format
+msgid "%(type)s %(name)s does not exist."
+msgstr "%(type)s %(name)s finnes ikke."
+
+#, python-format
+msgid "Invalid %(type)s name."
+msgstr "Ugyldig %(type)s navn."
+
+#, python-format
+msgid "Component %(name)s does not exist."
+msgstr "Komponenten %(name)s finnes ikke."
+
+#, python-format
+msgid "Milestone %(name)s does not exist."
+msgstr "Milepæl %(name)s finnes ikke."
+
+msgid "Invalid milestone name"
+msgstr "Ugyldig navn for milepæl"
+
+msgid "Open (by due date)"
+msgstr "Åpen (etter frist)"
+
+msgid "Open (no due date)"
+msgstr "Åpen (ingen frist)"
+
+msgid "Closed"
+msgstr "Lukket"
+
+#, python-format
+msgid "Version %(name)s does not exist."
+msgstr "Versjon %(name)s finnes ikke."
+
+msgid "Invalid query constraint value"
+msgstr "Ugyldig verdi for å avgrense spørring"
+
+#, python-format
+msgid "Query page %(page)s is invalid."
+msgstr "Spørring side %(page)s er ikke gyldig."
+
+#, python-format
+msgid "Query max %(max)s is invalid."
+msgstr "Spørring max %(max)s er ikke gyldig."
+
+msgid "Query filter requires field and constraints separated by a \"=\""
+msgstr "Filter for spørring krever felt og verdi adskilt av en \"=\""
+
+msgid "Query filter requires field name"
+msgstr "Filter for spørring krever feltnavn"
+
+#, python-format
+msgid "Page %(page)s is beyond the number of pages in the query"
+msgstr "Siden %(page)s finnes ikke for denne spørringen"
+
+#, python-format
+msgid "Invalid ticket id list: %(value)s"
+msgstr "Ugyldig saksnummer liste: %(value)s"
+
+msgid "contains"
+msgstr "inneholder"
+
+msgid "doesn't contain"
+msgstr "inneholder ikke"
+
+msgid "begins with"
+msgstr "starter med"
+
+msgid "ends with"
+msgstr "slutter med"
+
+msgid "is"
+msgstr "er lik"
+
+msgid "is not"
+msgstr "er ulik"
+
+msgid "Ticket"
+msgstr "Sak"
+
+#, python-format
+msgid "Page %(num)d"
+msgstr "Side %(num)d"
+
+msgid "RSS Feed"
+msgstr "RSS-strøm"
+
+msgid "Comma-delimited Text"
+msgstr "Komma-separert Tekst"
+
+msgid "Tab-delimited Text"
+msgstr "Tabulator-delt tekst"
+
+msgid "View Tickets"
+msgstr "Se Saker"
+
+msgid "Custom Query"
+msgstr "Spørring"
+
+msgid "Available Reports"
+msgstr "Tilgjengelige Rapporter"
+
+#, python-format
+msgid "[Error: %(error)s]"
+msgstr "[Feil: %(error)s]"
+
+msgid ""
+"Wiki macro listing tickets that match certain criteria.\n"
+"\n"
+"This macro accepts a comma-separated list of keyed parameters,\n"
+"in the form \"key=value\".\n"
+"\n"
+"If the key is the name of a field, the value must use the syntax\n"
+"of a filter specifier as defined in TracQuery#QueryLanguage.\n"
+"Note that this is ''not'' the same as the simplified URL syntax\n"
+"used for `query:` links starting with a `?` character. Commas (`,`)\n"
+"can be included in field values by escaping them with a backslash (`\\`).\n"
+"\n"
+"Groups of field constraints to be OR-ed together can be separated by a\n"
+"litteral `or` argument.\n"
+"\n"
+"In addition to filters, several other named parameters can be used\n"
+"to control how the results are presented. All of them are optional.\n"
+"\n"
+"The `format` parameter determines how the list of tickets is\n"
+"presented:\n"
+" - '''list''' -- the default presentation is to list the ticket ID next\n"
+"   to the summary, with each ticket on a separate line.\n"
+" - '''compact''' -- the tickets are presented as a comma-separated\n"
+"   list of ticket IDs.\n"
+" - '''count''' -- only the count of matching tickets is displayed\n"
+" - '''rawcount''' -- only the count of matching tickets is displayed,\n"
+"   not even with a link to the corresponding query //(since 1.1.1)//\n"
+" - '''table'''  -- a view similar to the custom query view (but without\n"
+"   the controls)\n"
+" - '''progress''' -- a view similar to the milestone progress bars\n"
+"\n"
+"The `max` parameter can be used to limit the number of tickets shown\n"
+"(defaults to '''0''', i.e. no maximum).\n"
+"\n"
+"The `order` parameter sets the field used for ordering tickets\n"
+"(defaults to '''id''').\n"
+"\n"
+"The `desc` parameter indicates whether the order of the tickets\n"
+"should be reversed (defaults to '''false''').\n"
+"\n"
+"The `group` parameter sets the field used for grouping tickets\n"
+"(defaults to not being set).\n"
+"\n"
+"The `groupdesc` parameter indicates whether the natural display\n"
+"order of the groups should be reversed (defaults to '''false''').\n"
+"\n"
+"The `verbose` parameter can be set to a true value in order to\n"
+"get the description for the listed tickets. For '''table''' format only.\n"
+"''deprecated in favor of the `rows` parameter''\n"
+"\n"
+"The `rows` parameter can be used to specify which field(s) should\n"
+"be viewed as a row, e.g. `rows=description|summary`\n"
+"\n"
+"For compatibility with Trac 0.10, if there's a last positional parameter\n"
+"given to the macro, it will be used to specify the `format`.\n"
+"Also, using \"&\" as a field separator still works (except for `order`)\n"
+"but is deprecated."
+msgstr ""
+
+#, fuzzy, python-format
+msgid "%(num)s ticket matching %(criteria)s"
+msgid_plural "%(num)s tickets matching %(criteria)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Ticket completion status for each %(group)s"
+msgstr ""
+
+msgid "No results"
+msgstr "Ingen resultat"
+
+#, python-format
+msgid "%(groupvalue)s %(groupname)s tickets matching %(query)s"
+msgstr "%(groupvalue)s %(groupname)s saker funnet for %(query)s"
+
+#, python-format
+msgid "%(groupvalue)s %(groupname)s tickets:"
+msgstr "%(groupvalue)s %(groupname)s saker:"
+
+msgid "The report has been created."
+msgstr "Rapporten har blitt opprettet."
+
+#, python-format
+msgid "The report {%(id)d} has been deleted."
+msgstr "Rapporten {%(id)d} er slettet."
+
+#, python-format
+msgid "Delete Report {%(num)s} %(title)s"
+msgstr "Slett rapport {%(num)s} %(title)s"
+
+#, python-format
+msgid "Report {%(num)s} does not exist."
+msgstr "Rapport {%(num)s} finnes ikke."
+
+msgid "Invalid Report Number"
+msgstr "Finner ikke rapportnummer"
+
+msgid "Create New Report"
+msgstr "Opprett ny Rapport"
+
+#, python-format
+msgid "Edit Report {%(num)d} %(title)s"
+msgstr "Endre Rapport {%(num)d} %(title)s"
+
+#, python-format
+msgid "Report failed: %(error)s"
+msgstr "Rapport feilet: %(error)s"
+
+#, python-format
+msgid "When specified, the report number should be \"%(num)s\"."
+msgstr "Når spesifisert skal rapportnummeret være \"%(num)s\"."
+
+#, fuzzy, python-format
+msgid "Report execution failed: %(error)s %(sql)s"
+msgstr "Rapportgenerering feilet: %(error)s"
+
+msgid "SQL Query"
+msgstr "SQL spørring"
+
+#, python-format
+msgid "The following arguments are missing: %(args)s"
+msgstr "Følgende argumenter mangler: %(args)s"
+
+#, python-format
+msgid "Report {%(num)s} has no SQL query."
+msgstr "Rapport {%(num)s} mangler SQL spørring."
+
+#, python-format
+msgid "Query parameter \"sort=%(sort_col)s\"  is invalid"
+msgstr "Spørre-parameter \"sort=%(sort_col)s\" er ikke gyldig"
+
+#, python-format
+msgid ""
+"Hint: if the report failed due to automatic modification of the ORDER BY "
+"clause or the addition of LIMIT/OFFSET, please look up %(sort_column)s and "
+"%(limit_offset)s in TracReports to see how to gain complete control over "
+"report rewriting."
+msgstr ""
+
+msgid "ticket status"
+msgstr "status"
+
+msgid "tickets"
+msgstr "saker"
+
+#, python-format
+msgid ""
+"'%(group1)s' and '%(group2)s' milestone groups both are declared to be "
+"\"catch-all\" groups. Please check your configuration."
+msgstr ""
+"'%(group1)s' og '%(group2)s' milepælgrupper er satt opp som \"catch-all\" "
+"grupper. Vennligst sjekk konfigurasjon."
+
+#, python-format
+msgid ""
+"'%(groupname)s' milestone group reused status '%(status)s' already taken by "
+"other groups. Please check your configuration."
+msgstr ""
+"'%(groupname)s' milepælgruppe bruker status '%(status)s' som allerede er i "
+"bruk av andre grupper. Vennligst sjekk konfigurasjon."
+
+msgid "Roadmap"
+msgstr "Tidsplan"
+
+msgid "iCalendar"
+msgstr "iCalendar"
+
+#, python-format
+msgid "Milestone %(name)s"
+msgstr "Milepæl %(name)s"
+
+#, python-format
+msgid "Ticket #%(num)s: %(summary)s"
+msgstr "Sak #%(num)s: %(summary)s"
+
+msgid "Milestones reached"
+msgstr "Oppnådde milepæler"
+
+#, python-format
+msgid "Milestone %(name)s completed"
+msgstr "Milepæl %(name)s ferdig"
+
+#, python-format
+msgid "The milestone \"%(name)s\" has been deleted."
+msgstr "Milepælen \"%(name)s\" har blitt slettet."
+
+#, python-format
+msgid "Milestone \"%(name)s\" already exists, please choose another name."
+msgstr "Milepælen \"%(name)s\" finnes allerede, velg et annet navn"
+
+msgid "You must provide a name for the milestone."
+msgstr "Du må angi et navn for milepælen."
+
+#, fuzzy, python-format
+msgid "Milestone \"%(name)s\""
+msgstr "Milepæl %(name)s"
+
+#, fuzzy
+msgid "Previous Milestone"
+msgstr "Forrige Versjon"
+
+#, fuzzy
+msgid "Next Milestone"
+msgstr "Slett Milepæl"
+
+msgid "Back to Roadmap"
+msgstr ""
+
+msgid "Invalid Ticket"
+msgstr "Ugyldig saksnummer"
+
+msgid "New Ticket"
+msgstr "Ny sak"
+
+msgid "id can't be set for a new ticket request."
+msgstr "id kan ikke settes ved opprettelse av nye saker"
+
+#, python-format
+msgid "%(title)s: %(message)s"
+msgstr "%(title)s: %(message)s"
+
+#, fuzzy
+msgid "Tickets opened and closed"
+msgstr "Åpne og lukkede saker"
+
+msgid "Ticket updates"
+msgstr "Saks-oppdateringer"
+
+#, python-format
+msgid "%(labels)s changed"
+msgid_plural "%(labels)s changed"
+msgstr[0] "%(labels)s endret"
+msgstr[1] "%(labels)s endret"
+
+#, fuzzy, python-format
+msgid "Ticket %(ticketref)s (%(summary)s) created"
+msgstr "Sak %(ticketref)s (%(summary)s) created"
+
+#, fuzzy, python-format
+msgid "Ticket %(ticketref)s (%(summary)s) reopened"
+msgstr "Sak %(ticketref)s (%(summary)s) reopened"
+
+#, fuzzy, python-format
+msgid "Ticket %(ticketref)s (%(summary)s) closed"
+msgstr "Sak %(ticketref)s (%(summary)s) closed"
+
+#, fuzzy, python-format
+msgid "Ticket %(ticketref)s (%(summary)s) updated"
+msgstr "Sak %(ticketref)s (%(summary)s) updated"
+
+#, fuzzy, python-format
+msgid "Tickets %(ticketids)s"
+msgstr "Sak %(ticketids)s"
+
+#, python-format
+msgid "Tickets %(ticketlist)s batch updated"
+msgstr ""
+
+#, python-format
+msgid "The action \"%(name)s\" is not available."
+msgstr "Rollen \"%(name)s\" er ikke tilgjengelig."
+
+#, python-format
+msgid ""
+"Please review your configuration, probably starting with %(section)s in "
+"your %(tracini)s."
+msgstr ""
+"Vennligst sjekk konfigurasjonen, spesielt kasnkje %(section)s i prosjektets "
+"%(tracini)s."
+
+#, python-format
+msgid "Ticket #%(id)s"
+msgstr "Sak #%(id)s"
+
+msgid "Previous Ticket"
+msgstr "Forrige sak"
+
+msgid "Next Ticket"
+msgstr "Neste sak"
+
+msgid "Back to Query"
+msgstr "Tilbake til spørring"
+
+msgid "Ticket History"
+msgstr "Sakshistorikk"
+
+#, python-format
+msgid "Back to Ticket #%(num)s"
+msgstr "Tilbake til sak #%(num)s"
+
+msgid "No differences to show"
+msgstr "Ingen endringer å vise"
+
+#, python-format
+msgid "Version %(num)s"
+msgstr "Versjon %(num)s"
+
+msgid "Initial Version"
+msgstr "Første versjon"
+
+msgid "initial"
+msgstr "første"
+
+#, python-format
+msgid "Property %(label)s %(rendered)s"
+msgstr "Egenskap %(label)s %(rendered)s"
+
+msgid "Previous Change"
+msgstr "Forrige endring"
+
+msgid "Next Change"
+msgstr "Neste endring"
+
+msgid "Ticket Diff"
+msgstr "Diff for sak"
+
+msgid "''Initial version''"
+msgstr "''Første versjon''"
+
+msgid "Ticket Comment History"
+msgstr "Kommentarhistorikk"
+
+#, python-format
+msgid "Ticket #%(num)s, comment %(cnum)d"
+msgstr "Sak #%(num)s, kommentar %(cnum)d"
+
+#, python-format
+msgid "No version %(version)d for comment %(cnum)d on ticket #%(ticket)s"
+msgstr "Ingen versjon %(version)d for kommentar %(cnum)d på sak #%(ticket)s"
+
+msgid "Ticket Comment Diff"
+msgstr "Forskjeller sakskommentar"
+
+#, python-format
+msgid "%(labels)s set"
+msgid_plural "%(labels)s set"
+msgstr[0] "%(labels)s endret"
+msgstr[1] "%(labels)s endret"
+
+#, python-format
+msgid "%(labels)s deleted"
+msgid_plural "%(labels)s deleted"
+msgstr[0] "%(labels)s slettet"
+msgstr[1] "%(labels)s slettet"
+
+msgid "; "
+msgstr ""
+
+msgid "No permission to edit the ticket description."
+msgstr "Mangler rettigheter til å endre saksbeskrivelsen."
+
+msgid "No permission to change the ticket reporter."
+msgstr "Mangler rettigheter til å endre hvem som har rapportert saken."
+
+msgid "No permission to change ticket fields."
+msgstr "Ikke rettighet til å endre felter for saken."
+
+msgid "No permissions to add a comment."
+msgstr "Ingen rettigheter til å legge inn kommentar"
+
+msgid ""
+"Sorry, can not save your changes. This ticket has been modified by someone "
+"else since you started"
+msgstr ""
+"Beklager, dine endringer kan ikke lagres. Denne saken har blit endret av "
+"noen andre siden du begynte"
+
+msgid "Tickets must contain a summary."
+msgstr "Saken må ha en tittel."
+
+#, python-format
+msgid "field %(name)s must be set"
+msgstr "feltet %(name)s er påkrevd"
+
+#, python-format
+msgid "Ticket description is too long (must be less than %(num)s characters)"
+msgstr "Beskrivelsen for saken er for lang (må være kortere enn %(num)s tegn)"
+
+#, python-format
+msgid "Ticket comment is too long (must be less than %(num)s characters)"
+msgstr "Beskrivelsen for saken er for lang (må være kortere enn %(num)s tegn)"
+
+msgid "Invalid comment threading identifier"
+msgstr "Feil med id for kommentar"
+
+#, python-format
+msgid "The ticket field '%(field)s' is invalid: %(message)s"
+msgstr "Saksfeltet '%(field)s' er ikke gyldig: %(message)s"
+
+#, python-format
+msgid ""
+"The ticket has been created, but an error occurred while sending "
+"notifications: %(message)s"
+msgstr ""
+"Saken har blitt opprettet, men feil oppstod ved utsending av varslinger: "
+"%(message)s"
+
+#, fuzzy, python-format
+msgid ""
+"The ticket %(ticketref)s has been created. You can now attach the desired "
+"files."
+msgstr ""
+"Saken %(ticketref)s har blitt opprettet, men du har ikke rettigheter til å "
+"se den."
+
+#, fuzzy, python-format
+msgid ""
+"The ticket %(ticketref)s has been created, but you don't have permission to "
+"view it."
+msgstr ""
+"Saken %(ticketref)s har blitt opprettet, men du har ikke rettigheter til å "
+"se den."
+
+#. TRANSLATOR: The 'change' has been saved... (link)
+msgid "change"
+msgstr "Endringen"
+
+#, python-format
+msgid ""
+"The %(change)s has been saved, but an error occurred while sending "
+"notifications: %(message)s"
+msgstr ""
+"%(change)s har blitt lagret, men en feil oppstod ved utsending av "
+"varslinger: %(message)s"
+
+msgid "Add to Cc"
+msgstr "Legg til Cc"
+
+msgid "Remove from Cc"
+msgstr "Fjern fra Cc"
+
+msgid "Add/Remove from Cc"
+msgstr "Legg til/fjern fra Cc"
+
+msgid "<Author field>"
+msgstr "<Forfatter felt>"
+
+msgid "yes"
+msgstr "ja"
+
+msgid "no"
+msgstr "nei"
+
+msgid "set"
+msgstr "på"
+
+msgid "unset"
+msgstr "av"
+
+msgid "modified"
+msgstr "endret"
+
+#. TRANSLATOR: modified ('diff') (link)
+msgid "diff"
+msgstr "diff"
+
+#, python-format
+msgid "modified (%(diff)s)"
+msgstr "endret (%(diff)s)"
+
+#, python-format
+msgid "%(items)s added"
+msgid_plural "%(items)s added"
+msgstr[0] "%(items)s lagt til"
+msgstr[1] "%(items)s lagt til"
+
+#, python-format
+msgid "%(items)s removed"
+msgid_plural "%(items)s removed"
+msgstr[0] "%(items)s fjernet"
+msgstr[1] "%(items)s fjernet"
+
+#, python-format
+msgid "%(value)s deleted"
+msgstr "%(value)s slettet"
+
+#, python-format
+msgid "set to %(value)s"
+msgstr "satt til %(value)s"
+
+#, python-format
+msgid "changed from %(old)s to %(new)s"
+msgstr "endret fra %(old)s til %(new)s"
+
+msgid "Batch Modify"
+msgstr ""
+
+msgid "Batch modification fields"
+msgstr ""
+
+#, fuzzy
+msgid "Add Field:"
+msgstr "lagt til"
+
+#, fuzzy
+msgid "[1:Note:] See [2:TracBatchModify] for help on using batch modify."
+msgstr ""
+"[1:Hjelp:] Se [2:TracQuery]\n"
+"        for hjelp til spørringer."
+
+#, fuzzy
+msgid "Change tickets"
+msgstr "saker"
+
+#, fuzzy, python-format
+msgid "Batch modification to %(tickets)s by %(author)s:"
+msgstr "(sist endret av %(author)s)"
+
+#, fuzzy, python-format
+msgid "Action: %(action)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Tickets URL: <%(link)s>"
+msgstr "Sak URL: <%(link)s>"
+
+#, fuzzy, python-format
+msgid "Delete Milestone %(name)s"
+msgstr "Milepæl %(name)s"
+
+msgid "Are you sure you want to delete this milestone?"
+msgstr "Er du sikker på at du vil slette denne milepælen?"
+
+msgid "Retarget associated tickets to milestone"
+msgstr "Overfør tilknyttede saker til milepæl"
+
+msgid "Delete milestone"
+msgstr "Slett Milepæl"
+
+msgid ""
+"[1:Note:] See\n"
+"      [2:TracRoadmap] for help on using\n"
+"      the roadmap."
+msgstr ""
+"[1:Hjelp:] Se\n"
+"      [2:TracRoadmap] for hjelp til bruk av\n"
+"      tidsplanen."
+
+#, fuzzy, python-format
+msgid "Edit Milestone %(name)s"
+msgstr "Milepæl %(name)s"
+
+msgid "New Milestone"
+msgstr "Ny Milepæl"
+
+msgid "Name of the milestone:"
+msgstr "Milepælens navn:"
+
+msgid "Schedule"
+msgstr "Tidsplan"
+
+msgid "Retarget associated open tickets to milestone:"
+msgstr "Overfør tilknyttede åpne saker til milepæl:"
+
+msgid "Submit changes"
+msgstr "Send endringer"
+
+msgid "Add milestone"
+msgstr "Legg til milepæl"
+
+msgid ""
+"[1:Note:] See\n"
+"        [2:TracRoadmap] for help on using\n"
+"        the roadmap."
+msgstr ""
+"[1:Hjelp:] Se\n"
+"        [2:TracRoadmap] for hjelp til bruk av\n"
+"        tidsplanen."
+
+msgid "Edit this milestone"
+msgstr "Endre milepæl"
+
+#, python-format
+msgid "Completed %(duration)s ago (%(date)s)"
+msgstr "Ferdig for %(duration)s siden (%(date)s)"
+
+#, python-format
+msgid "[1:%(duration)s late] (%(date)s)"
+msgstr "[1:%(duration)s for sen] (%(date)s)"
+
+#, python-format
+msgid "Due in %(duration)s (%(date)s)"
+msgstr "Forventet ferdig om %(duration)s (%(date)s)"
+
+msgid "No date set"
+msgstr "Ingen dato satt"
+
+#, python-format
+msgid "%(stat_title)s by"
+msgstr "%(stat_title)s etter"
+
+msgid "Edit milestone"
+msgstr "Endre milepæl"
+
+#, python-format
+msgid "%(num)s match"
+msgid_plural "%(num)s matches"
+msgstr[0] "%(num)s treff"
+msgstr[1] "%(num)s treff"
+
+msgid "Filters"
+msgstr "Filtere"
+
+msgid "Query filters"
+msgstr "Filter for spørring"
+
+msgid "Or"
+msgstr "Eller"
+
+msgid "or"
+msgstr "eller"
+
+msgid ""
+"[1:between]\n"
+"                            [2:]\n"
+"                            [3:and]\n"
+"                            [4:]"
+msgstr ""
+"[1:mellom]\n"
+"                            [2:]\n"
+"                            [3:og]\n"
+"                            [4:]"
+
+msgid "And"
+msgstr "Og"
+
+msgid "Columns"
+msgstr "Kolonner"
+
+msgid "Group results by"
+msgstr "Grupper resultat etter"
+
+msgid "descending"
+msgstr "nedadstigende"
+
+msgid "Show under each result:"
+msgstr "Vis under hvert resultat:"
+
+msgid "Max items per page"
+msgstr "Maks. antall per side"
+
+#, python-format
+msgid "Edit report {%(id)s} corresponding to this query"
+msgstr "Endre rapport {%(id)s} som samsvarer med denne spørring"
+
+msgid "Edit query"
+msgstr "Endre spørring"
+
+msgid "Save query"
+msgstr "Lagre spørring"
+
+#, python-format
+msgid "Save updated query in report {%(id)s}"
+msgstr "Lagre endret spørring som rapport {%(id)s}"
+
+msgid "Create new report from current query"
+msgstr "Opprett ny rapport fra gjeldende spørring"
+
+#, python-format
+msgid "Delete report {%(id)s} corresponding to this query"
+msgstr "Slett rapport {%(id)s} som samsvarer med denne spørring"
+
+msgid "Delete query"
+msgstr "Slett spørring"
+
+msgid ""
+"[1:Note:] See [2:TracQuery]\n"
+"        for help on using queries."
+msgstr ""
+"[1:Hjelp:] Se [2:TracQuery]\n"
+"        for hjelp til spørringer."
+
+#, fuzzy, python-format
+msgid "%(grouplabel)s: %(groupname)s [1:(%(count)s)]"
+msgstr ""
+
+msgid "(ascending)"
+msgstr "(stigende)"
+
+msgid "(descending)"
+msgstr "(synkende)"
+
+#, python-format
+msgid "Sort by %(col)s %(direction)s"
+msgstr "Sorter etter %(col)s %(direction)s"
+
+msgid "No tickets found"
+msgstr "Ingen saker funnet"
+
+msgid "View ticket"
+msgstr "Se sak"
+
+msgid "View milestone"
+msgstr "Vis milepæl"
+
+msgid "(this ticket)"
+msgstr "(denne saken)"
+
+msgid "(more results for this group on next page)"
+msgstr "(flere resultat for denne gruppen på neste side)"
+
+msgid "Are you sure you want to delete this report?"
+msgstr "Er du sikker på at du vil slette denne rapporten?"
+
+msgid "Delete report"
+msgstr "Slett rapport"
+
+msgid ""
+"[1:Note:]\n"
+"        See [2:TracReports] for help on using and creating reports."
+msgstr ""
+"[1:Hjelp:]\n"
+"        Se [2:TracReports] for hjelp til bruk og opprette rapporter."
+
+msgid "New Report"
+msgstr "Ny Rapport"
+
+msgid "Report Title:"
+msgstr "Tittel:"
+
+msgid "Description: (you may use [1:WikiFormatting] here)"
+msgstr "Beskrivelse: (Du kan benytte [1:WikiFormatting] her)"
+
+msgid "Error:"
+msgstr "Feil:"
+
+msgid ""
+"Query for Report: (can be either SQL or, if starting with [1:query:],\n"
+"              a [2:TracQuery] expression)"
+msgstr ""
+"Rapport-spørring: (kan være enten SQL eller, om den starter med "
+"[1:query:],\n"
+"              en [2:TracQuery] spørring)"
+
+msgid "Save report"
+msgstr "Lagre rapport"
+
+#, fuzzy
+msgid "Show Descriptions"
+msgstr "Vis alle beskrivelser"
+
+msgid "Clear"
+msgstr ""
+
+msgid "Forget last query"
+msgstr ""
+
+msgid "Return to Last Query"
+msgstr ""
+
+msgid ""
+"Continue browsing through the current list of results,\n"
+"              from the last selected report or custom query."
+msgstr ""
+
+msgid "Compose a new ticket query by selecting filters and columns to display."
+msgstr ""
+
+msgid "SQL reports and saved custom queries"
+msgstr ""
+
+#, fuzzy
+msgid "Sort by:"
+msgstr "Rapportert av:"
+
+msgid "Identifier"
+msgstr ""
+
+msgid "Title"
+msgstr "Tittel"
+
+msgid "Edit"
+msgstr "Rediger"
+
+msgid "Edit report"
+msgstr "Endre rapport"
+
+msgid "View report"
+msgstr "Se på rapport"
+
+msgid "No reports available."
+msgstr "Ingen rapporter tilgjengelig."
+
+msgid "Create new report"
+msgstr "Opprett ny rapport"
+
+msgid "Arguments"
+msgstr "Parametere"
+
+msgid "Report arguments"
+msgstr "Rapport parametere"
+
+msgid "Copy report"
+msgstr "Kopiér rapport"
+
+msgid "(empty)"
+msgstr ""
+
+#, python-format
+msgid "View %(realm)s"
+msgstr "Se %(realm)s"
+
+msgid "Show completed milestones"
+msgstr "Vis ferdige milepæler"
+
+msgid "Hide milestones with no due date"
+msgstr "Skjul milepæler uten måldato"
+
+msgid "Milestone:"
+msgstr "Milepæl:"
+
+msgid "Add new milestone"
+msgstr "Legg til ny milepæl"
+
+#, fuzzy
+msgid "Go to the ticket editor"
+msgstr "Gå til editor"
+
+#, fuzzy
+msgid "Modify"
+msgstr "endret"
+
+msgid "Create New Ticket"
+msgstr "Opprett ny sak"
+
+msgid "Oldest first"
+msgstr ""
+
+msgid "Newest first"
+msgstr ""
+
+#, fuzzy
+msgid "Threaded"
+msgstr "opprettet"
+
+#, fuzzy
+msgid "Comments only"
+msgstr "kommentar:"
+
+msgid "Change History"
+msgstr "Endringslogg"
+
+#, fuzzy
+msgid "Add Comment"
+msgstr "Legg til kommentar"
+
+msgid ""
+"This ticket has been modified since you started editing. You should review "
+"the\n"
+"              [1:other modifications] which have been appended above,\n"
+"              and any [2:conflicts] shown in the preview below.\n"
+"              You can nevertheless proceed and submit your changes if you "
+"wish so."
+msgstr ""
+
+#, fuzzy
+msgid ""
+"You may use\n"
+"                [1:WikiFormatting]\n"
+"                here."
+msgstr ""
+"Du kan bruke\n"
+"              [1:WikiFormatting]\n"
+"              her):"
+
+msgid "Modify Ticket"
+msgstr "Endre Saken"
+
+msgid "Change Properties"
+msgstr "Endringer"
+
+msgid "Properties"
+msgstr "Egenskaper"
+
+msgid "Summary:"
+msgstr "Tittel:"
+
+msgid "Reporter:"
+msgstr "Rapportert av:"
+
+msgid ""
+"You may use\n"
+"                          [1:WikiFormatting] here."
+msgstr ""
+"Du kan bruke\n"
+"                          [1:WikiFormatting] her."
+
+#, python-format
+msgid "%(field)s:"
+msgstr "%(field)s:"
+
+msgid "This checkbox allows you to add or remove yourself from the CC list."
+msgstr "Med denne sjekkboksen kan du legge til eller fjerne deg fra CC listen."
+
+msgid "Space or comma delimited email addresses and usernames are accepted."
+msgstr "Mellomrom eller komma-separert, e-post eller brukernavn tillat."
+
+msgid "E-mail address and user name can be saved in the [1:Preferences]."
+msgstr "E-postadresse og brukernavn kan lagres i [1:Innstillinger]."
+
+msgid "I have files to attach to this ticket"
+msgstr "Jeg har filer som vedlegg til denne saken"
+
+msgid "Go to the list of attachments"
+msgstr "Gå til vedleggslisten"
+
+#, fuzzy
+msgid "View the ticket description"
+msgstr "Mangler rettigheter til å endre saksbeskrivelsen."
+
+msgid "Preview"
+msgstr "Forhåndsvis"
+
+msgid "Create ticket"
+msgstr "Opprett sak"
+
+msgid ""
+"[1:Note:] See\n"
+"        [2:TracTickets] for help on using\n"
+"        tickets."
+msgstr ""
+"[1:Hjelp:] Se\n"
+"        [2:TracTickets] for hjelp om\n"
+"        saker."
+
+#, fuzzy, python-format
+msgid "Opened %(created)s"
+msgstr "Åpnet %(created)s siden"
+
+#, python-format
+msgid "Closed %(closed)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Last modified %(modified)s"
+msgstr "Sist endret %(modified)s siden"
+
+msgid "(ticket not yet created)"
+msgstr "(saken er ikke opprettet enda)"
+
+msgid "at [1:Initial Version]"
+msgstr "i [1:Første versjon]"
+
+#, python-format
+msgid "at [1:Version %(version)s]"
+msgstr "i [1:versjon %(version)s]"
+
+msgid "Reported by:"
+msgstr "Rapportert av:"
+
+msgid "Owned by:"
+msgstr "Eies av:"
+
+#, python-format
+msgid "(last modified by %(author)s)"
+msgstr "(sist endret av %(author)s)"
+
+msgid "Reply"
+msgstr "Svar"
+
+msgid "Reply, quoting this description"
+msgstr "Svar, med kopi av beskrivelsen"
+
+msgid "in reply to:"
+msgstr "som svar til:"
+
+msgid "follow-up:"
+msgid_plural "follow-ups:"
+msgstr[0] "oppfølging:"
+msgstr[1] "oppfølginger:"
+
+#, fuzzy, python-format
+msgid "Changed %(date)s by %(author)s"
+msgstr "Endret for %(date)s siden av %(author)s"
+
+#, python-format
+msgid "Changed by %(author)s"
+msgstr "Endret av %(author)s"
+
+#, python-format
+msgid "Edit comment %(cnum)s"
+msgstr "Endre kommentar %(cnum)s"
+
+#, python-format
+msgid "Reply to comment %(cnum)s"
+msgstr "Svar til kommentar %(cnum)s"
+
+#, fuzzy, python-format
+msgid ""
+"[1:[2:%(name)s]][3:​]\n"
+"          added"
+msgstr ""
+"[1:[2:%(name)s]]\n"
+"          [3:[4:]]\n"
+"          lagt til"
+
+#, python-format
+msgid "changed from [1:%(old)s] to [2:%(new)s]"
+msgstr "endret fra [1:%(old)s] til [2:%(new)s]"
+
+#, python-format
+msgid "set to [1:%(value)s]"
+msgstr "endret til [1:%(value)s]"
+
+#, python-format
+msgid "[1:%(value)s] deleted"
+msgstr "[1:%(value)s] slettet"
+
+#, fuzzy
+msgid "Revert this change"
+msgstr "Opprett denne siden"
+
+#, fuzzy
+msgid "revert"
+msgstr "Alvorlighetsgrad"
+
+#, python-format
+msgid "Preview changes to comment %(cnum)s"
+msgstr "Forhåndsvis endringer for kommentar %(cnum)s"
+
+#, python-format
+msgid "Submit changes to comment %(cnum)s"
+msgstr "Lagre endringer for kommentar %(cnum)s"
+
+msgid "Cancel comment edit"
+msgstr "Avbryt kommentar redigering"
+
+#, fuzzy, python-format
+msgid ""
+"Version %(version)s, edited %(date)s\n"
+"        by %(author)s"
+msgstr ""
+"Versjon %(version)s, endret for %(date)s siden\n"
+"                      av %(author)s"
+
+#, fuzzy, python-format
+msgid ""
+"Last edited %(date)s\n"
+"        by %(author)s"
+msgstr ""
+"Sist endret for %(date)s siden\n"
+"                      av %(author)s"
+
+msgid "previous"
+msgstr "forrige"
+
+msgid "next"
+msgstr "neste"
+
+#, python-format
+msgid "Changes (by %(author)s):"
+msgstr "Endringer (av %(author)s):"
+
+#, python-format
+msgid "Description changed by %(author)s:"
+msgstr "Beskrivelse endret av %(author)s:"
+
+#, python-format
+msgid "Comment (by %(author)s):"
+msgstr "Kommentar (av %(author)s):"
+
+#, python-format
+msgid "Ticket URL: <%(link)s>"
+msgstr "Sak URL: <%(link)s>"
+
+msgid "Timeline"
+msgstr "Tidslinje"
+
+msgid "Previous Period"
+msgstr "Forrige periode"
+
+msgid "Next Period"
+msgstr "Neste periode"
+
+#, fuzzy, python-format
+msgid "in %(relative)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "on %(date)s at %(time)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "%(relative)s ago"
+msgstr ""
+
+#, python-format
+msgid "See timeline at %(absolutetime)s"
+msgstr ""
+
+#, python-format
+msgid "at %(iso8601)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "on %(date)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "See timeline %(relativetime)s ago"
+msgstr ""
+
+#. TRANSLATOR: ...want to see the 'other kinds of events' from... (link)
+msgid "other kinds of events"
+msgstr "andre typer hendelser"
+
+#, python-format
+msgid "Event provider %(name)s failed for filters %(kinds)s: "
+msgstr "Hendelsesgenerator %(name)s feilet for filtere %(kinds)s: "
+
+#, python-format
+msgid ""
+"You may want to see the %(other_events)s from the Timeline or notify your "
+"Trac administrator about the error (detailed information was written to the "
+"log)."
+msgstr ""
+"Du kan se %(other_events)s fra Tidslinjen eller gi beskjed til Trac "
+"administrator om feilen (detaljert informasjon ble skrevet til loggen)."
+
+msgid ""
+"[1:View changes from [2:]] [3:]\n"
+"        and [4:[5:] days back][6:]\n"
+"        [7:done by [8:]]"
+msgstr ""
+"[1:Vis endringer fra [2:]] [3:]\n"
+"        og [4:[5:] dager bakover][6:]\n"
+"        [7:utført av [8:]]"
+
+msgid "Today"
+msgstr "I dag"
+
+msgid "Yesterday"
+msgstr "I går"
+
+#, python-format
+msgid ""
+"[1:%(time)s] %(title)s\n"
+"                  by [2:%(author)s]"
+msgstr ""
+"[1:%(time)s] %(title)s\n"
+"                  av [2:%(author)s]"
+
+msgid ""
+"[1:Note:] See [2:TracTimeline]\n"
+"        for information about the timeline view."
+msgstr ""
+"[1:Hjelp:] Se [2:TracTimeline]\n"
+"        for informasjon om tidslinjen."
+
+#, python-format
+msgid ""
+"The upgrade of attachments was successful, but the old attachments "
+"directory:\n"
+"\n"
+"  %(src_dir)s\n"
+"\n"
+"couldn't be removed, possibly due to the presence of files that weren't\n"
+"referenced in the database. The error was:\n"
+"\n"
+"  %(exception)s\n"
+"\n"
+"This error can be ignored, but for keeping your environment clean you "
+"should\n"
+"backup any remaining files in that directory and remove it manually.\n"
+msgstr ""
+
+#, python-format
+msgid ""
+"Unable to move attachment from:\n"
+"\n"
+"  %(old_path)s\n"
+"\n"
+"to:\n"
+"\n"
+"  %(new_path)s\n"
+msgstr ""
+
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d år"
+msgstr[1] "%(num)d år"
+
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d måned"
+msgstr[1] "%(num)d måneder"
+
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d uke"
+msgstr[1] "%(num)d uker"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d dag"
+msgstr[1] "%(num)d dager"
+
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] "%(num)d time"
+msgstr[1] "%(num)d timer"
+
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d minutt"
+msgstr[1] "%(num)d minutter"
+
+#, python-format
+msgid "%(num)i second"
+msgid_plural "%(num)i seconds"
+msgstr[0] "%(num)d sekund"
+msgstr[1] "%(num)d sekunder"
+
+#, python-format
+msgid ""
+"\"%(date)s\" is an invalid date, or the date format is not known. Try "
+"\"%(hint)s\" instead."
+msgstr ""
+"\"%(date)s\" er en ugyldig dato, eller datoformatet gjenkjennes ikke. "
+"Forsøk \"%(hint)s\" i stedet."
+
+msgid "Invalid Date"
+msgstr "Ugyldig dato"
+
+#, python-format
+msgid ""
+"The date \"%(date)s\" is outside valid range. Try a date closer to present "
+"time."
+msgstr ""
+"Datoen \"%(date)s\" er utenfor gyldig intervall. Forsøk en dato nærmere i "
+"dag."
+
+#, python-format
+msgid "%(last)d of %(total)d"
+msgstr "%(last)d av %(total)d"
+
+#, python-format
+msgid "%(start)d - %(stop)d of %(total)d"
+msgstr "%(start)d - %(stop)d av %(total)d"
+
+msgid "Alias"
+msgstr "Alias"
+
+msgid "Directory"
+msgstr "Mappe"
+
+msgid "Cannot synchronize a single revision on multiple repositories"
+msgstr "Kan ikke synkronisere en enkelt revisjon i flere repositories"
+
+#, python-format
+msgid "Repository '%(repo)s' not found"
+msgstr "Repository '%(repo)s' ikke funnet"
+
+#, python-format
+msgid "%(rev)s resynced on %(reponame)s."
+msgstr "%(rev)s synkronisert for %(reponame)s."
+
+#, python-format
+msgid "Resyncing repository history for %(reponame)s... "
+msgstr "Synkroniserer repository historikk for %(reponame)s... "
+
+#, python-format
+msgid "%(num)s revision cached."
+msgid_plural "%(num)s revisions cached."
+msgstr[0] "%(num)s revisjon cachet."
+msgstr[1] "%(num)s revisjoner cachet."
+
+msgid "Done."
+msgstr "Ferdig."
+
+msgid "Version Control"
+msgstr "Versjonskontroll"
+
+msgid "Repositories"
+msgstr "Repositorier"
+
+#, python-format
+msgid "You should now run %(resync)s to synchronize Trac with the repository."
+msgstr "Du bør nå kjøre %(resync)s for å synkronisere Trac med repository."
+
+#, python-format
+msgid "You may have to run %(resync)s to synchronize Trac with the repository."
+msgstr "Du må kanskje kjøre %(resync)s for å synkronisere Trac med repository."
+
+#, python-format
+msgid ""
+"You will need to update your post-commit hook to call %(cset_added)s with "
+"the new repository name."
+msgstr ""
+"Du må oppdatere 'post-commit hook' til å kalle %(cset_added)s with nytt "
+"repository navn."
+
+msgid "Missing arguments to add a repository."
+msgstr "Mangler parametere for å legge til repository."
+
+#, python-format
+msgid "The repository \"%(name)s\" has been added."
+msgstr "Repository \"%(name)s\" har blitt lagt til."
+
+#, python-format
+msgid ""
+"You should also set up a post-commit hook on the repository to call "
+"%(cset_added)s for each committed changeset."
+msgstr ""
+"Du bør også sette opp en 'post-commit hook' for repositoriet og kalle "
+"%(cset_added)s for hvert nytt endringssett."
+
+#, python-format
+msgid "The alias \"%(name)s\" has been added."
+msgstr "Aliaset \"%(name)s\" har blitt lagt til."
+
+msgid "Missing arguments to add an alias."
+msgstr "Mangler parametere for å legge til alias."
+
+msgid "The selected repositories have been removed."
+msgstr "Valgte repositories har blitt fjernet"
+
+msgid "No repositories were selected."
+msgstr "Ingen repository valgt."
+
+#, fuzzy
+msgid "The repository directory must be an absolute path."
+msgstr "Repository filområdet må være absolutt"
+
+#, python-format
+msgid ""
+"The repository directory must be located below one of the following "
+"directories: %(dirs)s"
+msgstr ""
+
+msgid "(default)"
+msgstr "(standardverdi)"
+
+#, python-format
+msgid "Invalid key \"%(key)s\""
+msgstr "Ugyldig nøkkel \"%(key)s\""
+
+#, python-format
+msgid "You should now run \"repository resync %(name)s\"."
+msgstr "Du bør nå kjøre \"repository resync %(name)s\"."
+
+#, python-format
+msgid "You may have to run \"repository resync %(name)s\"."
+msgstr "Du må nå kanskje kjøre \"repository resync %(name)s\"."
+
+msgid "The repository directory must be absolute"
+msgstr "Repository filområdet må være absolutt"
+
+#, python-format
+msgid "The repository type '%(type)s' is not supported"
+msgstr "Repository type '%(type)s' er ikke støttet"
+
+#, python-format
+msgid ""
+"Can't synchronize with repository \"%(name)s\" (%(error)s). Look in the "
+"Trac log for more information."
+msgstr ""
+"Kan ikke synkronisere med repository \"%(name)s\" (%(error)s). Se i Trac "
+"log for mer informasjon."
+
+#, python-format
+msgid "Changeset %(rev)s in %(repo)s"
+msgstr "Endringssett %(rev)s i %(repo)s"
+
+#, python-format
+msgid "Changeset %(rev)s"
+msgstr "Endringssett %(rev)s"
+
+msgid "directory"
+msgstr "mappe"
+
+msgid "file"
+msgstr "fil"
+
+#, python-format
+msgid " at version %(rev)s"
+msgstr "i versjon %(rev)s"
+
+msgid "path"
+msgstr "sti"
+
+#, python-format
+msgid " in %(repo)s"
+msgstr "i %(repo)s"
+
+#. TRANSLATOR: file /path/to/file.py at version 13 in reponame
+#, python-format
+msgid "%(kind)s %(id)s%(at_version)s%(in_repo)s"
+msgstr ""
+
+#, python-format
+msgid "Repository %(repo)s"
+msgstr "Repository %(repo)s"
+
+#, python-format
+msgid "Unsupported version control system \"%(name)s\": %(error)s"
+msgstr "Ikke støttet versjonskontroll system \"%(name)s\": %(error)s"
+
+#, python-format
+msgid ""
+"Unsupported version control system \"%(name)s\": Can't find an appropriate "
+"component, maybe the corresponding plugin was not enabled? "
+msgstr ""
+"Ikke støttet versjonskontroll system \"%(name)s\": Kan ikke finne et "
+"passende adapter, kanskje en plugin som ikke er aktivert? "
+
+#, python-format
+msgid "No changeset %(rev)s in the repository"
+msgstr "Endringssett %(rev)s finnes ikke i kildekodelager"
+
+msgid "No such changeset"
+msgstr "Endringssett finnes ikke"
+
+#, python-format
+msgid "No node %(path)s at revision %(rev)s"
+msgstr "Ingen node %(path)s i revisjon %(rev)s"
+
+#, python-format
+msgid "%(msg)s: No node %(path)s at revision %(rev)s"
+msgstr "%(msg)s: Ingen node %(path)s i revisjon %(rev)s"
+
+msgid "No such node"
+msgstr "Node finnes ikke"
+
+#, python-format
+msgid ""
+"The repository directory has changed, you should resynchronize the "
+"repository with: trac-admin $ENV repository resync '%(reponame)s'"
+msgstr ""
+
+#, python-format
+msgid "Line %(lineno)d: Entry before first section header"
+msgstr "Linje %(lineno)d: Data før første seksjonsheading"
+
+#, python-format
+msgid "Line %(lineno)d: Invalid entry"
+msgstr "Linje %(lineno)d: Ugyldig"
+
+msgid "Manage Repositories"
+msgstr "Administrere Repositorier"
+
+msgid "Default:"
+msgstr "Standardverdi:"
+
+msgid "Repository:"
+msgstr "Repository:"
+
+msgid "Modify Repository:"
+msgstr "Endre Repository:"
+
+msgid "View Repository:"
+msgstr "Vis Repository:"
+
+msgid ""
+"[1:Note:]\n"
+"            This repository is defined in [2:[3:trac.ini]]\n"
+"            and cannot be edited on this page."
+msgstr ""
+"[1:Hjelp:]\n"
+"            Dette repository er definert i [2:[3:trac.ini]]\n"
+"            og kan ikke bli endret på denne siden."
+
+msgid "Directory:"
+msgstr "Mappe:"
+
+msgid "Hide from repository index"
+msgstr "Skjul fra repository indeks"
+
+msgid "Add Repository:"
+msgstr "Legg til Repository"
+
+msgid "Add Alias:"
+msgstr "Legg til Alias:"
+
+msgid "Revision"
+msgstr "Revisjon"
+
+#, python-format
+msgid "Alias of %(repo)s"
+msgstr "Alias for %(repo)s"
+
+msgid "Refresh"
+msgstr "Oppdater"
+
+#, python-format
+msgid "%(basename)s in %(dirname)s"
+msgstr "%(basename)s i %(dirname)s"
+
+msgid "Default Repository"
+msgstr "Standard Repository"
+
+msgid "Show the diff against a specific revision"
+msgstr ""
+
+#, fuzzy
+msgid "View diff against:"
+msgstr "vis forskjeller"
+
+msgid "Hint: clear the field to view latest revision"
+msgstr "Hint: tøm feltet for å se siste revisjon"
+
+msgid "View revision:"
+msgstr "Se revisjon:"
+
+msgid "Visit:"
+msgstr "Gå til:"
+
+msgid "Go!"
+msgstr "Gå!"
+
+msgid "Jump to the chosen preselected path"
+msgstr "Snarvei til forhåndsvalgt sti"
+
+msgid "Branch head"
+msgstr ""
+
+msgid "Branch"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Parent Directory"
+msgstr "Ett nivå opp"
+
+msgid "No files found"
+msgstr "Ingen filer funnet"
+
+msgid "Revision info"
+msgstr "Revisjonsinformasjon"
+
+#, python-format
+msgid "View changeset %(rev)s"
+msgstr "Vis endringssett %(rev)s"
+
+#, python-format
+msgid ""
+"[1:Last change]\n"
+"                  on this file since %(stickyrev)s was\n"
+"                  [2:%(rev)s],\n"
+"                  checked in by %(author)s, %(age)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"[1:Last change]\n"
+"                  on this file was\n"
+"                  [2:%(rev)s],\n"
+"                  checked in by %(author)s, %(age)s"
+msgstr ""
+
+#, python-format
+msgid "Property [1:%(name)s] set to %(value)s"
+msgstr "Egenskap [1:%(name)s] satt til %(value)s"
+
+#, python-format
+msgid ""
+"[1:\n"
+"            [2:File size:]\n"
+"            [3:%(size)s]\n"
+"          ]"
+msgstr ""
+
+msgid "Repository Index"
+msgstr "Repository Indeks"
+
+msgid "View changes..."
+msgstr "Se endringer..."
+
+msgid "Select paths and revs for Diff"
+msgstr "Velg stier og revisjoner for Diff"
+
+msgid ""
+"[1:Note:] See [2:TracBrowser]\n"
+"        for help on using the repository browser."
+msgstr ""
+"[1:Hjelp:] Se [2:TracBrowser]\n"
+"        for hjelp om kildekode visning."
+
+msgid "Show full changeset"
+msgstr "Vis fullt endringssett"
+
+msgid "Show entry in browser"
+msgstr "Vis valg i kildekodevisning"
+
+#, python-format
+msgid ""
+"Changeset [1:%(new_rev)s] in %(reponame)s\n"
+"              for [2:%(new_path)s]"
+msgstr ""
+"Endringssett [1:%(new_rev)s] i %(reponame)s\n"
+"              for [2:%(new_path)s]"
+
+msgid "Show revision log"
+msgstr "Se revisjonslogg"
+
+#, python-format
+msgid ""
+"Changes in [1:%(new_path)s]\n"
+"              [2:\\[%(old_rev)s:%(new_rev)s\\]] in %(reponame)s"
+msgstr ""
+"Endringer for [1:%(new_path)s]\n"
+"              [2:\\[%(old_rev)s:%(new_rev)s\\]] i %(reponame)s"
+
+#, python-format
+msgid ""
+"Changes in %(reponame)s\n"
+"              from [1:%(old_path)s]\n"
+"              at [2:r%(old_rev)s]\n"
+"              to [3:%(new_path)s]\n"
+"              at [4:r%(new_rev)s]"
+msgstr ""
+"Endringer i %(reponame)s\n"
+"              fra [1:%(old_path)s]\n"
+"              ved [2:r%(old_rev)s]\n"
+"              til [3:%(new_path)s]\n"
+"              ved [4:r%(new_rev)s]"
+
+#, python-format
+msgid "Changeset [1:%(new_rev)s] in %(reponame)s"
+msgstr "Endringssett [1:%(new_rev)s] i %(reponame)s"
+
+#, python-format
+msgid ""
+"Changeset [1:%(new_rev)s]\n"
+"              for [2:%(new_path)s]"
+msgstr ""
+"Endringssett [1:%(new_rev)s]\n"
+"              for [2:%(new_path)s]"
+
+#, python-format
+msgid ""
+"Changes in [1:%(new_path)s]\n"
+"              [2:\\[%(old_rev)s:%(new_rev)s\\]]"
+msgstr ""
+"Endringer for [1:%(new_path)s]\n"
+"              [2:\\[%(old_rev)s:%(new_rev)s\\]]"
+
+#, python-format
+msgid ""
+"Changes\n"
+"              from [1:%(old_path)s]\n"
+"              at [2:r%(old_rev)s]\n"
+"              to [3:%(new_path)s]\n"
+"              at [4:r%(new_rev)s]"
+msgstr ""
+"Endringer\n"
+"              fra [1:%(old_path)s]\n"
+"              ved [2:r%(old_rev)s]\n"
+"              til [3:%(new_path)s]\n"
+"              ved [4:r%(new_rev)s]"
+
+#, python-format
+msgid "Changeset [1:%(new_rev)s]"
+msgstr "Endringssett [1:%(new_rev)s]"
+
+#, python-format
+msgid "Show what was removed (content at revision %(old_rev)s)"
+msgstr "Vis fjernet (innhold ved revisjon %(old_rev)s)"
+
+msgid "(root)"
+msgstr "(root)"
+
+#, python-format
+msgid "Show original file (revision %(old_rev)s)"
+msgstr "Vis orginal fil (revisjon %(old_rev)s)"
+
+#, python-format
+msgid ""
+"(%(kind)s from [1:\n"
+"                %(old_path)s])"
+msgstr ""
+"(%(kind)s fra [1:\n"
+"                %(old_path)s])"
+
+msgid "Show differences"
+msgstr "Vis forskjeller"
+
+msgid "view diffs"
+msgstr "vis forskjeller"
+
+#, python-format
+msgid "%(num)d diff"
+msgid_plural "%(num)d diffs"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d prop"
+msgid_plural "%(num)d props"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Show previous version in browser"
+msgstr "Vis forrige versjon i kodevisning"
+
+msgid "(less than one hour ago)"
+msgstr "(mindre enn en time siden)"
+
+#, python-format
+msgid "(%(age)s ago)"
+msgstr "(%(age)s siden)"
+
+msgid "Message:"
+msgstr "Melding:"
+
+msgid "Location:"
+msgstr "Lokasjon:"
+
+msgid "File:"
+msgid_plural "Files:"
+msgstr[0] "Fil:"
+msgstr[1] "Filer:"
+
+msgid "(No files)"
+msgstr "(Ingen filer)"
+
+#, python-format
+msgid "%(num)d added"
+msgid_plural "%(num)d added"
+msgstr[0] "%(num)d lagt til"
+msgstr[1] "%(num)d lagt til"
+
+#, python-format
+msgid "%(num)d deleted"
+msgid_plural "%(num)d deleted"
+msgstr[0] "%(num)d slettet"
+msgstr[1] "%(num)d slettet"
+
+#, python-format
+msgid "%(num)d edited"
+msgid_plural "%(num)d edited"
+msgstr[0] "%(num)d endret"
+msgstr[1] "%(num)d endret"
+
+#, python-format
+msgid "%(num)d copied"
+msgid_plural "%(num)d copied"
+msgstr[0] "%(num)d kopiert"
+msgstr[1] "%(num)d kopiert"
+
+#, python-format
+msgid "%(num)d moved"
+msgid_plural "%(num)d moved"
+msgstr[0] "%(num)d flyttet"
+msgstr[1] "%(num)d flyttet"
+
+msgid "added"
+msgstr "lagt til"
+
+msgid "deleted"
+msgstr "slettet"
+
+msgid "copied"
+msgstr "kopiert"
+
+msgid "moved"
+msgstr "flyttet"
+
+msgid ""
+"[1:Note:] See [2:TracChangeset]\n"
+"          for help on using the changeset viewer."
+msgstr ""
+"[1:Hjelp:] Se [2:TracChangeset]\n"
+"          for hjelp til endringslogg visning."
+
+msgid "Prepare Diff"
+msgstr "Vis diff"
+
+msgid "Select the base and the target for the diff:"
+msgstr "Velg basis og mål for sammenligning:"
+
+msgid "From:"
+msgstr "Fra:"
+
+msgid "at revision:"
+msgstr "i revisjon:"
+
+msgid "To:"
+msgstr "Til:"
+
+msgid ""
+"For either path, you can start typing the path and will be\n"
+"              presented a list of existing directories and files to select\n"
+"              from. Select an entry by clicking on it, or by using the\n"
+"              up/down cursor keys and hitting tab."
+msgstr ""
+"For begge filområder kan du begynne å skrive stien og så vil du få\n"
+"              presentert en liste over finnesende filer og mapper å velge\n"
+"              fra. Foreta valg i listen ved å klikke, eller bruk\n"
+"              opp/ned piler og tabulator på tastaturet."
+
+msgid ""
+"[1:Note:] See\n"
+"        [2:TracChangeset]\n"
+"        for help on using the diff feature."
+msgstr ""
+"[1:Hjelp:] Se\n"
+"        [2:TracChangeset]\n"
+"        for hjelp om endringsvisning."
+
+msgid "View Directory"
+msgstr "Vis mappe"
+
+msgid "View File"
+msgstr "Vis filen"
+
+msgid "Download as Zip archive"
+msgstr ""
+
+msgid "View Revision Log"
+msgstr "Se revisjonslogg"
+
+msgid "View Changeset"
+msgstr "Vis endringssett"
+
+msgid "Rev"
+msgstr "Rev"
+
+msgid "Last Change"
+msgstr "Siste endring"
+
+msgid "Go to repository index"
+msgstr "Gå til repository indeks"
+
+msgid "Go to repository root"
+msgstr "Gå til repository root"
+
+#, python-format
+msgid "View %(name)s"
+msgstr "Vis %(name)s"
+
+msgid "View Root Directory"
+msgstr "Vis Root Mappe"
+
+msgid "(log)"
+msgstr "(logg)"
+
+msgid "Revision Log Mode:"
+msgstr "Modus for revisjonslogg:"
+
+msgid "Stop on copy"
+msgstr "Stop ved kopi"
+
+msgid "Follow copies"
+msgstr "Følg kopiering"
+
+msgid "Show only adds and deletes"
+msgstr "Vis kun nye og slettede"
+
+msgid ""
+"[1:\n"
+"              View log starting at\n"
+"              [2:]\n"
+"            ]\n"
+"            [3:\n"
+"              and back to\n"
+"              [4:]\n"
+"            ]"
+msgstr ""
+"[1:\n"
+"              Vis logg fra\n"
+"              [2:]\n"
+"            ]\n"
+"            [3:\n"
+"              og tilbake til\n"
+"              [4:]\n"
+"            ]"
+
+msgid ""
+"[1:\n"
+"              Show at most\n"
+"              [2:]\n"
+"              revisions per page.\n"
+"            ]"
+msgstr ""
+"[1:\n"
+"              Vis maksimalt\n"
+"              [2:]\n"
+"              revisjoner per side.\n"
+"            ]"
+
+msgid "Show full log messages"
+msgstr "Vis fulle logg meldinger"
+
+msgid "Copied or renamed"
+msgstr "Kopiert eller døpt om"
+
+msgid "Diff from Old Revision to New Revision (as selected in the Diff column)"
+msgstr "Endring fra gammel revisjon til ny revisjon (velg i kolonnen)"
+
+msgid "Graph"
+msgstr ""
+
+msgid "Old / New"
+msgstr "Gammel / Ny"
+
+msgid "Diff"
+msgstr "Diff"
+
+msgid "Age"
+msgstr "Alder"
+
+msgid "Log Message"
+msgstr "Endringsmelding"
+
+msgid "No revisions found"
+msgstr "Ingen revisjoner funnet"
+
+#, python-format
+msgid "copied from [1:%(path)s]:"
+msgstr "kopiert fra [1:%(path)s]:"
+
+#, python-format
+msgid "From [%(rev)s]"
+msgstr "Fra [%(rev)s]"
+
+#, python-format
+msgid "To [%(rev)s]"
+msgstr "Til [%(rev)s]"
+
+msgid "View log starting at this revision"
+msgstr "Se logg med start på denne revisjonen"
+
+#, python-format
+msgid "Browse at revision %(rev)s"
+msgstr "Vis i revisjon %(rev)s"
+
+#, python-format
+msgid "View removal changeset [%(rev)s]"
+msgstr "Vis fjerningssett [%(rev)s]"
+
+#, python-format
+msgid "View changeset [%(rev)s] restricted to %(path)s"
+msgstr "Vis endringssett [%(rev)s] begrenset til %(path)s"
+
+msgid ""
+"[1:Note:] See [2:TracRevisionLog]\n"
+"        for help on using the revision log."
+msgstr ""
+"[1:Hjelp:] Se [2:TracRevisionLog]\n"
+"        for hjelp til å bruke endringsloggen."
+
+#, fuzzy, python-format
+msgid "ChangeLog for %(path)s in %(repo)s"
+msgstr "Endringslogg for %(path)s %(repo)s"
+
+#, fuzzy, python-format
+msgid "ChangeLog for %(path)s"
+msgstr "Endringslogg for %(path)s"
+
+#, python-format
+msgid "Generated by Trac %(version)s"
+msgstr "Generert av Trac %(version)s"
+
+msgid "Browse Source"
+msgstr "Kildekode"
+
+msgid "Invalid changeset number"
+msgstr "Ugylding endringssett nummer"
+
+#, fuzzy, python-format
+msgid "No node %(path)s"
+msgstr "Vis %(path)s"
+
+#, python-format
+msgid "Revision %(num)s"
+msgstr "Revisjon %(num)s"
+
+msgid "Previous Revision"
+msgstr "Forrige revisjon"
+
+msgid "Next Revision"
+msgstr "Neste revisjon"
+
+msgid "Latest Revision"
+msgstr "Siste revisjon"
+
+msgid "Parent directory"
+msgstr "Ett nivå opp"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "View file without annotations"
+msgstr "Se fil uten annotasjoner"
+
+#, fuzzy
+msgid "Blame"
+msgstr "Navn"
+
+msgid ""
+"Annotate each line with the last changed revision (this can be time "
+"consuming...)"
+msgstr ""
+"Annotèr hver linje med revisjonsnummer for siste endring (dette kan være "
+"tidkrevende...)"
+
+msgid "Revision Log"
+msgstr "Revisjonslogg"
+
+msgid "Repository URL"
+msgstr "URL til repository"
+
+msgid "Zip Archive"
+msgstr "Zip-arkiv"
+
+msgid "Revision in which the line changed"
+msgstr "Revisjon som endret linjen"
+
+msgid ""
+"Display the list of available repositories.\n"
+"\n"
+"Can be given the following named arguments:\n"
+"\n"
+"  ''format''::\n"
+"    Select the rendering format:\n"
+"    - ''compact'' produces a comma-separated list of repository prefix\n"
+"      names (default)\n"
+"    - ''list'' produces a description list of repository prefix names\n"
+"    - ''table'' produces a table view, similar to the one visible in\n"
+"      the ''Browse View'' page\n"
+"  ''glob''::\n"
+"    Do a glob-style filtering on the repository names (defaults to '*')\n"
+"  ''order''::\n"
+"    Order repositories by the given column (one of \"name\", \"date\" or\n"
+"    \"author\")\n"
+"  ''desc''::\n"
+"    When set to 1, order by descending order\n"
+"\n"
+"(''since 0.12'')"
+msgstr ""
+
+#, python-format
+msgid "View repository %(repo)s"
+msgstr "Vis repository %(repo)s"
+
+#, python-format
+msgid "Can't compare across different repositories: %(old)s vs. %(new)s"
+msgstr "Kan ikke sammenligne på tvers av repositories: %(old)s vs. %(new)s"
+
+msgid "No repository specified and no default repository configured."
+msgstr "Fant ikke noe repository og ikke noe standard repository konfigurert."
+
+msgid "Invalid Changeset Number"
+msgstr "Ikke gyldig endringsnummer"
+
+msgid "Unified Diff"
+msgstr "Enhetlig diff"
+
+msgid "Previous Changeset"
+msgstr "Forrige endringssett"
+
+msgid "Next Changeset"
+msgstr "Neste endringssett"
+
+msgid "Reverse Diff"
+msgstr "Reversert diff"
+
+#, python-format
+msgid "Changeset %(id)s for %(path)s"
+msgstr "Endringssett %(id)s for %(path)s"
+
+#, python-format
+msgid "Changeset %(id)s"
+msgstr "Endringssett %(id)s"
+
+#, python-format
+msgid "Show revision %(rev)s of this file in browser"
+msgstr "Vis revisjon %(rev)s av denne filen i kodevisning"
+
+#, python-format
+msgid "Show the changeset %(id)s restricted to %(path)s"
+msgstr "Vis endringssett %(id)s innenfor %(path)s"
+
+#, python-format
+msgid "Show the %(range)s differences restricted to %(path)s"
+msgstr "Vis %(range)s forskjeller innenfor %(path)s"
+
+#. TRANSLATOR: 'latest' (revision)
+msgid "latest"
+msgstr "nyeste"
+
+#, python-format
+msgid "Diff [%(old_rev)s:%(new_rev)s] for %(path)s"
+msgstr "Diff [%(old_rev)s:%(new_rev)s] for %(path)s"
+
+#, python-format
+msgid "Diff from %(old_path)s@%(old_rev)s to %(new_path)s@%(new_rev)s"
+msgstr "Diff fra %(old_path)s@%(old_rev)s til %(new_path)s@%(new_rev)s"
+
+msgid "Changesets in all repositories"
+msgstr "Endringssett i alle kildekodelager"
+
+msgid "Repository changesets"
+msgstr "Repository endringssett"
+
+#, python-format
+msgid "Changeset in %(repo)s "
+msgid_plural "Changesets in %(repo)s "
+msgstr[0] "Endringssett i %(repo)s"
+msgstr[1] "Endringssett i %(repo)s"
+
+msgid "Changeset "
+msgid_plural "Changesets "
+msgstr[0] "Endringssett "
+msgstr[1] "Endringssett "
+
+#, python-format
+msgid "No permission to view changeset %(rev)s on %(repos)s"
+msgstr "Mangler rettighet til å se endringssett %(rev)s i %(repos)s"
+
+msgid "No default repository defined"
+msgstr "Standard repository ikke definert"
+
+msgid "Changesets"
+msgstr "Endringssett"
+
+#, python-format
+msgid ""
+"The file or directory '%(path)s' doesn't exist at revision %(rev)s or at "
+"any previous revision."
+msgstr ""
+"Filen eller mappen '%(path)s' finnes ikke i revisjon %(rev)s eller i noen "
+"tidligere revisjon."
+
+msgid "Nonexistent path"
+msgstr "Stien finnes ikke"
+
+#, python-format
+msgid "Revision Log (restarting at %(path)s, rev. %(rev)s)"
+msgstr "Endringslogg (start i %(path)s, revisjon %(rev)s)"
+
+msgid "ChangeLog"
+msgstr "Endringslogg"
+
+msgid "View Latest Revision"
+msgstr "Se siste revisjon"
+
+msgid "Older Revisions"
+msgstr "Eldre revisjoner"
+
+msgid "No permission to view change log"
+msgstr "Mangler rettigheter til å se endringsloggen"
+
+#. TRANSLATOR: You can 'search' in the repository history... (link)
+msgid "search"
+msgstr "søk"
+
+#, python-format
+msgid ""
+"You can %(search)s in the repository history to see if that path existed "
+"but was later removed"
+msgstr ""
+"Du kan %(search)s i repository historikken for å se om stien har eksistert "
+"for så å senere bli slettet"
+
+#, python-format
+msgid "Invalid URL encoding (was %(path_info)r)"
+msgstr "Ugyldig URL-koding (var %(path_info)r)"
+
+#, python-format
+msgid "File %(path)s not found"
+msgstr "Filen %(path)s ikke funnet"
+
+#, python-format
+msgid "logged in as %(user)s"
+msgstr "innlogget som %(user)s"
+
+msgid "Logout"
+msgstr "Logg ut"
+
+msgid "Login"
+msgstr "Logg inn"
+
+#. TRANSLATOR: ... refer to the 'installation documentation'. (link)
+msgid "installation documentation"
+msgstr "dokumentasjon for installasjon"
+
+msgid "Configuring Authentication"
+msgstr "Konfigurasjon av Autentisering"
+
+#, python-format
+msgid ""
+"Authentication information not available. Please refer to the %(inst_doc)s."
+msgstr ""
+"Ingen autentiseringsinformasjon tilgjengelig. Vennligst se %(inst_doc)s."
+
+#, python-format
+msgid "Already logged in as %(user)s."
+msgstr "Allerde innlogget som %(user)s."
+
+#, python-format
+msgid "Error with navigation contributor \"%(name)s\""
+msgstr "Feil ved navigasjonskomponent \"%(name)s\""
+
+msgid "(unknown template location)"
+msgstr "(ukjent lokasjon for mal)"
+
+#, python-format
+msgid "Genshi %(error)s error while rendering template %(location)s"
+msgstr "Genshi %(error)s feil ved rendring av mal %(location)s"
+
+msgid "anonymous"
+msgstr "anonym"
+
+msgid "Secure cookies are enabled, you must use https to submit forms."
+msgstr "Sikre informasjonskapsler aktivert, bruk https for å sende skjema."
+
+msgid "Do you have cookies enabled?"
+msgstr "Har du informasjonskapsler aktivert?"
+
+#, python-format
+msgid "Missing or invalid form token. %(msg)s"
+msgstr "Manglende eller ugyldig skjema token. %(msg)s"
+
+msgid ""
+"Clearsilver templates are no longer supported, please contact your Trac "
+"administrator."
+msgstr ""
+
+#, python-format
+msgid "Error: %(message)s"
+msgstr "Feil: %(message)s"
+
+#. TRANSLATOR: ... not logged in, you may want to 'do so' now (link)
+msgid "do so"
+msgstr "gjøre det"
+
+#, python-format
+msgid "You are currently not logged in. You may want to %(do_so)s now."
+msgstr "Du er ikke logget inn, og ønsker kanskje å %(do_so)s nå."
+
+msgid "''System information not available''\n"
+msgstr "''Systeminformasjon ikke tilgjengelig''\n"
+
+msgid "''Plugin information not available''\n"
+msgstr "''Plugin informasjon ikke tilgjengelig''\n"
+
+#, python-format
+msgid ""
+"==== How to Reproduce ====\n"
+"\n"
+"While doing a %(method)s operation on `%(path_info)s`, Trac issued an "
+"internal error.\n"
+"\n"
+"''(please provide additional details here)''\n"
+"\n"
+"Request parameters:\n"
+"{{{\n"
+"%(req_args)s\n"
+"}}}\n"
+"\n"
+"User agent: `#USER_AGENT#`\n"
+"\n"
+"==== System Information ====\n"
+"%(sys_info)s\n"
+"==== Enabled Plugins ====\n"
+"%(enabled_plugins)s\n"
+"==== Python Traceback ====\n"
+"{{{\n"
+"%(traceback)s}}}"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Session '%(id)s' already exists. Please choose a different session ID."
+msgstr ""
+"Sesjon '%(id)s' finnes allerede.<br />Vennligst velg en annen ID for "
+"sesjonen."
+
+msgid "Error renaming session"
+msgstr "Feil ved omdøping av sesjonen"
+
+msgid "SID"
+msgstr "SID"
+
+#, fuzzy
+msgid "Auth"
+msgstr "sti"
+
+#, fuzzy
+msgid "Last Visit"
+msgstr "Siste revisjon"
+
+msgid "Email"
+msgstr "E-mail"
+
+#, fuzzy, python-format
+msgid "Session '%(sid)s' already exists"
+msgstr ""
+
+#, python-format
+msgid "Invalid attribute '%(attr)s'"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Session '%(sid)s' not found"
+msgstr "Finner ikke sesjon med id %(sid)s"
+
+#, fuzzy, python-format
+msgid "Page '%(page)s' not found"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Invalid Wiki page name '%(name)s'"
+msgstr ""
+
+#, python-format
+msgid "'%(name)s' is not a file"
+msgstr "'%(name)s' er ikke en fil"
+
+#, fuzzy, python-format
+msgid "  %(title)s already exists"
+msgstr ""
+
+#, python-format
+msgid "  %(title)s is already up to date"
+msgstr ""
+
+#, python-format
+msgid "  %(page)s imported from %(filename)s"
+msgstr "  %(page)s importert fra %(filename)s"
+
+msgid "Edits"
+msgstr "Redigeringer"
+
+msgid "A new name is mandatory for a rename."
+msgstr "Nytt navn er påkrevd for omdøping."
+
+msgid "The new name is invalid."
+msgstr ""
+
+#, python-format
+msgid "The page %(name)s already exists."
+msgstr "Siden %(name)s finnes allerede."
+
+msgid "Deleted pages"
+msgstr "Slettede sider"
+
+#, python-format
+msgid "'%(name)s' is not a directory"
+msgstr "'%(name)s' er ikke en mappe"
+
+msgid "no permission to view this wiki page"
+msgstr "mangler rettighet til å se denne wiki siden"
+
+#, python-format
+msgid "HTML parsing error: %(message)s"
+msgstr "HTML visningsfeil: %(message)s"
+
+msgid ""
+"Error: Forbidden character sequence \"--\" in htmlcomment wiki code block"
+msgstr "Feil: Ulovlig strengsekvens \"--\" i html kommentar for wiki kodeblokk"
+
+#, python-format
+msgid "!#%(name)s must contain at most one table"
+msgstr "!#%(name)s kan ikke inneholde mer enn en tabell"
+
+#, python-format
+msgid "!#%(name)s must contain at least one table cell (and table cells only)"
+msgstr "!#%(name)s må inneholde minst en tabell celle (og bare tabell celler)"
+
+#, python-format
+msgid "%(target)s in %(name)s"
+msgstr "%(target)s i %(name)s"
+
+#, python-format
+msgid "Can't view %(link)s:"
+msgstr "Kan ikke vise %(link)s:"
+
+msgid "Provide a list of known InterTrac prefixes."
+msgstr ""
+
+#, fuzzy
+msgid "The Trac Project"
+msgstr "Søk i %(project)s"
+
+msgid "Provide a description list for the known InterWiki prefixes."
+msgstr ""
+
+msgid ""
+"Insert an alphabetic list of all wiki pages into the output.\n"
+"\n"
+"Accepts a prefix string as parameter: if provided, only pages with names\n"
+"that start with the prefix are included in the resulting list. If this\n"
+"parameter is omitted, all pages are listed.\n"
+"If the prefix is specified, a second argument of value `hideprefix`\n"
+"can be given as well, in order to remove that prefix from the output.\n"
+"\n"
+"Alternate `format` and `depth` named parameters can be specified:\n"
+" - `format=compact`: The pages are displayed as comma-separated links.\n"
+" - `format=group`: The list of pages will be structured in groups\n"
+"   according to common prefix. This format also supports a `min=n`\n"
+"   argument, where `n` is the minimal number of pages for a group.\n"
+" - `format=hierarchy`: The list of pages will be structured according\n"
+"   to the page name path hierarchy. This format also supports a `min=n`\n"
+"   argument, where higher `n` flatten the display hierarchy\n"
+" - `depth=n`: limit the depth of the pages to list. If set to 0,\n"
+"   only toplevel pages will be shown, if set to 1, only immediate\n"
+"   children pages will be shown, etc. If not set, or set to -1,\n"
+"   all pages in the hierarchy will be shown.\n"
+" - `include=page1:page*2`: include only pages that match an item in the\n"
+"   colon-separated list of pages. If the list is empty, or if no `include`\n"
+"   argument is given, include all pages.\n"
+" - `exclude=page1:page*2`: exclude pages that match an item in the colon-\n"
+"   separated list of pages.\n"
+"\n"
+"The `include` and `exclude` lists accept shell-style patterns."
+msgstr ""
+
+msgid ""
+"List all pages that have recently been modified, ordered by the\n"
+"time they were last modified.\n"
+"\n"
+"This macro accepts two ordered arguments and a named argument. The named\n"
+"argument can be placed in any position within the argument list.\n"
+"\n"
+"The first parameter is a prefix string: if provided, only pages with names\n"
+"that start with the prefix are included in the resulting list. If this\n"
+"parameter is omitted, all pages are included in the list.\n"
+"\n"
+"The second parameter is the maximum number of pages to include in the\n"
+"list.\n"
+"\n"
+"The `group` parameter determines how the list is presented:\n"
+"  `group=date` :: The pages are presented in bulleted lists that are\n"
+"    grouped by date (default).\n"
+"  `group=none` :: The pages are presented in a single bulleted list.\n"
+"\n"
+"Tip: if you only want to specify a maximum number of entries and\n"
+"don't want to filter by prefix, specify an empty first parameter,\n"
+"e.g. `[[RecentChanges(,10,group=none)]]`."
+msgstr ""
+
+msgid ""
+"Display a structural outline of the current wiki page, each item in the\n"
+"outline being a link to the corresponding heading.\n"
+"\n"
+"This macro accepts four optional parameters:\n"
+"\n"
+" * The first is a number or range that allows configuring the minimum and\n"
+"   maximum level of headings that should be included in the outline. For\n"
+"   example, specifying \"1\" here will result in only the top-level "
+"headings\n"
+"   being included in the outline. Specifying \"2-3\" will make the outline\n"
+"   include all headings of level 2 and 3, as a nested list. The default is\n"
+"   to include all heading levels.\n"
+" * The second parameter can be used to specify a custom title (the default\n"
+"   is no title).\n"
+" * The third parameter selects the style of the outline. This can be\n"
+"   either `inline` or `pullout` (the latter being the default). The\n"
+"   `inline` style renders the outline as normal part of the content, while\n"
+"   `pullout` causes the outline to be rendered in a box that is by default\n"
+"   floated to the right side of the other content.\n"
+" * The fourth parameter specifies whether the outline is numbered or not.\n"
+"   It can be either `numbered` or `unnumbered` (the former being the\n"
+"   default). This parameter only has an effect in `inline` style."
+msgstr ""
+
+msgid ""
+"Embed an image in wiki-formatted text.\n"
+"\n"
+"The first argument is the file specification. The file specification may\n"
+"reference attachments in three ways:\n"
+" * `module:id:file`, where module can be either '''wiki''' or "
+"'''ticket''',\n"
+"   to refer to the attachment named ''file'' of the specified wiki page or\n"
+"   ticket.\n"
+" * `id:file`: same as above, but id is either a ticket shorthand or a Wiki\n"
+"   page name.\n"
+" * `file` to refer to a local attachment named 'file'. This only works "
+"from\n"
+"   within that wiki page or a ticket.\n"
+"\n"
+"Also, the file specification may refer to repository files, using the\n"
+"`source:file` syntax (`source:file@rev` works also).\n"
+"\n"
+"Files can also be accessed with a direct URLs; `/file` for a\n"
+"project-relative, `//file` for a server-relative, or `http://server/file`\n"
+"for absolute location of the file.\n"
+"\n"
+"The remaining arguments are optional and allow configuring the attributes\n"
+"and style of the rendered `<img>` element:\n"
+" * digits and unit are interpreted as the size (ex. 120, 25%)\n"
+"   for the image\n"
+" * `right`, `left`, `center`, `top`, `bottom` and `middle` are interpreted\n"
+"   as the alignment for the image (alternatively, the first three can be\n"
+"   specified using `align=...` and the last three using `valign=...`)\n"
+" * `link=some TracLinks...` replaces the link to the image source by the\n"
+"   one specified using a TracLinks. If no value is specified, the link is\n"
+"   simply removed.\n"
+" * `nolink` means without link to image source (deprecated, use `link=`)\n"
+" * `key=value` style are interpreted as HTML attributes or CSS style\n"
+"   indications for the image. Valid keys are:\n"
+"    * align, valign, border, width, height, alt, title, longdesc, class,\n"
+"      margin, margin-(left,right,top,bottom), id and usemap\n"
+"    * `border`, `margin`, and `margin-`* can only be a single number\n"
+"    * `margin` is superseded by `center` which uses auto margins\n"
+"\n"
+"Examples:\n"
+"{{{\n"
+"    [[Image(photo.jpg)]]                           # simplest\n"
+"    [[Image(photo.jpg, 120px)]]                    # with image width size\n"
+"    [[Image(photo.jpg, right)]]                    # aligned by keyword\n"
+"    [[Image(photo.jpg, nolink)]]                   # without link to "
+"source\n"
+"    [[Image(photo.jpg, align=right)]]              # aligned by attribute\n"
+"}}}\n"
+"\n"
+"You can use image from other page, other ticket or other module.\n"
+"{{{\n"
+"    [[Image(OtherPage:foo.bmp)]]    # if current module is wiki\n"
+"    [[Image(base/sub:bar.bmp)]]     # from hierarchical wiki page\n"
+"    [[Image(#3:baz.bmp)]]           # if in a ticket, point to #3\n"
+"    [[Image(ticket:36:boo.jpg)]]\n"
+"    [[Image(source:/images/bee.jpg)]] # straight from the repository!\n"
+"    [[Image(htdocs:foo/bar.png)]]   # image file in project htdocs dir.\n"
+"}}}\n"
+"\n"
+"''Adapted from the Image.py macro created by Shun-ichi Goto\n"
+"<gotoh@taiyo.co.jp>''"
+msgstr ""
+
+#, python-format
+msgid "No image \"%(id)s\" attached to %(parent)s"
+msgstr "Ikke noe bilde \"%(id)s\" som vedlegg til %(parent)s"
+
+msgid ""
+"Display a list of all installed Wiki macros, including documentation if\n"
+"available.\n"
+"\n"
+"Optionally, the name of a specific macro can be provided as an argument. "
+"In\n"
+"that case, only the documentation for that macro will be rendered.\n"
+"\n"
+"Note that this macro will not be able to display the documentation of\n"
+"macros if the `PythonOptimize` option is enabled for mod_python!"
+msgstr ""
+
+#, python-format
+msgid "Error: Can't get description for macro %(name)s"
+msgstr "Feil: kan ikke finne beskrivelse for macro %(name)s"
+
+msgid "Aliases:"
+msgstr "Aliaser:"
+
+msgid "Sorry, no documentation found"
+msgstr "Beklager, ingen dokumentasjon funnet"
+
+msgid ""
+"Produce documentation for the Trac configuration file.\n"
+"\n"
+"Typically, this will be used in the TracIni page.\n"
+"Optional arguments are a configuration section filter,\n"
+"and a configuration option name filter: only the configuration\n"
+"options whose section and name start with the filters are output."
+msgstr ""
+
+#, fuzzy
+msgid "(no default)"
+msgstr "(standardverdi)"
+
+msgid ""
+"List all known mime-types which can be used as WikiProcessors.\n"
+"\n"
+"Can be given an optional argument which is interpreted as mime-type filter."
+msgstr ""
+
+msgid "MIME Types"
+msgstr "MIME-typer"
+
+msgid ""
+"Display a table of content for the Trac guide.\n"
+"\n"
+"This macro shows a quick and dirty way to make a table-of-contents\n"
+"for the Help/Guide. The table of contents will contain the Trac* and\n"
+"WikiFormatting pages, and can't be customized. Search for TocMacro for a\n"
+"a more customizable table of contents."
+msgstr ""
+
+msgid "Table of Contents"
+msgstr "Innholdsfortegnelse"
+
+msgid "Page not modified"
+msgstr "Siden er ikke endret"
+
+#, python-format
+msgid "Can't rename to existing %(name)s page."
+msgstr "Kan kke døpe om til eksisterede %(name)s side."
+
+msgid "Wiki"
+msgstr "Wiki"
+
+msgid "Help/Guide"
+msgstr "Hjelp/Guide"
+
+#, python-format
+msgid "No version \"%(num)s\" for Wiki page \"%(name)s\""
+msgstr "Ingen versjon \"%(num)s\" for Wiki siden \"%(name)s\""
+
+#, python-format
+msgid "The wiki page is too long (must be less than %(num)s characters)"
+msgstr "Wiki siden er for lang (må være kortere enn %(num)s tegn)"
+
+#, python-format
+msgid "The Wiki page field '%(field)s' is invalid: %(message)s"
+msgstr "Wiki side feltet '%(field)s' er ugyldig: %(message)s"
+
+#, python-format
+msgid "Invalid Wiki page: %(message)s"
+msgstr "Ugyldig Wiki-side: %(message)s"
+
+#. TRANSLATOR: wiki page
+msgid "currently edited"
+msgstr "under redigering"
+
+#, python-format
+msgid "The page %(name)s has been deleted."
+msgstr "Siden %(name)s har blitt slettet."
+
+#, python-format
+msgid ""
+"The versions %(from_)d to %(to)d of the page %(name)s have been deleted."
+msgstr "Versjoner %(from_)d til %(to)d av siden %(name)s har blitt slettet."
+
+#, python-format
+msgid "The version %(version)d of the page %(name)s has been deleted."
+msgstr "Versjonen %(version)d av siden %(name)s har blitt slettet."
+
+msgid ""
+"The new name is invalid (a name which is separated with slashes cannot be "
+"'.' or '..')."
+msgstr ""
+
+msgid "The new name must be different from the old name."
+msgstr "Nytt sidenavn må være forskjellig fra eksisterende navn."
+
+#, python-format
+msgid "See [wiki:\"%(name)s\"]."
+msgstr "Se [wiki:\"%(name)s\"]."
+
+#, python-format
+msgid "Your changes have been saved in version %(version)s."
+msgstr "Dine endringer har blitt lagret i versjon %(version)s."
+
+msgid "Page not modified, showing latest version."
+msgstr "Siden ikke endret, viser siste versjon."
+
+#, python-format
+msgid "Version %(num)s of page \"%(name)s\" does not exist"
+msgstr "Versjon %(num)s for siden \"%(name)s\" finnes ikke"
+
+msgid "Page history"
+msgstr "Side-historikk"
+
+msgid "Wiki History"
+msgstr "Wiki-historikk"
+
+#, fuzzy, python-format
+msgid "Reverted to version %(version)s."
+msgstr "Slett versjon %(version)s"
+
+#, python-format
+msgid "Page %(name)s does not exist"
+msgstr "Siden %(name)s finnes ikke"
+
+#, python-format
+msgid "Back to %(wikipage)s"
+msgstr "Tilbake til %(wikipage)s"
+
+#, python-format
+msgid "Page %(name)s not found"
+msgstr "Siden %(name)s ikke funnet"
+
+msgid "View latest version"
+msgstr "Se siste versjon"
+
+msgid "View parent page"
+msgstr "Ett nivå opp"
+
+msgid "Previous Version"
+msgstr "Forrige Versjon"
+
+msgid "Next Version"
+msgstr "Neste Versjon"
+
+msgid "View Latest Version"
+msgstr "Se siste versjon"
+
+msgid "Up"
+msgstr "Opp"
+
+msgid "Start Page"
+msgstr "Startsiden"
+
+msgid "Index"
+msgstr "Indeks"
+
+msgid "History"
+msgstr "Historikk"
+
+msgid "Wiki changes"
+msgstr "Wiki-endringer"
+
+#, python-format
+msgid "%(page)s edited"
+msgstr "%(page)s endret"
+
+#, python-format
+msgid "%(page)s created"
+msgstr "%(page)s opprettet"
+
+#, python-format
+msgid "Delete versions %(from)s to %(to)s of [1:%(name)s]"
+msgstr "Slett versjoner %(from)s til %(to)s av [1:%(name)s]"
+
+#, python-format
+msgid "Delete version %(version)s of [1:%(name)s]"
+msgstr "Slett versjon %(version)s av [1:%(name)s]"
+
+#, python-format
+msgid "Delete [1:%(name)s]"
+msgstr "Slett [1:%(name)s]"
+
+#, python-format
+msgid ""
+"[1:\n"
+"                  Are you sure you want to delete versions %(from)s to "
+"%(to)s of this page?\n"
+"                ]\n"
+"                [2:]\n"
+"                  Removing [3:\n"
+"                    %(versions)s versions] of the page,\n"
+"                  which was first modified %(first_modified)s and last "
+"modified %(last_modified)s."
+msgstr ""
+
+#, python-format
+msgid "Are you sure you want to delete version %(version)s of this page?"
+msgstr "Er du sikker på at du vil slette versjon %(version)s av denne siden?"
+
+#, fuzzy, python-format
+msgid ""
+"This is the only [1:\n"
+"                      version] of the page,\n"
+"                    created %(created)s, so the page will be removed "
+"completely!"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Modified %(modified)s."
+msgstr "Sist endret %(modified)s siden"
+
+msgid "Are you sure you want to completely delete this page?"
+msgstr "Er du sikker på at du vil slette denne siden?"
+
+#, python-format
+msgid ""
+"Removing the one and only [1:\n"
+"                        version] of the page, which was created %(created)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"Removing all [1:\n"
+"                        %(versions)s versions] of the page,\n"
+"                      which was created %(created)s and last modified "
+"%(modified)s."
+msgstr ""
+
+msgid "Delete those versions"
+msgstr "Slett versjonene"
+
+msgid "Delete this version"
+msgstr "Slett denne versjonen"
+
+msgid "Delete page"
+msgstr "Slett siden"
+
+#, python-format
+msgid "Delete version %(old_version)d to version %(version)d"
+msgstr "Slett versjon %(old_version)d til versjon %(version)d"
+
+#, python-format
+msgid "Delete version %(version)d"
+msgstr "Slett versjon %(version)d"
+
+msgid "See the diffs"
+msgstr "vis forskjeller"
+
+msgid "Review"
+msgstr "Sjekk"
+
+msgid "See the preview"
+msgstr "Se forhåndsvisning"
+
+#, fuzzy, python-format
+msgid "Editing %(name)s"
+msgstr "Milepæl %(name)s"
+
+msgid "Someone else has modified that page since you started your edits."
+msgstr "Siden har blitt endret av andre etter at du begynte å redigere."
+
+msgid ""
+"[1:If you save right away, you risk to revert those changes]\n"
+"        (highlighted below as deletions)."
+msgstr ""
+"[1:Hvis du lagrer nå risikerer du å overskrive de endringene]\n"
+"        (fremhevet nedenfor som slettinger)."
+
+msgid ""
+"Please review all those changes and manually merge them with your\n"
+"        own changes. [1:]\n"
+"        If you're unsure about what you're doing, please press [2:Cancel]\n"
+"        (losing your changes) and start editing the latest version of the "
+"page\n"
+"        again."
+msgstr ""
+"Vennligst se over alle disse endringene og du må integrere de med dine\n"
+"        egne endringer manuelt. [1:]\n"
+"        Hvis du er usikker på hva du gjør, trykk [2:Avbryt]\n"
+"        (dine endringer blir borte) og start redigerering på nytt basert på "
+"nyeste\n"
+"        versjon."
+
+#, python-format
+msgid ""
+"Change information for future version %(version)s (modified by %(author)s):"
+msgstr ""
+"Endringsinformasjon for fremtidig versjon %(version)s (endret av "
+"%(author)s):"
+
+msgid "Go to the editor"
+msgstr "Gå til editor"
+
+msgid "Review Changes"
+msgstr "Sjekk endringer"
+
+msgid "No changes"
+msgstr "Ingen endringer"
+
+msgid "Go to Save, Preview, Review or Cancel buttons"
+msgstr "Gå til Lagre, Forhåndsvis, Sjekk eller Avbryt knapper"
+
+msgid "Actions"
+msgstr "Handlinger"
+
+msgid ""
+"Sorry, this page has been modified by somebody else since you started\n"
+"            editing. Your changes cannot be saved."
+msgstr ""
+"Beklager, denne siden har blitt endret av en annen siden du begynte\n"
+"            redigering. Dine endringer kan ikke lagres."
+
+msgid "Adjust edit area height:"
+msgstr "Endre redigeringsboks:"
+
+msgid ""
+"Selecting and pressing 'Preview' enters a two-column [edit|preview] mode"
+msgstr "Velg 'Forhåndsvis' for å gå til to-kolonne [edit|preview] modus"
+
+msgid "Edit side-by-side"
+msgstr "Side-ved-side redigering"
+
+msgid ""
+"[1:Note:] See [2:WikiFormatting] and\n"
+"        [3:TracWiki] for help on editing wiki content."
+msgstr ""
+"[1:Hjelp:] Se [2:WikiFormatting] og\n"
+"        [3:TracWiki] for hjelp om wiki innhold."
+
+msgid "Change information"
+msgstr "Endringsinformasjon"
+
+msgid "Comment about this change (optional):"
+msgstr "Kommentar til endringen (valgfritt):"
+
+msgid "Page is read-only"
+msgstr "Siden kan bare leses"
+
+msgid "Merge changes"
+msgstr "Flett endringer"
+
+msgid "Preview Page"
+msgstr "Forhåndvis siden"
+
+msgid "View WikiStart"
+msgstr "Vis WikiStart"
+
+msgid "wiki:"
+msgstr "wiki:"
+
+#, python-format
+msgid "View %(path)s"
+msgstr "Vis %(path)s"
+
+#, python-format
+msgid "Rename [1:%(name)s]"
+msgstr "Omdøp [1:%(name)s]"
+
+msgid ""
+"Renaming the page will rename all existing versions of the page in place."
+msgstr ""
+"\"Omdøping av siden vil gi nytt navn til alle eksisterende versjoner av \"\n"
+"\"siden."
+
+msgid "The complete history of the page will be moved to the new location."
+msgstr "Hele sidens historikk vil flyttes til ny lokasjon."
+
+msgid "New name:"
+msgstr "Nytt navn:"
+
+msgid "Leave a redirection page at the old location"
+msgstr "Opprett en side på forrige plassering som viser til den nye"
+
+msgid "Rename page"
+msgstr "Døp om side"
+
+#, fuzzy
+msgid "Revert page to this version"
+msgstr "Slett denne versjonen"
+
+msgid "Edit this page"
+msgstr "Endre denne siden"
+
+#, fuzzy, python-format
+msgid ""
+"Version %(version)s (modified by %(author)s, %(date)s)\n"
+"               ([1:diff])"
+msgstr ""
+"Versjon %(version)s (endret av %(author)s, %(date)s siden)\n"
+"               ([1:diff])"
+
+#, python-format
+msgid "Version %(version)s by %(author)s: %(comment)s"
+msgstr "Versjon %(version)s av %(author)s: %(comment)s"
+
+#, python-format
+msgid "Version %(version)s by %(author)s"
+msgstr "Versjon %(version)s av %(author)s"
+
+#, fuzzy, python-format
+msgid "[1:Last modified] %(reldate)s"
+msgstr "[1:Sist endret] for %(reldate)s siden"
+
+#, fuzzy, python-format
+msgid "Last modified on %(date)s"
+msgstr ""
+
+#, python-format
+msgid "The page %(name)s does not exist. You can create it here."
+msgstr "Siden %(name)s finnes ikke. Du kan opprette den her."
+
+msgid "You could also create the same page higher in the hierarchy:"
+msgstr "Du kan også opprette samme siden høyere i side-hierarkiet:"
+
+#, fuzzy
+msgid "Revert to this version"
+msgstr "Slett denne versjonen"
+
+msgid "Create this page"
+msgstr "Opprett denne siden"
+
+msgid "Using the template:"
+msgstr "Bruk mal:"
+
+msgid "(blank page)"
+msgstr "(tom side)"
+
+msgid ""
+"The following pages have a name similar to this page, and may be related:"
+msgstr "Følgende sider har navn som ligner denne siden, og kan være relatert:"
+
+msgid "Path to the Enscript executable."
+msgstr ""
+
+msgid ""
+"List of additional MIME types known by Enscript.\n"
+"For each, a tuple `mimetype:mode:quality` has to be\n"
+"specified, where `mimetype` is the MIME type,\n"
+"`mode` is the corresponding Enscript mode to be used\n"
+"for the conversion and `quality` is the quality ratio\n"
+"associated to this conversion.\n"
+"That can also be used to override the default\n"
+"quality ratio used by the Enscript render, which is 2\n"
+"(''since 0.10'')."
+msgstr ""
+
+msgid "Path to the PHP executable (''since 0.9'')."
+msgstr ""
+
+msgid ""
+"List of additional MIME types known by SilverCity.\n"
+"For each, a tuple `mimetype:mode:quality` has to be\n"
+"specified, where `mimetype` is the MIME type,\n"
+"`mode` is the corresponding SilverCity mode to be used\n"
+"for the conversion and `quality` is the quality ratio\n"
+"associated to this conversion.\n"
+"That can also be used to override the default\n"
+"quality ratio used by the SilverCity render, which is 3\n"
+"(''since 0.10'')."
+msgstr ""
+
+msgid "Location of authz policy configuration file."
+msgstr ""
+
+msgid ""
+"This section provides a way to add arbitrary permissions to a\n"
+"Trac environment. This can be useful for adding new permissions to use\n"
+"for workflow actions, for example.\n"
+"\n"
+"To add new permissions, create a new section `[extra-permissions]` in\n"
+"your `trac.ini`. Every entry in that section defines a meta-permission\n"
+"and a comma-separated list of permissions. For example:\n"
+"{{{\n"
+"[extra-permissions]\n"
+"extra_admin = extra_view, extra_modify, extra_delete\n"
+"}}}\n"
+"This entry will define three new permissions `EXTRA_VIEW`,\n"
+"`EXTRA_MODIFY` and `EXTRA_DELETE`, as well as a meta-permissions\n"
+"`EXTRA_ADMIN` that grants all three permissions.\n"
+"\n"
+"If you don't want a meta-permission, start the meta-name with an\n"
+"underscore (`_`):\n"
+"{{{\n"
+"[extra-permissions]\n"
+"_perms = extra_view, extra_modify\n"
+"}}}"
+msgstr ""
+
+msgid ""
+"Require commands to be enclosed in an envelope.\n"
+"\n"
+"Must be empty or contain two characters. For example, if set to \"[]\",\n"
+"then commands must be in the form of [closes #4]."
+msgstr ""
+
+msgid "Commands that close tickets, as a space-separated list."
+msgstr ""
+
+msgid ""
+"Commands that add a reference, as a space-separated list.\n"
+"\n"
+"If set to the special value <ALL>, all tickets referenced by the\n"
+"message will get a reference to the changeset."
+msgstr ""
+
+msgid ""
+"Check that the committer has permission to perform the requested\n"
+"operations on the referenced tickets.\n"
+"\n"
+"This requires that the user names be the same for Trac and repository\n"
+"operations."
+msgstr ""
+
+msgid "Send ticket change notification when updating a ticket."
+msgstr ""
+
+msgid "Enable persistent caching of commit tree."
+msgstr ""
+
+msgid "Wrap `GitRepository` in `CachedRepository`."
+msgstr ""
+
+msgid ""
+"The length at which a sha1 should be abbreviated to (must\n"
+"be >= 4 and <= 40)."
+msgstr ""
+
+msgid ""
+"The minimum length of an hex-string for which\n"
+"auto-detection as sha1 is performed (must be >= 4 and <= 40)."
+msgstr ""
+
+msgid ""
+"Enable reverse mapping of git email addresses to trac user ids\n"
+"(costly if you have many users)."
+msgstr ""
+
+msgid ""
+"Use git-committer id instead of git-author id for the\n"
+"changeset ''Author'' field."
+msgstr ""
+
+msgid ""
+"Use git-committer timestamp instead of git-author timestamp\n"
+"for the changeset ''Timestamp'' field."
+msgstr ""
+
+msgid "Define charset encoding of paths within git repositories."
+msgstr ""
+
+msgid "Path to the git executable."
+msgstr ""
+
+msgid "Path to a gitweb-formatted projects.list"
+msgstr ""
+
+msgid "Path to the base of your git projects"
+msgstr ""
+
+#, python-format
+msgid ""
+"Template for project URLs. %s will be replaced with the repo\n"
+"name"
+msgstr ""
+
+msgid ""
+"Comma separated list of paths categorized as branches.\n"
+"If a path ends with '*', then all the directory entries found below\n"
+"that path will be included.\n"
+"Example: `/trunk, /branches/*, /projectAlpha/trunk, /sandbox/*`"
+msgstr ""
+
+msgid ""
+"Comma separated list of paths categorized as tags.\n"
+"\n"
+"If a path ends with '*', then all the directory entries found below\n"
+"that path will be included.\n"
+"Example: `/tags/*, /projectAlpha/tags/A-1.0, /projectAlpha/tags/A-v1.1`"
+msgstr ""
+
+msgid ""
+"The TracBrowser for Subversion can interpret the `svn:externals`\n"
+"property of folders. By default, it only turns the URLs into links as\n"
+"Trac can't browse remote repositories.\n"
+"\n"
+"However, if you have another Trac instance (or an other repository\n"
+"browser like [http://www.viewvc.org/ ViewVC]) configured to browse the\n"
+"target repository, then you can instruct Trac which other repository\n"
+"browser to use for which external URL. This mapping is done in the\n"
+"`[svn:externals]` section of the TracIni.\n"
+"\n"
+"Example:\n"
+"{{{\n"
+"[svn:externals]\n"
+"1 = svn://server/repos1                       "
+"http://trac/proj1/browser/$path?rev=$rev\n"
+"2 = svn://server/repos2                       "
+"http://trac/proj2/browser/$path?rev=$rev\n"
+"3 = http://theirserver.org/svn/eng-soft       "
+"http://ourserver/viewvc/svn/$path/?pathrev=25914\n"
+"4 = svn://anotherserver.com/tools_repository  "
+"http://ourserver/tracs/tools/browser/$path?rev=$rev\n"
+"}}}\n"
+"With the above, the\n"
+"`svn://anotherserver.com/tools_repository/tags/1.1/tools` external will\n"
+"be mapped to `http://ourserver/tracs/tools/browser/tags/1.1/tools?rev=`\n"
+"(and `rev` will be set to the appropriate revision number if the\n"
+"external additionally specifies a revision, see the\n"
+"[http://svnbook.red-bean.com/en/1.4/svn.advanced.externals.html SVN Book on "
+"externals]\n"
+"for more details).\n"
+"\n"
+"Note that the number used as a key in the above section is purely used\n"
+"as a place holder, as the URLs themselves can't be used as a key due to\n"
+"various limitations in the configuration file parser.\n"
+"\n"
+"Finally, the relative URLs introduced in\n"
+"[http://subversion.apache.org/docs/release-notes/1.5.html#externals "
+"Subversion 1.5]\n"
+"are not yet supported.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Maximum allowed file size (in bytes) for ticket and wiki\n"
+"attachments."
+msgstr ""
+
+msgid ""
+"Maximum allowed total size (in bytes) for an attachment list to be\n"
+"downloadable as a `.zip`. Set this to -1 to disable download as `.zip`.\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Whether attachments should be rendered in the browser, or\n"
+"only made downloadable.\n"
+"\n"
+"Pretty much any file may be interpreted as HTML by the browser,\n"
+"which allows a malicious user to attach a file containing cross-site\n"
+"scripting attacks.\n"
+"\n"
+"For public sites where anonymous users can create attachments it is\n"
+"recommended to leave this option disabled (which is the default)."
+msgstr ""
+
+msgid ""
+"This section is used to enable or disable components\n"
+"provided by plugins, as well as by Trac itself. The component\n"
+"to enable/disable is specified via the name of the\n"
+"option. Whether its enabled is determined by the option value;\n"
+"setting the value to `enabled` or `on` will enable the\n"
+"component, any other value (typically `disabled` or `off`)\n"
+"will disable the component.\n"
+"\n"
+"The option name is either the fully qualified name of the\n"
+"components or the module/package prefix of the component. The\n"
+"former enables/disables a specific component, while the latter\n"
+"enables/disables any component in the specified\n"
+"package/module.\n"
+"\n"
+"Consider the following configuration snippet:\n"
+"{{{\n"
+"[components]\n"
+"trac.ticket.report.ReportModule = disabled\n"
+"webadmin.* = enabled\n"
+"}}}\n"
+"\n"
+"The first option tells Trac to disable the\n"
+"[wiki:TracReports report module].\n"
+"The second option instructs Trac to enable all components in\n"
+"the `webadmin` package. Note that the trailing wildcard is\n"
+"required for module/package matching.\n"
+"\n"
+"To view the list of active components, go to the ''Plugins''\n"
+"page on ''About Trac'' (requires `CONFIG_VIEW`\n"
+"[wiki:TracPermissions permissions]).\n"
+"\n"
+"See also: TracPlugins"
+msgstr ""
+
+msgid ""
+"Path to the //shared plugins directory//.\n"
+"\n"
+"Plugins in that directory are loaded in addition to those in\n"
+"the directory of the environment `plugins`, with this one\n"
+"taking precedence.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Reference URL for the Trac deployment.\n"
+"\n"
+"This is the base URL that will be used when producing\n"
+"documents that will be used outside of the web browsing\n"
+"context, like for example when inserting URLs pointing to Trac\n"
+"resources in notification e-mails."
+msgstr ""
+
+msgid ""
+"Optionally use `[trac] base_url` for redirects.\n"
+"\n"
+"In some configurations, usually involving running Trac behind\n"
+"a HTTP proxy, Trac can't automatically reconstruct the URL\n"
+"that is used to access it. You may need to use this option to\n"
+"force Trac to use the `base_url` setting also for\n"
+"redirects. This introduces the obvious limitation that this\n"
+"environment will only be usable when accessible from that URL,\n"
+"as redirects are frequently used. ''(since 0.10.5)''"
+msgstr ""
+
+msgid ""
+"Restrict cookies to HTTPS connections.\n"
+"\n"
+"When true, set the `secure` flag on all cookies so that they\n"
+"are only sent to the server on HTTPS connections. Use this if\n"
+"your Trac instance is only accessible through HTTPS. (''since\n"
+"0.11.2'')"
+msgstr ""
+
+msgid "Name of the project."
+msgstr ""
+
+msgid "Short description of the project."
+msgstr ""
+
+msgid ""
+"URL of the main project web site, usually the website in\n"
+"which the `base_url` resides. This is used in notification\n"
+"e-mails."
+msgstr ""
+
+msgid "E-Mail address of the project's administrator."
+msgstr ""
+
+msgid ""
+"Base URL of a Trac instance where errors in this Trac\n"
+"should be reported.\n"
+"\n"
+"This can be an absolute or relative URL, or '.' to reference\n"
+"this Trac instance. An empty value will disable the reporting\n"
+"buttons.  (''since 0.11.3'')"
+msgstr ""
+
+msgid "Page footer text (right-aligned)."
+msgstr ""
+
+msgid "URL of the icon of the project."
+msgstr ""
+
+msgid ""
+"Logging facility to use.\n"
+"\n"
+"Should be one of (`none`, `file`, `stderr`, `syslog`, `winlog`)."
+msgstr ""
+
+msgid ""
+"If `log_type` is `file`, this should be a path to the\n"
+"log-file.  Relative paths are resolved relative to the `log`\n"
+"directory of the environment."
+msgstr ""
+
+msgid ""
+"Level of verbosity in log.\n"
+"\n"
+"Should be one of (`CRITICAL`, `ERROR`, `WARN`, `INFO`, `DEBUG`)."
+msgstr ""
+
+msgid ""
+"Custom logging format.\n"
+"\n"
+"If nothing is set, the following will be used:\n"
+"\n"
+"Trac[$(module)s] $(levelname)s: $(message)s\n"
+"\n"
+"In addition to regular key names supported by the Python\n"
+"logger library (see\n"
+"http://docs.python.org/library/logging.html), one could use:\n"
+"\n"
+"- $(path)s     the path for the current environment\n"
+"- $(basename)s the last path component of the current environment\n"
+"- $(project)s  the project name\n"
+"\n"
+"Note the usage of `$(...)s` instead of `%(...)s` as the latter form\n"
+"would be interpreted by the ConfigParser itself.\n"
+"\n"
+"Example:\n"
+"`($(thread)d) Trac[$(basename)s:$(module)s] $(levelname)s: $(message)s`\n"
+"\n"
+"''(since 0.10.5)''"
+msgstr ""
+
+msgid ""
+"Name of the component implementing `IEmailSender`.\n"
+"\n"
+"This component is used by the notification system to send emails.\n"
+"Trac currently provides `SmtpEmailSender` for connecting to an SMTP\n"
+"server, and `SendmailEmailSender` for running a `sendmail`-compatible\n"
+"executable. (''since 0.12'')"
+msgstr ""
+
+msgid "Enable email notification."
+msgstr ""
+
+msgid "Sender address to use in notification emails."
+msgstr ""
+
+msgid "Sender name to use in notification emails."
+msgstr ""
+
+msgid ""
+"Use the action author as the sender of notification emails.\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid "Reply-To address to use in notification emails."
+msgstr ""
+
+msgid ""
+"Email address(es) to always send notifications to,\n"
+"addresses can be seen by all recipients (Cc:)."
+msgstr ""
+
+msgid ""
+"Email address(es) to always send notifications to,\n"
+"addresses do not appear publicly (Bcc:). (''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Default host/domain to append to address that do not specify\n"
+"one."
+msgstr ""
+
+msgid ""
+"Comma-separated list of domains that should not be considered\n"
+"part of email addresses (for usernames with Kerberos domains)."
+msgstr ""
+
+msgid ""
+"Comma-separated list of domains that should be considered as\n"
+"valid for email addresses (such as localdomain)."
+msgstr ""
+
+msgid ""
+"Specifies the MIME encoding scheme for emails.\n"
+"\n"
+"Valid options are 'base64' for Base64 encoding, 'qp' for\n"
+"Quoted-Printable, and 'none' for no encoding, in which case mails will\n"
+"be sent as 7bit if the content is all ASCII, or 8bit otherwise.\n"
+"(''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Recipients can see email addresses of other CC'ed recipients.\n"
+"\n"
+"If this option is disabled (the default), recipients are put on BCC.\n"
+"(''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Permit email address without a host/domain (i.e. username only).\n"
+"\n"
+"The SMTP server should accept those addresses, and either append\n"
+"a FQDN or use local delivery. (''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Text to prepend to subject line of notification emails.\n"
+"\n"
+"If the setting is not defined, then the [$project_name] prefix.\n"
+"If no prefix is desired, then specifying an empty option\n"
+"will disable it. (''since 0.10.1'')"
+msgstr ""
+
+msgid "SMTP server hostname to use for email notifications."
+msgstr ""
+
+msgid "SMTP server port to use for email notification."
+msgstr ""
+
+msgid "Username for SMTP server. (''since 0.9'')"
+msgstr ""
+
+msgid "Password for SMTP server. (''since 0.9'')"
+msgstr ""
+
+msgid "Use SSL/TLS to send notifications over SMTP. (''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Path to the sendmail executable.\n"
+"\n"
+"The sendmail program must accept the `-i` and `-f` options.\n"
+" (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Name of the component implementing `IPermissionStore`, which is used\n"
+"for managing user and group permissions."
+msgstr ""
+
+msgid ""
+"List of components implementing `IPermissionPolicy`, in the order in\n"
+"which they will be applied. These components manage fine-grained access\n"
+"control to Trac resources.\n"
+"Defaults to the DefaultPermissionPolicy (pre-0.11 behavior) and\n"
+"LegacyAttachmentPolicy (map ATTACHMENT_* permissions to realm specific\n"
+"ones)"
+msgstr ""
+
+msgid ""
+"Database connection\n"
+"[wiki:TracEnvironment#DatabaseConnectionStrings string] for this\n"
+"project"
+msgstr ""
+
+msgid "Database backup location"
+msgstr ""
+
+msgid ""
+"Timeout value for database connection, in seconds.\n"
+"Use '0' to specify ''no timeout''. ''(Since 0.11)''"
+msgstr ""
+
+msgid ""
+"Show the SQL queries in the Trac log, at DEBUG level.\n"
+"''(Since 0.11.5)''"
+msgstr ""
+
+msgid "Location of mysqldump for MySQL database backups"
+msgstr ""
+
+msgid "Location of pg_dump for Postgres database backups"
+msgstr ""
+
+msgid ""
+"Paths to sqlite extensions, relative to Trac environment's\n"
+"directory or absolute. (''since 0.12'')"
+msgstr ""
+
+msgid "Charset to be used when in doubt."
+msgstr ""
+
+msgid "Displayed tab width in file preview. (''since 0.9'')"
+msgstr ""
+
+msgid "Maximum file size for HTML preview. (''since 0.9'')"
+msgstr ""
+
+msgid ""
+"List of additional MIME types and keyword mappings.\n"
+"Mappings are comma-separated, and for each MIME type,\n"
+"there's a colon (\":\") separated list of associated keywords\n"
+"or file extensions. (''since 0.10'')"
+msgstr ""
+
+msgid ""
+"List of additional MIME types associated to filename patterns.\n"
+"Mappings are comma-separated, and each mapping consists of a MIME type\n"
+"and a Python regexp used for matching filenames, separated by a colon\n"
+"(\":\"). (''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Comma-separated list of MIME types that should be treated as\n"
+"binary data. (''since 0.11.5'')"
+msgstr ""
+
+msgid "The default style to use for Pygments syntax highlighting."
+msgstr ""
+
+msgid ""
+"List of additional MIME types known by Pygments.\n"
+"\n"
+"For each, a tuple `mimetype:mode:quality` has to be\n"
+"specified, where `mimetype` is the MIME type,\n"
+"`mode` is the corresponding Pygments mode to be used\n"
+"for the conversion and `quality` is the quality ratio\n"
+"associated to this conversion. That can also be used\n"
+"to override the default quality ratio used by the\n"
+"Pygments render."
+msgstr ""
+
+msgid "Minimum length of query string allowed when performing a search."
+msgstr ""
+
+msgid ""
+"Specifies which search filters should be disabled by\n"
+"default on the search page. This will also restrict the\n"
+"filters for the quick search function. The filter names\n"
+"defined by default components are: `wiki`, `ticket`,\n"
+"`milestone` and `changeset`.  For plugins, look for\n"
+"their implementation of the ISearchSource interface, in\n"
+"the `get_search_filters()` method, the first member of\n"
+"returned tuple. Once disabled, search filters can still\n"
+"be manually enabled by the user on the search page.\n"
+"(since 0.12)"
+msgstr ""
+
+msgid ""
+"In this section, you can define additional fields for tickets. See\n"
+"TracTicketsCustomFields for more details."
+msgstr ""
+
+msgid ""
+"Ordered list of workflow controllers to use for ticket actions\n"
+"(''since 0.11'')."
+msgstr ""
+
+msgid ""
+"Make the owner field of tickets use a drop-down menu.\n"
+"Be sure to understand the performance implications before activating\n"
+"this option. See\n"
+"[TracTickets#Assign-toasDrop-DownList Assign-to as Drop-Down List].\n"
+"\n"
+"Please note that e-mail addresses are '''not''' obfuscated in the\n"
+"resulting drop-down menu, so this option should not be used if\n"
+"e-mail addresses must remain protected.\n"
+"(''since 0.9'')"
+msgstr ""
+
+msgid "Default version for newly created tickets."
+msgstr ""
+
+msgid "Default type for newly created tickets (''since 0.9'')."
+msgstr ""
+
+msgid "Default priority for newly created tickets."
+msgstr ""
+
+msgid "Default milestone for newly created tickets."
+msgstr ""
+
+msgid "Default component for newly created tickets."
+msgstr ""
+
+msgid "Default severity for newly created tickets."
+msgstr ""
+
+msgid "Default summary (title) for newly created tickets."
+msgstr ""
+
+msgid "Default description for newly created tickets."
+msgstr ""
+
+msgid "Default keywords for newly created tickets."
+msgstr ""
+
+msgid "Default owner for newly created tickets."
+msgstr ""
+
+msgid "Default cc: list for newly created tickets."
+msgstr ""
+
+msgid ""
+"Default resolution for resolving (closing) tickets\n"
+"(''since 0.11'')."
+msgstr ""
+
+msgid ""
+"The workflow for tickets is controlled by plugins. By default,\n"
+"there's only a `ConfigurableTicketWorkflow` component in charge.\n"
+"That component allows the workflow to be configured via this section\n"
+"in the `trac.ini` file. See TracWorkflow for more details.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid "Always send notifications to the ticket owner (''since 0.9'')."
+msgstr ""
+
+msgid ""
+"Always send notifications to any address in the ''reporter''\n"
+"field."
+msgstr ""
+
+msgid ""
+"Always send notifications to the person who causes the ticket\n"
+"property change and to any previous updater of that ticket."
+msgstr ""
+
+msgid ""
+"A Genshi text template snippet used to get the notification subject.\n"
+"\n"
+"By default, the subject template is `$prefix #$ticket.id: $summary`.\n"
+"`$prefix` being the value of the `smtp_subject_prefix` option.\n"
+"''(since 0.11)''"
+msgstr ""
+
+msgid ""
+"Like ticket_subject_template but for batch modifications.\n"
+"\n"
+"By default, the template is `$prefix Batch modify: $tickets_descr`.\n"
+"''(since 1.0)''"
+msgstr ""
+
+msgid ""
+"Which width of ambiguous characters (e.g. 'single' or\n"
+"'double') should be used in the table of notification mail.\n"
+"\n"
+"If 'single', the same width as characters in US-ASCII. This is\n"
+"expected by most users. If 'double', twice the width of\n"
+"US-ASCII characters.  This is expected by CJK users. ''(since\n"
+"0.12.2)''"
+msgstr ""
+
+msgid ""
+"The default query for authenticated users. The query is either\n"
+"in [TracQuery#QueryLanguage query language] syntax, or a URL query\n"
+"string starting with `?` as used in `query:`\n"
+"[TracQuery#UsingTracLinks Trac links].\n"
+"(''since 0.11.2'')"
+msgstr ""
+
+msgid ""
+"The default query for anonymous users. The query is either\n"
+"in [TracQuery#QueryLanguage query language] syntax, or a URL query\n"
+"string starting with `?` as used in `query:`\n"
+"[TracQuery#UsingTracLinks Trac links].\n"
+"(''since 0.11.2'')"
+msgstr ""
+
+msgid ""
+"Number of tickets displayed per page in ticket queries,\n"
+"by default (''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Number of tickets displayed per page in ticket reports,\n"
+"by default (''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Number of tickets displayed in the rss feeds for reports\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"As the workflow for tickets is now configurable, there can\n"
+"be many ticket states, and simply displaying closed tickets\n"
+"vs. all the others is maybe not appropriate in all cases. This\n"
+"section enables one to easily create ''groups'' of states that\n"
+"will be shown in different colors in the milestone progress\n"
+"bar.\n"
+"\n"
+"Note that the groups can only be based on the ticket\n"
+"//status//, nothing else. In particular, it's not possible to\n"
+"distinguish between different closed tickets based on the\n"
+"//resolution//.\n"
+"\n"
+"Example configuration with three groups, //closed//, //new//\n"
+"and //active// (the default only has closed and active):\n"
+"{{{\n"
+"# the 'closed' group correspond to the 'closed' tickets\n"
+"closed = closed\n"
+"\n"
+"# .order: sequence number in the progress bar\n"
+"closed.order = 0\n"
+"\n"
+"# .query_args: optional parameters for the corresponding\n"
+"#              query.  In this example, the changes from the\n"
+"#              default are two additional columns ('created' and\n"
+"#              'modified'), and sorting is done on 'created'.\n"
+"closed.query_args = "
+"group=resolution,order=time,col=id,col=summary,col=owner,col=type,col=priority,col=component,col=severity,col=time,col=changetime\n"
+"\n"
+"# .overall_completion: indicates groups that count for overall\n"
+"#                      completion percentage\n"
+"closed.overall_completion = true\n"
+"\n"
+"new = new\n"
+"new.order = 1\n"
+"new.css_class = new\n"
+"new.label = new\n"
+"\n"
+"# Note: one catch-all group for other statuses is allowed\n"
+"active = *\n"
+"active.order = 2\n"
+"\n"
+"# .css_class: CSS class for this interval\n"
+"active.css_class = open\n"
+"\n"
+"# .label: displayed label for this group\n"
+"active.label = in progress\n"
+"}}}\n"
+"\n"
+"The definition consists in a comma-separated list of accepted\n"
+"status.  Also, '*' means any status and could be used to\n"
+"associate all remaining states to one catch-all group.\n"
+"\n"
+"The CSS class can be one of: new (yellow), open (no color) or\n"
+"closed (green). Other styles can easily be added using custom\n"
+"CSS rule: `table.progress td.<class> { background: <color> }`\n"
+"to a [TracInterfaceCustomization#SiteAppearance site/style.css] file\n"
+"for example.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Name of the component implementing `ITicketGroupStatsProvider`,\n"
+"which is used to collect statistics on groups of tickets for display\n"
+"in the roadmap views."
+msgstr ""
+
+msgid ""
+"Name of the component implementing `ITicketGroupStatsProvider`,\n"
+"which is used to collect statistics on groups of tickets for display\n"
+"in the milestone views."
+msgstr ""
+
+msgid ""
+"Enable the display of all ticket changes in the timeline, not only\n"
+"open / close operations (''since 0.9'')."
+msgstr ""
+
+msgid ""
+"Enable the display of component of tickets in the timeline\n"
+"(''since 1.1.1'')."
+msgstr ""
+
+msgid ""
+"Don't accept tickets with a too big description.\n"
+"(''since 0.11'')."
+msgstr ""
+
+msgid ""
+"Don't accept tickets with a too big comment.\n"
+"(''since 0.11.2'')"
+msgstr ""
+
+msgid ""
+"Which formatter flavor (e.g. 'html' or 'oneliner') should be\n"
+"used when presenting the description for new tickets.\n"
+"If 'oneliner', the [timeline] abbreviated_messages option applies.\n"
+"(''since 0.11'')."
+msgstr ""
+
+msgid ""
+"Whether Wiki formatter should respect the new lines present\n"
+"in the Wiki text.\n"
+"If set to 'default', this is equivalent to 'yes' for new environments\n"
+"but keeps the old behavior for upgraded environments (i.e. 'no').\n"
+"(''since 0.11'')."
+msgstr ""
+
+msgid ""
+"The base query to be used when linkifying values of ticket\n"
+"fields. The query is a URL query\n"
+"string starting with `?` as used in `query:`\n"
+"[TracQuery#UsingTracLinks Trac links].\n"
+"(''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Default number of days displayed in the Timeline, in days.\n"
+"(''since 0.9.'')"
+msgstr ""
+
+msgid ""
+"Maximum number of days (-1 for unlimited) displayable in the\n"
+"Timeline. (''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Whether wiki-formatted event messages should be truncated or not.\n"
+"\n"
+"This only affects the default rendering, and can be overriden by\n"
+"specific event providers, see their own documentation.\n"
+"(''Since 0.11'')"
+msgstr ""
+
+msgid ""
+"Comma-separated list of allowed prefixes for repository\n"
+"directories when adding and editing repositories in the repository\n"
+"admin panel. If the list is empty, all repository directories are\n"
+"allowed. (''since 0.12.1'')"
+msgstr ""
+
+msgid ""
+"One of the alternatives for registering new repositories is to\n"
+"populate the `[repositories]` section of the `trac.ini`.\n"
+"\n"
+"This is especially suited for setting up convenience aliases,\n"
+"short-lived repositories, or during the initial phases of an\n"
+"installation.\n"
+"\n"
+"See [TracRepositoryAdmin#Intrac.ini TracRepositoryAdmin] for details\n"
+"about the format adopted for this section and the rest of that page for\n"
+"the other alternatives.\n"
+"\n"
+"(''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Default repository connector type. (''since 0.10'')\n"
+"\n"
+"This is also used as the default repository type for repositories\n"
+"defined in [[TracIni#repositories-section repositories]] or using the\n"
+"\"Repositories\" admin panel. (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Path to the default repository. This can also be a relative path\n"
+"(''since 0.11'').\n"
+"\n"
+"This option is deprecated, and repositories should be defined in the\n"
+"[TracIni#repositories-section repositories] section, or using the\n"
+"\"Repositories\" admin panel. (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"List of repositories that should be synchronized on every page\n"
+"request.\n"
+"\n"
+"Leave this option empty if you have set up post-commit hooks calling\n"
+"`trac-admin $ENV changeset added` on all your repositories\n"
+"(recommended). Otherwise, set it to a comma-separated list of\n"
+"repository names. Note that this will negatively affect performance,\n"
+"and will prevent changeset listeners from receiving events from the\n"
+"repositories specified here. The default is to synchronize the default\n"
+"repository, for backward compatibility. (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"The path to the Subversion\n"
+"[http://svnbook.red-bean.com/en/1.5/svn.serverconfig.pathbasedauthz.html "
+"authorization (authz) file].\n"
+"To enable authz permission checking, the `AuthzSourcePolicy` permission\n"
+"policy must be added to `[trac] permission_policies`."
+msgstr ""
+
+msgid ""
+"The module prefix used in the `authz_file` for the default\n"
+"repository. If left empty, the global section is used."
+msgstr ""
+
+msgid ""
+"Comma-separated list of version control properties to render\n"
+"as wiki content in the repository browser.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Comma-separated list of version control properties to render\n"
+"as oneliner wiki content in the repository browser.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"List of repository paths that can be downloaded.\n"
+"\n"
+"Leave this option empty if you want to disable all downloads, otherwise\n"
+"set it to a comma-separated list of authorized paths (those paths are\n"
+"glob patterns, i.e. \"*\" can be used as a wild card). In a\n"
+"multi-repository environment, the path must be qualified with the\n"
+"repository name if the path does not point to the default repository\n"
+"(e.g. /reponame/trunk). Note that a simple prefix matching is\n"
+"performed on the paths, so aliases won't get automatically resolved.\n"
+"(''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Enable colorization of the ''age'' column.\n"
+"\n"
+"This uses the same color scale as the source code annotation:\n"
+"blue is older, red is newer.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"(r,g,b) color triple to use for the color corresponding\n"
+"to the newest color, for the color scale used in ''blame'' or\n"
+"the browser ''age'' column if `color_scale` is enabled.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"(r,g,b) color triple to use for the color corresponding\n"
+"to the oldest color, for the color scale used in ''blame'' or\n"
+"the browser ''age'' column if `color_scale` is enabled.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"If set to a value between 0 and 1 (exclusive), this will be the\n"
+"point chosen to set the `intermediate_color` for interpolating\n"
+"the color value.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"(r,g,b) color triple to use for the color corresponding\n"
+"to the intermediate color, if two linear interpolations are used\n"
+"for the color scale (see `intermediate_point`).\n"
+"If not set, the intermediate color between `oldest_color` and\n"
+"`newest_color` will be used.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Whether raw files should be rendered in the browser, or only made\n"
+"downloadable.\n"
+"\n"
+"Pretty much any file may be interpreted as HTML by the browser,\n"
+"which allows a malicious user to create a file containing cross-site\n"
+"scripting attacks.\n"
+"\n"
+"For open repositories where anyone can check-in a file, it is\n"
+"recommended to leave this option disabled (which is the default)."
+msgstr ""
+
+msgid ""
+"Comma-separated list of version control properties to hide from\n"
+"the repository browser.\n"
+"(''since 0.9'')"
+msgstr ""
+
+msgid ""
+"Number of files to show (`-1` for unlimited, `0` to disable).\n"
+"\n"
+"This can also be `location`, for showing the common prefix for the\n"
+"changed files. (since 0.11)."
+msgstr ""
+
+msgid ""
+"Whether wiki-formatted changeset messages should be multiline or\n"
+"not.\n"
+"\n"
+"If this option is not specified or is false and `wiki_format_messages`\n"
+"is set to true, changeset messages will be single line only, losing\n"
+"some formatting (bullet points, etc)."
+msgstr ""
+
+msgid ""
+"Whether consecutive changesets from the same author having\n"
+"exactly the same message should be presented as one event.\n"
+"That event will link to the range of changesets in the log view.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Maximum number of modified files for which the changeset view will\n"
+"attempt to show the diffs inlined (''since 0.10'')."
+msgstr ""
+
+msgid ""
+"Maximum total size in bytes of the modified files (their old size\n"
+"plus their new size) for which the changeset view will attempt to show\n"
+"the diffs inlined (''since 0.10'')."
+msgstr ""
+
+msgid ""
+"Whether wiki formatting should be applied to changeset messages.\n"
+"\n"
+"If this option is disabled, changeset messages will be rendered as\n"
+"pre-formatted text."
+msgstr ""
+
+msgid ""
+"Default value for the limit argument in the TracRevisionLog.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Comma-separated list of colors to use for the TracRevisionLog\n"
+"graph display. (''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Whether the IP address of the user should be checked for\n"
+"authentication (''since 0.9'')."
+msgstr ""
+
+msgid ""
+"Whether login names should be converted to lower case\n"
+"(''since 0.9'')."
+msgstr ""
+
+msgid ""
+"Lifetime of the authentication cookie, in seconds.\n"
+"\n"
+"This value determines how long the browser will cache\n"
+"authentication information, and therefore, after how much\n"
+"inactivity a user will have to log in again. The default value\n"
+"of 0 makes the cookie expire at the end of the browsing\n"
+"session. (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Path for the authentication cookie. Set this to the common\n"
+"base path of several Trac instances if you want them to share\n"
+"the cookie.  (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Path to the //shared templates directory//.\n"
+"\n"
+"Templates in that directory are loaded in addition to those in the\n"
+"environments `templates` directory, but the latter take precedence.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Path to the //shared htdocs directory//.\n"
+"\n"
+"Static resources in that directory are mapped to /chrome/shared\n"
+"under the environment URL, in addition to common and site locations.\n"
+"\n"
+"This can be useful in site.html for common interface customization\n"
+"of multiple Trac environments.\n"
+"\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid "Automatically reload template files after modification."
+msgstr ""
+
+msgid ""
+"The maximum number of templates that the template loader will cache\n"
+"in memory. The default value is 128. You may want to choose a higher\n"
+"value if your site uses a larger number of templates, and you have\n"
+"enough memory to spare, or you can reduce it if you are short on\n"
+"memory."
+msgstr ""
+
+msgid ""
+"Base URL for serving the core static resources below\n"
+"`/chrome/common/`.\n"
+"\n"
+"It can be left empty, and Trac will simply serve those resources\n"
+"itself.\n"
+"\n"
+"Advanced users can use this together with\n"
+"[TracAdmin trac-admin ... deploy <deploydir>] to allow serving the\n"
+"static resources for Trac directly from the web server.\n"
+"Note however that this only applies to the `<deploydir>/htdocs/common`\n"
+"directory, the other deployed resources (i.e. those from plugins)\n"
+"will not be made available this way and additional rewrite\n"
+"rules will be needed in the web server."
+msgstr ""
+
+msgid ""
+"Location of the jQuery !JavaScript library (version 1.8.3).\n"
+"\n"
+"An empty value loads jQuery from the copy bundled with Trac.\n"
+"\n"
+"Alternatively, jQuery could be loaded from a CDN, for example:\n"
+"http://code.jquery.com/jquery-1.8.3.min.js,\n"
+"http://ajax.aspnetcdn.com/ajax/jQuery/jquery-1.8.3.min.js or\n"
+"https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js.\n"
+"\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Location of the jQuery UI !JavaScript library (version 1.9.2).\n"
+"\n"
+"An empty value loads jQuery UI from the copy bundled with Trac.\n"
+"\n"
+"Alternatively, jQuery UI could be loaded from a CDN, for example:\n"
+"https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.2/jquery-ui.min.js\n"
+"or\n"
+"http://ajax.aspnetcdn.com/ajax/jquery.ui/1.9.2/jquery-ui.min.js.\n"
+"\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Location of the theme to be used with the jQuery UI !JavaScript\n"
+"library (version 1.9.2).\n"
+"\n"
+"An empty value loads the custom Trac jQuery UI theme from the copy\n"
+"bundled with Trac.\n"
+"\n"
+"Alternatively, a jQuery UI theme could be loaded from a CDN, for\n"
+"example:\n"
+"https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.2/themes/start/jquery-ui.css\n"
+"or\n"
+"http://ajax.aspnetcdn.com/ajax/jquery.ui/1.9.2/themes/start/jquery-ui.css.\n"
+"\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Order of the items to display in the `metanav` navigation bar,\n"
+"listed by IDs. See also TracNavigation."
+msgstr ""
+
+msgid ""
+"Order of the items to display in the `mainnav` navigation bar,\n"
+"listed by IDs. See also TracNavigation."
+msgstr ""
+
+msgid "URL to link to, from the header logo."
+msgstr ""
+
+msgid ""
+"URL of the image to use as header logo.\n"
+"It can be absolute, server relative or relative.\n"
+"\n"
+"If relative, it is relative to one of the `/chrome` locations:\n"
+"`site/your-logo.png` if `your-logo.png` is located in the `htdocs`\n"
+"folder within your TracEnvironment;\n"
+"`common/your-logo.png` if `your-logo.png` is located in the\n"
+"folder mapped to the [#trac-section htdocs_location] URL.\n"
+"Only specifying `your-logo.png` is equivalent to the latter."
+msgstr ""
+
+msgid "Alternative text for the header logo."
+msgstr ""
+
+msgid "Width of the header logo image in pixels."
+msgstr ""
+
+msgid "Height of the header logo image in pixels."
+msgstr ""
+
+msgid ""
+"Show email addresses instead of usernames. If false, we obfuscate\n"
+"email addresses. (''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Never obfuscate `mailto:` links explicitly written in the wiki,\n"
+"even if `show_email_addresses` is false or the user has not the\n"
+"EMAIL_VIEW permission (''since 0.11.6'')."
+msgstr ""
+
+msgid ""
+"Show IP addresses for resource edits (e.g. wiki).\n"
+"(''since 0.11.3'')"
+msgstr ""
+
+msgid ""
+"Make `<textarea>` fields resizable. Requires !JavaScript.\n"
+"(''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Inactivity timeout in seconds after which the automatic wiki preview\n"
+"triggers an update. This option can contain floating-point values. The\n"
+"lower the setting, the more requests will be made to the server. Set\n"
+"this to 0 to disable automatic preview. The default is 2.0 seconds.\n"
+"(''since 0.12'')"
+msgstr ""
+
+msgid ""
+"The date information format. Valid options are 'relative' for\n"
+"displaying relative format and 'absolute' for displaying absolute\n"
+"format. (''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Ordered list of filters to apply to all requests\n"
+"(''since 0.10'')."
+msgstr ""
+
+msgid ""
+"Name of the component that handles requests to the base\n"
+"URL.\n"
+"\n"
+"Options include `TimelineModule`, `RoadmapModule`,\n"
+"`BrowserModule`, `QueryModule`, `ReportModule`, `TicketModule`\n"
+"and `WikiModule`. The default is `WikiModule`. (''since 0.9'')"
+msgstr ""
+
+msgid "The default timezone to use"
+msgstr ""
+
+msgid ""
+"The preferred language to use if no user preference has\n"
+"been set. (''since 0.12.1'')"
+msgstr ""
+
+msgid ""
+"The date format. Valid options are 'iso8601' for selecting\n"
+"ISO 8601 format, or leave it empty which means the default\n"
+"date format will be inferred from the browser's default\n"
+"language. (''since 1.0'')"
+msgstr ""
+
+msgid ""
+"When true, send a `X-Sendfile` header and no content when sending\n"
+"files from the filesystem, so that the web server handles the content.\n"
+"This requires a web server that knows how to handle such a header,\n"
+"like Apache with `mod_xsendfile` or lighttpd. (''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Enable/disable highlighting CamelCase links to missing pages\n"
+"(''since 0.9'')."
+msgstr ""
+
+msgid ""
+"Enable/disable splitting the WikiPageNames with space characters\n"
+"(''since 0.10'')."
+msgstr ""
+
+msgid ""
+"Enable/disable the use of unsafe HTML tags such as `<script>` or\n"
+"`<embed>` with the HTML [wiki:WikiProcessors WikiProcessor]\n"
+"(''since 0.10.4'').\n"
+"\n"
+"For public sites where anonymous users can edit the wiki it is\n"
+"recommended to leave this option disabled (which is the default)."
+msgstr ""
+
+msgid ""
+"List of URI schemes considered \"safe\", that will be rendered as\n"
+"external links even if `[wiki] render_unsafe_content` is `false`.\n"
+"(''since 0.11.8'')"
+msgstr ""
+
+msgid ""
+"This section configures InterTrac prefixes. Options in this section\n"
+"whose name contain a \".\" define aspects of the InterTrac prefix\n"
+"corresponding to the option name up to the \".\". Options whose name\n"
+"don't contain a \".\" define an alias.\n"
+"\n"
+"The `.url` is mandatory and is used for locating the other Trac.\n"
+"This can be a relative URL in case that Trac environment is located\n"
+"on the same server.\n"
+"\n"
+"The `.title` information is used for providing a useful tooltip when\n"
+"moving the cursor over an InterTrac link.\n"
+"\n"
+"The `.compat` option can be used to activate or disable a\n"
+"''compatibility'' mode:\n"
+" * If the targeted Trac is running a version below\n"
+"   [trac:milestone:0.10 0.10] ([trac:r3526 r3526] to be precise), then\n"
+"   it doesn't know how to dispatch an InterTrac link, and it's up to\n"
+"   the local Trac to prepare the correct link. Not all links will work\n"
+"   that way, but the most common do. This is called the compatibility\n"
+"   mode, and is `true` by default.\n"
+" * If you know that the remote Trac knows how to dispatch InterTrac\n"
+"   links, you can explicitly disable this compatibility mode and then\n"
+"   ''any'' TracLinks can become InterTrac links.\n"
+"\n"
+"Example configuration:\n"
+"{{{\n"
+"[intertrac]\n"
+"# -- Example of setting up an alias:\n"
+"t = trac\n"
+"\n"
+"# -- Link to an external Trac:\n"
+"trac.title = Edgewall's Trac for Trac\n"
+"trac.url = http://trac.edgewall.org\n"
+"}}}"
+msgstr ""
+
+msgid ""
+"Every option in the `[interwiki]` section defines one InterWiki\n"
+"prefix. The option name defines the prefix. The option value defines\n"
+"the URL, optionally followed by a description separated from the URL\n"
+"by whitespace. Parametric URLs are supported as well.\n"
+"\n"
+"'''Example:'''\n"
+"{{{\n"
+"[interwiki]\n"
+"MeatBall = http://www.usemod.com/cgi-bin/mb.pl?\n"
+"PEP = http://www.python.org/peps/pep-$1.html Python Enhancement Proposal "
+"$1\n"
+"tsvn = tsvn: Interact with TortoiseSvn\n"
+"}}}"
+msgstr ""
+
+msgid "Maximum allowed wiki page size in bytes. (''since 0.11.2'')"
+msgstr ""

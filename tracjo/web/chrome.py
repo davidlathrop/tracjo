@@ -751,6 +751,7 @@ class Chrome(Component, IPermissionRequestor, IWikiSyntaxProvider):
         if not language or language in ("en", "en-us"):
             return None
         locale = translation.to_locale(language)
+        locale = _JS_LOCALES.get(locale, locale)
         for candidate in (locale, locale.split("_")[0]):
             if _js_catalog_exists(candidate):
                 return candidate
@@ -1270,6 +1271,10 @@ class Chrome(Component, IPermissionRequestor, IWikiSyntaxProvider):
                 lambda: req.prefs.get("dateinfo", self.default_dateinfo_format)
             ),
         }
+
+
+#: Django locales whose JavaScript catalog has Trac's locale name.
+_JS_LOCALES = {"zh_Hans": "zh_CN", "zh_Hant": "zh_TW"}
 
 
 def _js_catalog_exists(locale):

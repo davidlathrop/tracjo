@@ -15,4 +15,9 @@ build/
 *.sqlite3
 *.log
 *.mo
+# Tracjo's compiled catalogs are committed, as Django commits its own: the
+# package and a checkout work without GNU gettext, and the wheel, which
+# leaves out ignored files, includes them. Regenerate them with
+# scripts/import_trac_catalogs.py or compilemessages.
+!/tracjo/locale/*/LC_MESSAGES/django.mo
 .DS_Store

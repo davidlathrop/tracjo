@@ -14,12 +14,12 @@ Message identifiers are Trac's own, so that its translations carry over.
 """
 
 import re
-from inspect import cleandoc
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy, gettext_noop
 
 from .html import tag
+from .text import cleandoc
 
 __all__ = [
     "N_",

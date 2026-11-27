@@ -1,0 +1,6961 @@
+# Spanish (Argentina) translations for Trac.
+# Copyright (C) 2008-2023 Edgewall Software
+# This file is distributed under the same license as the Trac project.
+# Ramiro Morales <cramm0@gmail.com>, 2010.
+#
+#
+# Converted for Tracjo from Trac's messages.po and tracini.po
+# by scripts/import_trac_catalogs.py.
+msgid ""
+msgstr ""
+"Project-Id-Version: Trac 0.12\n"
+"Report-Msgid-Bugs-To: trac-dev@googlegroups.com\n"
+"POT-Creation-Date: 2013-02-02 15:20+0100\n"
+"PO-Revision-Date: 2012-02-05 14:37-0300\n"
+"Last-Translator: Ramiro Morales <cramm0@gmail.com>\n"
+"Language-Team: es_AR <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 0.9.6dev-r0\n"
+"Language: es_AR\n"
+
+msgid ""
+"You appear to be using the PHP CGI binary. Trac requires the CLI version "
+"for syntax highlighting."
+msgstr ""
+"Parece que está usando la biblioteca PHP CGI. Trac necesita la versión CLI "
+"para el resaltado de sintaxis."
+
+#, python-format
+msgid "%(summary)s (cloned)"
+msgstr ""
+
+#, python-format
+msgid ""
+"Cloned from #%(id)s:\n"
+"----\n"
+"%(description)s"
+msgstr ""
+
+#, fuzzy
+msgid "Clone"
+msgstr "cerrado"
+
+msgid "Create a copy of this ticket"
+msgstr ""
+
+msgid ""
+"Insert a changeset message into the output.\n"
+"\n"
+"This macro must be called using wiki processor syntax as follows:\n"
+"{{{\n"
+"{{{\n"
+"#!CommitTicketReference repository=\"reponame\" revision=\"rev\"\n"
+"}}}\n"
+"}}}\n"
+"where the arguments are the following:\n"
+" - `repository`: the repository containing the changeset\n"
+" - `revision`: the revision of the desired changeset"
+msgstr ""
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Delete ticket"
+msgstr "Eliminar ticket"
+
+#, python-format
+msgid "Delete comment %(num)s"
+msgstr "Eliminar comentario %(num)s"
+
+#, python-format
+msgid "The ticket #%(id)s has been deleted."
+msgstr "Se ha eliminado el ticket #%(id)s."
+
+#, python-format
+msgid "The ticket comment %(num)s on ticket #%(id)s has been deleted."
+msgstr "Se ha eliminado el comentario %(num)s en el ticket #%(id)s."
+
+#, python-format
+msgid "Comment %(num)s not found"
+msgstr "No se encontró el comentario %(num)s"
+
+#, python-format
+msgid "Delete Ticket #%(id)s"
+msgstr "Eliminar ticket #%(id)s"
+
+#, python-format
+msgid "Delete comment %(num)s on Ticket #%(id)s"
+msgstr "Eliminar comentario %(num)s para el Ticket #%(id)s"
+
+#, python-format
+msgid "Delete [1:Ticket #%(id)s]"
+msgstr "Eliminar [1:Ticket #%(id)s]"
+
+msgid "Are you sure you want to delete this ticket?"
+msgstr "¿Está seguro/a de que quiere eliminar este ticket?"
+
+#, python-format
+msgid ""
+"(comments: %(comments)s,\n"
+"                 attachments: %(attachments)s)"
+msgstr ""
+"(comentarios: %(comments)s,\n"
+"                 archivos adjuntos: %(attachments)s)"
+
+msgid "This is an irreversible operation."
+msgstr "Esta operación es irreversible."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Are you sure you want to delete this ticket comment?"
+msgstr "¿Está seguro/a de que quiere eliminar este comentario sobre un ticket?"
+
+msgid "Delete comment"
+msgstr "Eliminar comentario"
+
+#, python-format
+msgid "Subversion >= 1.0 required, found %(version)s"
+msgstr "Se necesita Subversion >= 1.0, se encontró la versión %(version)s"
+
+#, python-format
+msgid "%(path)s does not appear to be a Subversion repository."
+msgstr "%(path)s no parece ser un repositorio Subversion."
+
+#, python-format
+msgid "Couldn't open Subversion repository %(path)s: %(svn_error)s"
+msgstr ""
+"No se ha podido abrir el repositorio Subversion %(path)s: %(svn_error)s"
+
+#, python-format
+msgid ""
+"Diff mismatch: Base is a %(oldnode)s (%(oldpath)s in revision %(oldrev)s) "
+"and Target is a %(newnode)s (%(newpath)s in revision %(newrev)s)."
+msgstr ""
+"Inconsistencia en Diff: Base es un %(oldnode)s (%(oldpath)s en revisión "
+"%(oldrev)s) and Objetivo es un %(newnode)s (%(newpath)s en revisión "
+"%(newrev)s)."
+
+#, python-format
+msgid "svn blame failed on %(path)s: %(error)s"
+msgstr "falló svn blame en %(path)s: %(error)s"
+
+msgid "No svn:externals configured in trac.ini"
+msgstr "No se han configurado svn:externals en trac.ini"
+
+msgid "blocked"
+msgstr "bloqueado"
+
+msgid "merged"
+msgstr "fusionado"
+
+msgid "non-inheritable"
+msgstr "non-inheritable"
+
+msgid "merged on the directory itself but not below"
+msgstr "fusionado en el diectorio pero no debajo del mismo"
+
+msgid "eligible"
+msgstr "candidato"
+
+msgid "(toggle deleted branches)"
+msgstr "(conmutar branches eliminados)"
+
+msgid "View merge source"
+msgstr "Ver fuente de fusion"
+
+msgid "No revisions"
+msgstr "Ninguna revisión"
+
+#, python-format
+msgid "%(title)s: %(revs)s"
+msgstr "%(title)s: %(revs)s"
+
+msgid "merged: "
+msgstr "fusionado: "
+
+msgid "blocked: "
+msgstr "bloqueado: "
+
+msgid "reverse-merged: "
+msgstr "reverse-merged: "
+
+msgid "un-blocked: "
+msgstr "desbloqueado: "
+
+msgid "marked as non-inheritable: "
+msgstr "marcado como non-inheritable"
+
+msgid "unmarked as non-inheritable: "
+msgstr "desmarcado como non-inheritable"
+
+msgid " (added)"
+msgstr " (agregado)"
+
+msgid "removed"
+msgstr "eliminado/a"
+
+msgid " (with no actual effect on merging)"
+msgstr " (sin efecto en la fusión)"
+
+#, python-format
+msgid "Property %(prop)s changed"
+msgstr "Propiedad %(prop)s modificada"
+
+msgid "About Trac"
+msgstr "Acerca de Trac"
+
+#, python-format
+msgid "Attachment '%(title)s' does not exist."
+msgstr "El archivo adjunto '%(title)s' no existe."
+
+msgid "Invalid Attachment"
+msgstr "Archivo adjunto inválido"
+
+msgid "Could not delete attachment"
+msgstr "No se pudo eliminar el archivo adjunto"
+
+#, python-format
+msgid "Cannot reparent attachment \"%(att)s\" as %(realm)s:%(id)s is invalid"
+msgstr ""
+"No se puede cambiar el padre del archivo adjunto \"%(att)s\" debido a que "
+"%(realm)s:%(id)s es inválido"
+
+#, python-format
+msgid ""
+"Cannot reparent attachment \"%(att)s\" as it already exists in "
+"%(realm)s:%(id)s"
+msgstr ""
+"No se puede cambiar el padre del archivo adjunto \"%(att)s\" debido a que "
+"el mismo ya existe en %(realm)s:%(id)s"
+
+#, python-format
+msgid "Could not reparent attachment %(name)s"
+msgstr "No ha sido posible cambiar el padre del archivo adjunto %(name)s"
+
+#, python-format
+msgid "Cannot create attachment \"%(att)s\" as %(realm)s:%(id)s is invalid"
+msgstr ""
+"No se puede crear el archivo adjunto \"%(att)s\" debido a que "
+"%(realm)s:%(id)s es inválido"
+
+#, python-format
+msgid "Attachment '%(filename)s' not found"
+msgstr "El archivo adjunto llamado '%(filename)s' no se encontró"
+
+msgid "Bad request"
+msgstr "Pedido http incorrecto"
+
+#, python-format
+msgid "Back to %(parent)s"
+msgstr "Volver a %(parent)s"
+
+#, python-format
+msgid "%(attachment)s attached to %(resource)s"
+msgstr "%(attachment)s adjuntado a %(resource)s"
+
+#, python-format
+msgid "Unparented attachment %(id)s"
+msgstr "Archivo adjunto sin padre %(id)s"
+
+#, python-format
+msgid "Attachment '%(id)s' in %(parent)s"
+msgstr "Archivo adjunto '%(id)s' en %(parent)s"
+
+#, python-format
+msgid "Attachments of %(parent)s"
+msgstr "Archivo adjunto de %(parent)s"
+
+#, python-format
+msgid "%(parent)s doesn't exist, can't create attachment"
+msgstr "No existe %(parent)s, no se puede crear adjunto"
+
+msgid "No file uploaded"
+msgstr "No se ha subido ningún archivo"
+
+msgid "Can't upload empty file"
+msgstr "No se puede subir un archivo vacío"
+
+#, fuzzy, python-format
+msgid "Maximum attachment size: %(num)s"
+msgstr "Tamaño máximo del archivo adjunto: %(num)s bytes"
+
+msgid "Upload failed"
+msgstr "Fallo al subir el archivo adjunto"
+
+#, python-format
+msgid "Attachment field %(field)s is invalid: %(message)s"
+msgstr "El campo %(field)s del archivo adjunto es inválido: %(message)s"
+
+#, python-format
+msgid "Invalid attachment: %(message)s"
+msgstr "Archivo adjunto inválido: %(message)s"
+
+#, fuzzy
+msgid "Note: File must be selected again."
+msgstr "No hay ningún hito seleccionado"
+
+#, python-format
+msgid ""
+"You don't have permission to replace the attachment %(name)s. You can only "
+"replace your own attachments. Replacing other's attachments requires "
+"ATTACHMENT_DELETE permission."
+msgstr ""
+"No posee los permisos necesarios para reemplazar el archivo adjunto "
+"%(name)s. Solo puede reemplazar sus propios archivos adjuntos. Para "
+"reemplazar archivos adjuntos de otros debe poseer el permiso "
+"ATTACHMENT_DELETE."
+
+#, python-format
+msgid "%(attachment)s (delete)"
+msgstr "%(attachment)s (eliminación)"
+
+#, fuzzy, python-format
+msgid "Maximum total attachment size: %(num)s"
+msgstr "Tamaño máximo del archivo adjunto: %(num)s bytes"
+
+#, fuzzy
+msgid "Download failed"
+msgstr "Fallo al subir el archivo adjunto"
+
+msgid "Plain Text"
+msgstr "Texto plano"
+
+msgid "Original Format"
+msgstr "Formato original"
+
+msgid "Download"
+msgstr "Descarga"
+
+#, python-format
+msgid "Invalid resource identifier '%(id)s'"
+msgstr "Identificador de recurso inválido '%(id)s'"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Author"
+msgstr "Autor"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "Description"
+msgstr "Descripción"
+
+#, python-format
+msgid "File '%(name)s' exists"
+msgstr "Ya existe archivo %(name)s"
+
+msgid "Configuration Error"
+msgstr "Error de configuración"
+
+#, python-format
+msgid "Error reading '%(file)s', make sure it is readable."
+msgstr ""
+"Error intentando leer '%(file)s', asegúrese de que es posible leer el mismo."
+
+#, python-format
+msgid "[%(section)s] %(entry)s: expected integer, got %(value)s"
+msgstr ""
+"[%(section)s] %(entry)s: se esperaba un número entero, se encontró %(value)s"
+
+#, python-format
+msgid "[%(section)s] %(entry)s: expected float, got %(value)s"
+msgstr ""
+"[%(section)s] %(entry)s: se esperaba un número de punto flotante, se "
+"encontró %(value)s"
+
+#, python-format
+msgid "[%(section)s] %(entry)s: expected one of (%(choices)s), got %(value)s"
+msgstr ""
+"[%(section)s] %(entry)s: se esperaba alguno/a de (%(choices)s), se encontró "
+"%(value)s"
+
+#, python-format
+msgid "Option '%(option)s' doesn't exist in section '%(section)s'"
+msgstr "No existe una opción '%(option)s' en la sección '%(section)s'"
+
+msgid "Trac Error"
+msgstr "Error de Trac"
+
+msgid ""
+"Visit the Trac open source project at<br /><a "
+"href=\"http://trac.edgewall.org/\">http://trac.edgewall.org/</a>"
+msgstr ""
+"Visite el sitio del proyecto de código abierto Trac en<br /><a "
+"href=\"http://trac.edgewall.org\">http://trac.edgewall.org</a>"
+
+msgid "Database newer than Trac version"
+msgstr "La base de datos es más nueva que la versión de Trac"
+
+#, python-format
+msgid "No upgrade module for version %(num)i (%(version)s.py)"
+msgstr ""
+"No hay un módulo de actualización para la versión %(num)i (%(version)s.py)"
+
+msgid ""
+"Missing environment variable \"TRAC_ENV\". Trac requires this variable to "
+"point to a valid Trac environment."
+msgstr ""
+"No se encuentra la variable de entorno \"TRAC_ENV\". Trac necesita que esta "
+"variable apunte a un entorno Trac válido."
+
+#, python-format
+msgid ""
+"The Trac Environment needs to be upgraded.\n"
+"\n"
+"Run \"trac-admin %(path)s upgrade\""
+msgstr ""
+"El entorno Trac necesita actualizarse.\n"
+"\n"
+"Corra \"trac-admin %(path)s upgrade\""
+
+msgid "Copying resources from:"
+msgstr "Copiando recursos desde:"
+
+msgid "Creating scripts."
+msgstr "Creando scripts"
+
+#, fuzzy, python-format
+msgid "Invalid argument '%(arg)s'"
+msgstr "Airgumentos inválidos"
+
+#, python-format
+msgid "hotcopy can't overwrite existing '%(dest)s'"
+msgstr "hotcopy no ha podido sobreescribir '%(dest)s' ya existente"
+
+#, python-format
+msgid "Hotcopying %(src)s to %(dst)s ..."
+msgstr "Copiando e caliente (hotcopying) %(src)s a %(dst)s ..."
+
+msgid "The following errors happened while copying the environment:"
+msgstr "Han ocurrido los siguientes errores mientras se copiaba el entorno:"
+
+msgid "Backing up database ..."
+msgstr ""
+
+msgid "Hotcopy done."
+msgstr "Copia en caliente (hotcopy) lista."
+
+msgid "Invalid arguments"
+msgstr "Airgumentos inválidos"
+
+msgid "Database is up to date, no upgrade necessary."
+msgstr "La base de datos está al día, no es necesario actualizarla."
+
+#, fuzzy
+msgid ""
+"The pre-upgrade backup failed.\n"
+"Use '--no-backup' to upgrade without doing a backup.\n"
+msgstr ""
+"Falló la copia de seguridad: '%(msg)s'.\n"
+"Utilice '--no-backup' para actualizar sin realizar una copia de seguridad."
+
+msgid "The upgrade failed. Please fix the issue and try again.\n"
+msgstr ""
+
+msgid ""
+"Warning: the wiki-macros directory in the environment is non-empty, but "
+"Trac\n"
+"doesn't load plugins from there anymore. Please remove it by hand."
+msgstr ""
+"Aviso: el directorio wiki-macros del entorno no está vacío, pero Trac\n"
+"ya no carga los plugins desde allí. Por favor, elimínelo a mano."
+
+#, python-format
+msgid ""
+"Error while removing wiki-macros: %(err)s\n"
+"Trac doesn't load plugins from wiki-macros anymore. Please remove it by "
+"hand."
+msgstr ""
+"Error eliminando wiki-macros: %(err)s\n"
+"Trac ya no carga los plugins desde wiki-macros. Por favor, elimínelo a mano."
+
+#, python-format
+msgid ""
+"Upgrade done.\n"
+"\n"
+"You may want to upgrade the Trac documentation now by running:\n"
+"\n"
+"  trac-admin %(path)s wiki upgrade"
+msgstr ""
+"Actualización realizada.\n"
+"\n"
+"Puede querer actualizar la documentación de Trac ahora ejecutando:\n"
+"\n"
+"  trac-admin %(path)s wiki upgrade"
+
+msgid "TLS enabled but server does not support TLS"
+msgstr "TLS está habilitado pero el servidor no soporta TLS"
+
+#, python-format
+msgid "Invalid email encoding setting: %(pref)s"
+msgstr "Configuración de codificación de email inválida: %(pref)s"
+
+msgid "Unable to send email due to identity crisis."
+msgstr "No se pudo enviar email debido a una crisis de identidad."
+
+#, python-format
+msgid "Neither %(from_)s nor %(reply_to)s are specified in the configuration."
+msgstr "Ni %(from_)s ni %(reply_to)s se han especificado en la configuración."
+
+msgid "SMTP Notification Error"
+msgstr "Error en notificación vía SMTP"
+
+msgid "Header length is too short"
+msgstr "El tamaño del encabezado es demasiado pequeño"
+
+#, fuzzy, python-format
+msgid ""
+"%(perm)s privileges are required to perform this operation on %(resource)s. "
+"You don't have the required permissions."
+msgstr ""
+"Hacen falta permisos de %(perm)s para realizar esta operación en "
+"%(resource)s"
+
+#, fuzzy, python-format
+msgid ""
+"%(perm)s privileges are required to perform this operation. You don't have "
+"the required permissions."
+msgstr ""
+
+msgid "Insufficient privileges to perform this operation."
+msgstr "No tiene permisos suficientes para realizar esta operación."
+
+#, python-format
+msgid "%(name)s is not a valid action."
+msgstr "%(name)s no es una acción válida."
+
+msgid "User"
+msgstr "usuario"
+
+msgid "Action"
+msgstr "Acción"
+
+msgid "Available actions:"
+msgstr "Accciones disponibles"
+
+msgid "All upper-cased tokens are reserved for permission names"
+msgstr ""
+"Todos los identificadores en mayúsculas están reservados para nombres de "
+"permisos."
+
+#, fuzzy, python-format
+msgid "The user %(user)s already has permission %(action)s."
+msgstr "Se le ha otorgado al sujeto %(user)s el permiso %(action)s."
+
+#, python-format
+msgid "Cannot remove permission %(action)s for user %(user)s."
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Cannot export to %(filename)s: %(error)s"
+msgstr "El reporte falló: %(error)s"
+
+#, python-format
+msgid "Invalid row %(line)d. Expected <user>, <action>, [action], [...]"
+msgstr ""
+
+#, fuzzy, python-format
+msgid ""
+"Invalid user %(user)s on line %(line)d: All upper-cased tokens are reserved "
+"for permission names."
+msgstr ""
+"Todos los identificadores en mayúsculas están reservados para nombres de "
+"permisos."
+
+#, python-format
+msgid "Cannot import from %(filename)s line %(line)d: %(error)s "
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Cannot import from %(filename)s: %(error)s"
+msgstr ""
+
+#, python-format
+msgid "%(name)s at version %(version)s"
+msgstr "%(name)s en la versión %(version)s"
+
+msgid "Command not found"
+msgstr "No se ha encontrado el comando"
+
+#, python-format
+msgid "Error: %(msg)s"
+msgstr "Error: %(msg)s"
+
+#, python-format
+msgid ""
+"Welcome to trac-admin %(version)s\n"
+"Interactive Trac administration console.\n"
+"Copyright (C) %(year)s Edgewall Software\n"
+"\n"
+"Type:  '?' or 'help' for help on commands.\n"
+"        "
+msgstr ""
+"Bienvenido a trac-admin %(version)s\n"
+"Consola interactive de administración de Trac.\n"
+"Copyright (c) %(year)s Edgewall Software\n"
+"\n"
+"Escriba:  '?' o 'help' para obtener ayuda sobre órdenes.\n"
+"        "
+
+#, python-format
+msgid "Failed to open environment: %(err)s"
+msgstr "Ha ocurrido un error al abrir el entorno %(err)s"
+
+#, python-format
+msgid "Completion error: %(err)s"
+msgstr "Completion error: %(err)s"
+
+#, fuzzy, python-format
+msgid ""
+"No documentation found for '%(cmd)s'. Use 'help' to see the list of "
+"commands."
+msgstr "No se encontró documentación aceca de '%(cmd)s'"
+
+msgid "Did you mean this?"
+msgid_plural "Did you mean one of these?"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "trac-admin - The Trac Administration Console %(version)s"
+msgstr "trac-admin - La consola de administración de Trac %(version)s"
+
+msgid ""
+"Usage: trac-admin </path/to/projenv> [command [subcommand] [option ...]]\n"
+msgstr ""
+"Uso: trac-admin </ruta/al/entorno/del/proyecto> [orden [suborden] [opción "
+"...]]\n"
+
+msgid "Invoking trac-admin without command starts interactive mode.\n"
+msgstr ""
+"Si invoca trac-admin sin una orden inicia el mismo en modo interactivo.\n"
+
+#, python-format
+msgid "Creating a new Trac environment at %(envname)s"
+msgstr "Creando un nuevo entorno Trac en %(envname)s"
+
+#, fuzzy
+msgid ""
+"\n"
+"Trac will first ask a few questions about your environment\n"
+"in order to initialize and prepare the project database.\n"
+"\n"
+" Please enter the name of your project.\n"
+" This name will be used in page titles and descriptions.\n"
+msgstr ""
+"\n"
+"Trac le solicitará primero unas respuestas sobre su entorno\n"
+"para inicializar y preparar la base de datos del proyecto.\n"
+"\n"
+" Por favor, introduzca el nombre de su proyecto.\n"
+" Este nombre será usado en los títulos y descripciones de las páginas.\n"
+
+#, python-format
+msgid "Project Name [%(default)s]> "
+msgstr "Nombre de Proyecto [%(default)s]> "
+
+#, fuzzy
+msgid ""
+"\n"
+" Please specify the connection string for the database to use.\n"
+" By default, a local SQLite database is created in the environment\n"
+" directory. It is also possible to use an already existing\n"
+" PostgreSQL database (check the Trac documentation for the exact\n"
+" connection string syntax).\n"
+msgstr ""
+" Por favor, especifique la cadena de conexión a la base de datos a usar.\n"
+" En forma predeterminada, se creará una base de datos SQLite local en el "
+"directorio\n"
+" del entorno. También es posible usar una base de datos PostgreSQL "
+"existente\n"
+" (lea la documentación de Trac para conocer la sintaxis exacta de\n"
+" la cadena de conexión).\n"
+
+#, python-format
+msgid "Database connection string [%(default)s]> "
+msgstr "Cadena de conexión a la base de datos [%(default)s]> "
+
+#, python-format
+msgid "Initenv for '%(env)s' failed."
+msgstr "Falló la inicialización del entorno '%(env)s'."
+
+msgid "Does an environment already exist?"
+msgstr "¿Es posible que ya exista un entorno?"
+
+msgid "Directory exists and is not empty."
+msgstr "El directorio existe y no está vacío."
+
+#, python-format
+msgid ""
+"Base directory '%(env)s' does not exist. Please create it manually and "
+"retry."
+msgstr ""
+"No existe el directorio base %(env)s. Por favor cree el mismo manualmente y "
+"vuelva a intentar."
+
+msgid "Creating and Initializing Project"
+msgstr "Creando e inicializando el proyecto"
+
+msgid "Failed to create environment."
+msgstr "Fallo al crear el entorno."
+
+msgid " Installing default wiki pages"
+msgstr " Instalando las páginas wiki predeterminadas"
+
+msgid " Indexing default repository"
+msgstr " Indexando el repositorio predeterminado"
+
+#, fuzzy
+msgid ""
+"\n"
+"---------------------------------------------------------------------\n"
+"Warning: couldn't index the default repository.\n"
+"\n"
+"This can happen for a variety of reasons: wrong repository type,\n"
+"no appropriate third party library for this repository type,\n"
+"no actual repository at the specified repository path...\n"
+"\n"
+"You can nevertheless start using your Trac environment, but\n"
+"you'll need to check again your trac.ini file and the [trac]\n"
+"repository_type and repository_path settings.\n"
+msgstr ""
+"\n"
+"---------------------------------------------------------------------\n"
+"Aviso: no se pudo indexar el repositorio por defecto.\n"
+"\n"
+"Esto puede ocurrir por varias razones: un tipo de repositorio equivocado, \n"
+"una librería de terceros inapropiada para el tipo de repositorio,\n"
+"no existencia de un repositorio real en la ruta especificada...\n"
+"\n"
+"Puede, sin embargo, intentar arrancar usando el entorno de Trac, pero \n"
+"necesitará verificar de nuevo su fichero trac.ini y los valores \n"
+"repository_type and repository_path en la sección [trac].\n"
+
+#, python-format
+msgid ""
+"\n"
+"---------------------------------------------------------------------\n"
+"Project environment for '%(project_name)s' created.\n"
+"\n"
+"You may now configure the environment by editing the file:\n"
+"\n"
+"  %(config_path)s\n"
+"\n"
+"If you'd like to take this new project environment for a test drive,\n"
+"try running the Trac standalone web server `tracd`:\n"
+"\n"
+"  tracd --port 8000 %(project_path)s\n"
+"\n"
+"Then point your browser to http://localhost:8000/%(project_dir)s.\n"
+"There you can also browse the documentation for your installed\n"
+"version of Trac, including information on further setup (such as\n"
+"deploying Trac to a real web server).\n"
+"\n"
+"The latest documentation can also always be found on the project\n"
+"website:\n"
+"\n"
+"  http://trac.edgewall.org/\n"
+"\n"
+"Congratulations!\n"
+msgstr ""
+"\n"
+"---------------------------------------------------------------------\n"
+"El entorno del proyecto para '%(project_name)s' se creó con éxito.\n"
+"\n"
+"Ahora puede configurar el entorno editando el archivo:\n"
+"\n"
+"  %(config_path)s\n"
+"\n"
+"Si desea hacer pruebas del entorno del proyecto,\n"
+"pruebe a ejecutar el servidor de web independiente de Trac, `tracd`:\n"
+"\n"
+"  tracd --port 8000 %(project_path)s\n"
+"\n"
+"Apunte su navegador a http://localhost:8000/%(project_dir)s.\n"
+"Allí también podrá hojear la documentación de su versión instalada\n"
+"de Trac, incluyendo información de instalación más amplia (como\n"
+"el despliegue de Trac en un servidor real).\n"
+"\n"
+"La documentación más actual también puede ser encontrada en el sitio\n"
+"web del proyecto:\n"
+"\n"
+"  http://trac.edgewall.org/\n"
+"\n"
+"¡Enhorabuena!\n"
+
+msgid ""
+"Display help for trac-admin commands.\n"
+"\n"
+"Examples:\n"
+"{{{\n"
+"[[TracAdminHelp]]               # all commands\n"
+"[[TracAdminHelp(wiki)]]         # all wiki commands\n"
+"[[TracAdminHelp(wiki export)]]  # the \"wiki export\" command\n"
+"[[TracAdminHelp(upgrade)]]      # the upgrade command\n"
+"}}}"
+msgstr ""
+
+#, python-format
+msgid "Non-ascii environment path '%(path)s' not supported."
+msgstr "No está soportada la ruta '%(path)s' con caracteres no ASCII."
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Administration"
+msgstr "Administración"
+
+msgid "No administration panels available"
+msgstr "No hay paneles de administración disponibles"
+
+msgid "Unknown administration panel"
+msgstr "Panel de administración desconocido"
+
+#, fuzzy
+msgid "Untitled"
+msgstr "Título"
+
+msgid "Your changes have been saved."
+msgstr "Los cambios que realizó han sido grabados."
+
+msgid ""
+"Error writing to trac.ini, make sure it is writable by the web server. Your "
+"changes have not been saved."
+msgstr ""
+"Ha ocurrido un error cuando se intentaba grabar cambios en trac.ini, "
+"asegúrese de que sea posible escribir en dicho archivo desde el servidor "
+"web. Los cambios que realizó no han sido grabados."
+
+msgid "General"
+msgstr "General"
+
+msgid "Basic Settings"
+msgstr "Configuraciones básicas"
+
+msgid "Logging"
+msgstr "Registros"
+
+msgid "None"
+msgstr "Ninguno"
+
+msgid "Console"
+msgstr "Consola"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "Syslog"
+msgstr "Syslog (Registros del sistema)"
+
+msgid "Windows event log"
+msgstr "Registro de eventos de Windows"
+
+#, python-format
+msgid "Unknown log type %(type)s"
+msgstr "Tipo de registro desconocido %(type)s"
+
+msgid "Invalid log type"
+msgstr "Tipo de registro inválido"
+
+#, python-format
+msgid "Unknown log level %(level)s"
+msgstr "Nivel de registro desconocido %(level)s"
+
+msgid "Invalid log level"
+msgstr "Nivel de registro inválido"
+
+msgid "You must specify a log file"
+msgstr "Debe especificar un archivo de registro"
+
+msgid "Missing field"
+msgstr "Campo faltante"
+
+msgid "Permissions"
+msgstr "Permisos"
+
+msgid "Unknown action"
+msgstr "Acción desconocida"
+
+#, python-format
+msgid "The subject %(subject)s has been granted the permission %(action)s."
+msgstr "Se le ha otorgado al sujeto %(subject)s el permiso %(action)s."
+
+#, python-format
+msgid "The permission %(action)s was already granted to %(subject)s."
+msgstr "Ya se otorgado previamente el permiso %(action)s a %(subject)s."
+
+#, python-format
+msgid "The subject %(subject)s has been added to the group %(group)s."
+msgstr "El asunto %(subject)s ha sido agregado al grupo %(group)s."
+
+#, python-format
+msgid "The subject %(subject)s was already added to the group %(group)s."
+msgstr "El asunto %(subject)s ha sido agregado al grupo %(group)s."
+
+msgid "The selected permissions have been revoked."
+msgstr "Los permisos seleccionados han sido revocados."
+
+msgid "Plugins"
+msgstr "Plugins"
+
+msgid "Uploaded file is not a Python source file or egg"
+msgstr "El archivo subido no es un archivo de código o egg Python"
+
+#, python-format
+msgid "Plugin %(name)s already installed"
+msgstr "El plugin %(name)s ya está instalado"
+
+msgid "The following component has been disabled:"
+msgid_plural "The following components have been disabled:"
+msgstr[0] "El siguiente component ha sido desactivado:"
+msgstr[1] "Los siguientes componentes han sido desactivados:"
+
+msgid "The following component has been enabled:"
+msgid_plural "The following components have been enabled:"
+msgstr[0] "El siguiente component ha sido activado:"
+msgstr[1] "Los siguientes componentes han sido activados:"
+
+msgid "Administration:"
+msgstr "Administración:"
+
+msgid "Basics"
+msgstr "Básicos"
+
+msgid "Project"
+msgstr "Proyecto"
+
+msgid "Name:"
+msgstr "Nombre:"
+
+msgid "URL:"
+msgstr "URL:"
+
+msgid "Description:"
+msgstr "Descripción:"
+
+#, fuzzy
+msgid "Default timezone:"
+msgstr "Zona horaria por defecto"
+
+#, fuzzy
+msgid "Server's local time zone"
+msgstr "Zona horaria por defecto"
+
+#, fuzzy
+msgid "Default language:"
+msgstr "idioma por omisión"
+
+msgid "Browser's language"
+msgstr ""
+
+msgid "Default date format:"
+msgstr ""
+
+msgid "ISO 8601 format"
+msgstr ""
+
+msgid "Apply changes"
+msgstr "Grabar cambios"
+
+msgid "Components"
+msgstr "Componentes"
+
+msgid "Manage Components"
+msgstr "Administrar componentes"
+
+msgid "Owner:"
+msgstr "Dueño:"
+
+msgid "Modify Component:"
+msgstr "Modificar componente:"
+
+msgid ""
+"Description (you may use\n"
+"                [1:WikiFormatting]\n"
+"                here):"
+msgstr ""
+"Descripción (puede utilizar \n"
+"                [1:WikiFormatting]):"
+
+msgid "Save"
+msgstr "Grabar"
+
+msgid "Add Component:"
+msgstr "Agregar componente:"
+
+msgid "Add"
+msgstr "Agregar"
+
+msgid "Owner"
+msgstr "Dueño"
+
+msgid "Default"
+msgstr "Por defecto"
+
+msgid "Remove selected items"
+msgstr "Eliminar items seleccionados"
+
+msgid ""
+"You can remove all items from this list to completely hide this\n"
+"              field from the user interface."
+msgstr ""
+"Puede eliminar todos los items de esta lista para esconder completamente "
+"este\n"
+"              campo de la interfaz de usuario."
+
+msgid ""
+"As long as you don't add any items to the list, this field\n"
+"            will remain completely hidden from the user interface."
+msgstr ""
+"Mientras no agregue items a esta lista, este campo\n"
+"            permanecerá completamente oculto en la interfaz de usuario."
+
+#, python-format
+msgid "Manage %(label_plural)s"
+msgstr "Administrar %(label_plural)s"
+
+#, python-format
+msgid "Modify %(label_singular)s"
+msgstr "Modificar %(label_singular)s"
+
+#, python-format
+msgid "Add %(label_singular)s"
+msgstr "Agregar %(label_singular)s"
+
+msgid "Order"
+msgstr "Orden"
+
+#, fuzzy
+msgid ""
+"[1:Note:] The order of priorities determines the\n"
+"              coloring of entries in the ticket queries and reports."
+msgstr ""
+"[1:Note:] Los colores de los elementos en las consultas de tickets y\n"
+"              en los reportes dependen del orden de las prooridades."
+
+msgid "Configuration"
+msgstr "Configuración"
+
+msgid "Type:"
+msgstr "Tipo:"
+
+msgid "Log level:"
+msgstr "Nivel de registro:"
+
+msgid "Log file:"
+msgstr "Archivo de registro:"
+
+#, python-format
+msgid ""
+"If you specify a relative path, the log file will be stored inside the\n"
+"            [1:log] directory of the project environment ([2:%(dir)s])."
+msgstr ""
+"Si especifica una ruta relativa, el archivo de registro será grabado\n"
+"dentro del directorio [1:log] del entorno de proyecto ([2:%(dir)s])."
+
+msgid "Milestones"
+msgstr "Hitos"
+
+msgid "Manage Milestones"
+msgstr "Administrar Hitos"
+
+msgid "Modify Milestone:"
+msgstr "Modificar Hito:"
+
+msgid "Due:"
+msgstr "Fecha límite:"
+
+#, python-format
+msgid "Format: %(datehint)s"
+msgstr "Formato: %(datehint)s"
+
+msgid "Completed:"
+msgstr "Completado:"
+
+msgid "Description (you may use [1:WikiFormatting] here):"
+msgstr "Descripción (puede utilizar [1:WikiFormatting]):"
+
+msgid "Add Milestone:"
+msgstr "Agregar Hito:"
+
+#, python-format
+msgid "Format: %(datetimehint)s"
+msgstr "Formato: %(datetimehint)s"
+
+msgid "Due"
+msgstr "Fecha límite"
+
+msgid "Completed"
+msgstr "Completado"
+
+msgid "Tickets"
+msgstr "Tickets"
+
+#, fuzzy
+msgid "Manage Permissions and Groups"
+msgstr "Administrar Permisos"
+
+msgid "Grant Permission:"
+msgstr "Otorgar Permiso:"
+
+msgid "Subject:"
+msgstr "Sujeto:"
+
+msgid "Action:"
+msgstr "Acción:"
+
+#, fuzzy
+msgid ""
+"Grant permission for an action to a subject, which can be either a user\n"
+"            or a group."
+msgstr ""
+"Otorgar permiso para una acción a un sujeto, que puede tratarse de un\n"
+"          usuario o un grupo."
+
+msgid "Add Subject to Group:"
+msgstr "Agregar Sujeto a Grupo:"
+
+msgid "Group:"
+msgstr "Grupo:"
+
+msgid "Add a user or group to an existing permission group."
+msgstr "Agregar usuario o grupo a un grupo de permisos existente."
+
+msgid "Subject"
+msgstr "Sujeto"
+
+msgid "Action is no longer defined"
+msgstr ""
+
+#, fuzzy
+msgid "No permissions"
+msgstr "Permisos"
+
+msgid "Group Membership"
+msgstr ""
+
+#, fuzzy
+msgid "Group"
+msgstr "Grupo:"
+
+msgid "No group memberships"
+msgstr ""
+
+msgid ""
+"Note that [1:Subject] or [2:Group] names can't be all upper-case,\n"
+"      as that is reserved for permission names."
+msgstr ""
+"Note que los nombres de [1:Sujeto] o [2:Grupo] no pueden estar\n"
+"      formados en su totalidad por mayúsculas porque los mismos       están "
+"reservados para los nombres de permisos."
+
+msgid "Manage Plugins"
+msgstr "Administrar Plugins"
+
+msgid "Install Plugin:"
+msgstr "Instalar Plugin:"
+
+msgid "File: [1:]"
+msgstr "Archivo: [1:]"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid ""
+"The web server does not have sufficient permissions to store files in\n"
+"            the environment plugins directory."
+msgstr ""
+"El servidor web no tiene permisos suficientes para grabar archivos en \n"
+"            el directorio de plugins del entorno."
+
+msgid "Upload a plugin packaged as Python egg."
+msgstr "Subir un plugin empaquetado como un egg Python."
+
+msgid "Author:"
+msgstr "Autor:"
+
+msgid "Home page:"
+msgstr "Página web:"
+
+msgid "License:"
+msgstr "Licencia:"
+
+msgid "Component"
+msgstr "Componente"
+
+msgid "Show all descriptions"
+msgstr "Mostrar todas las descripciones"
+
+msgid "Hide all descriptions"
+msgstr "Ocultar todas las descripciones"
+
+msgid "Enabled"
+msgstr "Habilitado"
+
+msgid "Versions"
+msgstr "Versiones"
+
+msgid "Manage Versions"
+msgstr "Administrar Versiones"
+
+msgid "Modify Version:"
+msgstr "Modificar Versión:"
+
+msgid "Date:"
+msgstr "Fecha:"
+
+msgid "Add Version:"
+msgstr "Agregar Versión:"
+
+msgid "Released:"
+msgstr "Publicado:"
+
+msgid "Released"
+msgstr "Publicado"
+
+#, python-format
+msgid "Unsupported database type \"%(scheme)s\""
+msgstr "Tipo de base de datos \"%(scheme)s\" no soportado"
+
+#, python-format
+msgid ""
+"Unknown scheme \"%(scheme)s\"; database connection string must start with "
+"{scheme}:/"
+msgstr ""
+"Esquema \"%(scheme)s\"desconocido; la cadena de conexión a base de datos "
+"debe comenzar con {scheme}:/"
+
+msgid "Cannot load Python bindings for MySQL"
+msgstr "No se ha podido encontrar el adaptador Python para MySQL"
+
+#, python-format
+msgid "Unable to run %(path)s: %(msg)s"
+msgstr "No se ha podido ejecutar %(path)s: %(msg)s"
+
+#, python-format
+msgid "mysqldump failed: %(msg)s"
+msgstr "Ha fallado mysqldump: %(msg)s"
+
+msgid "No destination file created"
+msgstr "No se ha creado el archivo destino"
+
+#, python-format
+msgid "Unable to get database connection within %(time)d seconds."
+msgstr ""
+"No ha sido posible establecer una conexión con la base de datos en %(time)d "
+"segundos."
+
+msgid "Cannot load Python bindings for PostgreSQL"
+msgstr "No se ha podido encontrar el adaptador Python para PostgreSQL"
+
+#, python-format
+msgid "pg_dump failed: %(msg)s"
+msgstr "Ha fallado pg_dump: %(msg)s"
+
+msgid "Cannot load Python bindings for SQLite"
+msgstr "No se ha podido encontrar el adaptador Python para SQLite"
+
+#, python-format
+msgid "Need at least PySqlite %(version)s or higher"
+msgstr "Es necesario poseer instalado PySqlite %(version)s o posterior"
+
+msgid "PySqlite 2.5.2 - 2.5.4 break Trac, please use 2.5.5 or higher"
+msgstr ""
+"Las versiones 2.5.2 - 2.5.4 de PySqlite no funcionan con Trac, por favor "
+"use 2.5.5 o superior"
+
+#, python-format
+msgid "Database already exists at %(path)s"
+msgstr "Ya existe una base de datos en %(path)s"
+
+#, python-format
+msgid "Database \"%(path)s\" not found."
+msgstr "No se ha encontrado la base de datos \"%(path)s\"."
+
+#, python-format
+msgid ""
+"The user %(user)s requires read _and_ write permissions to the database "
+"file %(path)s and the directory it is located in."
+msgstr ""
+"Es necesario que el usuario %(user)s posea derechos de lectura _y_ "
+"escritura sobre el archivo de base de datos %(path)s y sobre el directorio "
+"en el cual se encuentra el mismo."
+
+#, python-format
+msgid "No available MIME conversions from %(old)s to %(new)s"
+msgstr "No está disponible la conversión MIME de %(old)s a %(new)s"
+
+#, python-format
+msgid "HTML preview using %(renderer)s failed (%(err)s)"
+msgstr "Ha fallado la vista previa HTML usando %(renderer)s (%(err)s)"
+
+#, python-format
+msgid "Can't use %(annotator)s annotator: %(error)s"
+msgstr "No es posible usar el anotador (annotator) %(annotator)s: %(error)s"
+
+msgid "Line"
+msgstr "Línea"
+
+msgid "Line numbers"
+msgstr "Números de línea"
+
+#, python-format
+msgid "new file %(new)s"
+msgstr "nuevo archivo %(new)s"
+
+#, python-format
+msgid "deleted file %(deleted)s"
+msgstr "archivo eliminado %(deleted)s"
+
+msgid "this hunk was shorter than expected"
+msgstr "este fragmento del parche es mas corto de lo que se esperaba"
+
+msgid "Syntax Highlighting"
+msgstr "Coloreado de sintaxis"
+
+msgid "Your preferences have been saved."
+msgstr "Se han grabado sus preferencias."
+
+#, python-format
+msgid "%(link)s is not a valid TracLink"
+msgstr "%(link)s no es un TracLink válido"
+
+msgid "Preferences"
+msgstr "Preferencias"
+
+msgid "Unknown preference panel"
+msgstr "Panel de preferencias desconocido"
+
+msgid "Date & Time"
+msgstr "Fecha y Hora"
+
+msgid "Keyboard Shortcuts"
+msgstr "Atajos de teclado"
+
+msgid "User Interface"
+msgstr ""
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Advanced"
+msgstr "Avanzado"
+
+msgid "The session has been loaded."
+msgstr "No se ha cargado ninguna sesión."
+
+msgid "Preferences:"
+msgstr "Preferencias:"
+
+msgid ""
+"This page lets you customize your personal settings for this site.\n"
+"      These settings are stored on the server and are identified by a "
+"session\n"
+"      key stored in a browser cookie. That cookie allows your settings to "
+"be\n"
+"      restored on subsequent visits."
+msgstr ""
+"Esta página permite personalizar sus preferencias para este sitio.\n"
+"      Estas configuraciones son grabadas en el servidor y son identificadas "
+"por una clave\n"
+"      de sesión almacenada en una cookie del browser. Esta cookie  permite "
+"que sus preferencias sean \n"
+"      recordadas en visitas posteriores."
+
+msgid "Save changes"
+msgstr "Grabar cambios"
+
+msgid "Session key:"
+msgstr "Clave de sesión:"
+
+msgid "Change"
+msgstr "Cambiar"
+
+msgid ""
+"The session key is used to identify stored custom\n"
+"      settings and session data on the server. Although it is\n"
+"      automatically generated by default, you may change it to something\n"
+"      easier to remember at any time if you wish to load your settings\n"
+"      in a different web browser."
+msgstr ""
+"Esta clave de sesión es usada para identificar las configuraciones "
+"personalizadas\n"
+"       grabadas y los datos de sesión en el servidor. Aunque no es\n"
+"       automáticamente generada por omisión, puede ser cambiada a algo\n"
+"       más fácil de recordar cada vez que desee cargar sus\n"
+"       configuraciones en otro browser web."
+
+msgid "Restore session:"
+msgstr "Recuperar sesión:"
+
+msgid "Load"
+msgstr "Cargar"
+
+msgid ""
+"You may load a previously created session by entering the\n"
+"      corresponding session key below. This lets you share settings "
+"between\n"
+"      multiple computers and web browsers."
+msgstr ""
+"Puede cargar una sesión previamente creada introduciendo la\n"
+"      clave de sesión correspondiente abajo. Esto le deja compartir la "
+"configuración entre\n"
+"      multiple computadoras y browsers web."
+
+msgid "Time zone:"
+msgstr "Zona horaria:"
+
+msgid "Default time zone"
+msgstr "Zona horaria por defecto"
+
+msgid ""
+"Configuring your time zone will result in all\n"
+"      dates and times displayed on this site to use your time zone\n"
+"      instead of that of the server."
+msgstr ""
+"Configurar su zona horaria hace que todas\n"
+"      las fechas y horas sean mostradas en este sitio usando su zona "
+"horaria\n"
+"      en vez de usar la del servidor."
+
+#, python-format
+msgid "Example: The current time is [1:%(time)s] (UTC)."
+msgstr "Ejemplo: La hora actual es [1:%(time)s] (UTC)."
+
+#, python-format
+msgid ""
+"In your time zone %(tz)s, this would be displayed as\n"
+"            [1:%(formatted)s]."
+msgstr ""
+"En su zona horaria %(tz)s eso se mostraría como\n"
+"            [1:%(formatted)s]."
+
+#, fuzzy, python-format
+msgid "In the default time zone, this would be displayed as [1:%(formatted)s]."
+msgstr ""
+"En la zona horaria por omisión eso se mostraría como\n"
+"            [1:%(formatted)s]."
+
+msgid ""
+"Note: Universal Co-ordinated Time (UTC) is also known as Greenwich Mean "
+"Time (GMT).[1:]\n"
+"        A positive offset is used to indicate a timezone at the east of "
+"Greenwich, i.e. ahead of Universal Time."
+msgstr ""
+"Nota: El Tiempo Coordinado Universal (UTC) recibe también el nombre de "
+"Greenwich Mean Time (GMT).[1:]\n"
+"        Se usa una diferencia positiva para indicar una zona horaria al "
+"Este de Greenwich, es decir, adelantada respecto del Horario Universal."
+
+#, fuzzy
+msgid "Date format:"
+msgstr "Información del sistema:"
+
+#, fuzzy
+msgid "Default date format"
+msgstr "Zona horaria por defecto"
+
+msgid "Your language setting"
+msgstr ""
+
+#, fuzzy
+msgid ""
+"Configuring your date format will result in formatting\n"
+"      and parsing datetime displayed on this site to use your date format\n"
+"      instead of that of the server."
+msgstr ""
+"Configurar su zona horaria hace que todas\n"
+"      las fechas y horas sean mostradas en este sitio usando su zona "
+"horaria\n"
+"      en vez de usar la del servidor."
+
+msgid "Date relative/absolute format:"
+msgstr ""
+
+#, fuzzy
+msgid "Default format"
+msgstr "(por omisión)"
+
+msgid "Relative format"
+msgstr ""
+
+#, fuzzy
+msgid "Absolute format"
+msgstr "Información del sistema"
+
+#, fuzzy
+msgid ""
+"Configuring your relative/absolute format will result in\n"
+"      formatting datetime displayed on this site to use your format instead "
+"of\n"
+"      that of the server."
+msgstr ""
+"Configurar su zona horaria hace que todas\n"
+"      las fechas y horas sean mostradas en este sitio usando su zona "
+"horaria\n"
+"      en vez de usar la del servidor."
+
+msgid "Full name:"
+msgstr "Nombre completo:"
+
+msgid "Email address:"
+msgstr "Dirección de correo electrónico:"
+
+msgid ""
+"This information is used to automatically populate some forms\n"
+"        on this site with your contact details."
+msgstr ""
+"Esta información se usa para llenar automáticamente algunos formularios\n"
+"        en este sitio con sus datos de contacto personales."
+
+msgid ""
+"This information is used to associate your login name with your\n"
+"        email address and full name, which is used for email\n"
+"        notification and RSS feeds, for example."
+msgstr ""
+"Esta información se usa para asociar su nombre de usuario con su\n"
+"         dirección de correo electrónico y nombre completo, que se usa para "
+"las notificaciones\n"
+"        por correo electrónico y para el envío de RSS, por ejemplo."
+
+msgid "Enable access keys"
+msgstr "Habilitar teclas de acceso"
+
+msgid ""
+"This site provides keyboard shortcuts for\n"
+"      faster access to certain functions of this site. As these shortcuts "
+"can\n"
+"      cause conflicts with shortcuts provided by the desktop system or\n"
+"      web browser, they are disabled by default. See\n"
+"      [1:TracAccessibility]\n"
+"      for more information on access keys."
+msgstr ""
+"Este sitio provee atajos de teclado para acceder\n"
+"      más rápidamente a algunas de sus funciones. Como estos atajos pueden\n"
+"      estar en conflicto con los atajos que provee su sistema de escritorio "
+"o\n"
+"      su browser web, están deshabilitados por omisión. Vea      "
+"[1:TracAccessibility]\n"
+"      para más información sobre atajos de teclado."
+
+msgid "Language:"
+msgstr "Idioma:"
+
+#, fuzzy
+msgid "Default language"
+msgstr "idioma por omisión"
+
+msgid ""
+"Configuring your language will result in all text\n"
+"      displayed on this site to use your language instead of that of the\n"
+"      server."
+msgstr ""
+"Configurar su idioma hará que todo el texto\n"
+"      mostrado en este sitio use el mismo en lugar de el del servidor."
+
+#, fuzzy
+msgid ""
+"The [1:Default language] option uses the browser's\n"
+"        language negotiation feature to select the appropriate language."
+msgstr ""
+"La opción [1:default language] usa la característica\n"
+"        de negociación de idioma del browser para seleccionar el idioma "
+"correcto."
+
+msgid ""
+"The Pygments syntax highlighter can be used with\n"
+"      different coloring styles."
+msgstr ""
+"El resaltador de sintaxis Pygments puede ser utilizado con\n"
+"      diferentes estilos de colores."
+
+msgid "Style:"
+msgstr "Estilo:"
+
+msgid "Preview:"
+msgstr "Vista previa:"
+
+msgid "Use only symbols for buttons."
+msgstr ""
+
+msgid ""
+"Display only the icon or symbol for\n"
+"      short inline buttons, and hide the text caption."
+msgstr ""
+
+msgid "Hide help links."
+msgstr ""
+
+msgid ""
+"Don't show the various help links.\n"
+"      This reduces the verbosity of the pages."
+msgstr ""
+
+msgid "Search"
+msgstr "Buscar"
+
+#, python-format
+msgid "Browse repository path %(path)s"
+msgstr "Navegar el repositorio en la ruta %(path)s"
+
+#, python-format
+msgid "Search query too short. Query must be at least %(num)s characters long."
+msgstr ""
+"La cadena de búsqueda es demasiado corta. La búsqueda debe ser de por lo "
+"menos %(num)s caracteres."
+
+msgid "Next Page"
+msgstr "Página siguiente"
+
+msgid "Previous Page"
+msgstr "Página Anterior"
+
+#, fuzzy
+msgid "Search Results"
+msgstr "Sin resultados"
+
+msgid "Results"
+msgstr "Resultados"
+
+#, python-format
+msgid "Quickjump to %(name)s"
+msgstr "Acceso rápido a %(name)s"
+
+#, python-format
+msgid "By %(author)s"
+msgstr "Por %(author)s"
+
+msgid "No matches found."
+msgstr "No se encontraron coincidencias."
+
+msgid ""
+"[1:Note:] See [2:TracSearch]\n"
+"        for help on searching."
+msgstr ""
+"[1:Nota:] Vea [2:TracSearch]\n"
+"        para obtener ayuda acerca de la característica de búsqueda."
+
+msgid "Trac: Integrated SCM & Project Management"
+msgstr "Trac: Administración integrada de proyectos y código fuente"
+
+msgid ""
+"Trac is a web-based software project management and bug/issue\n"
+"        tracking system emphasizing ease of use and low ceremony.\n"
+"        It provides an integrated Wiki, an interface to version control\n"
+"        systems, and a number of convenient ways to stay on top of events\n"
+"        and changes within a project."
+msgstr ""
+"Trac es un administrador web de proyectos de software y un sistema de\n"
+"        seguimiento de tickets con énfasis en la facilidad de uso y poca "
+"burocracia.\n"
+"        Provee un Wiki integrado, una interfaz a sistemas de control\n"
+"        de versiones, y varias maneras de mantenerse al día con los\n"
+"        eventos y cambios de los proyectos."
+
+msgid ""
+"Trac is distributed under the modified BSD License.[1:]\n"
+"        The complete text of the license can be found\n"
+"        [2:online]\n"
+"        as well as in the [3:COPYING] file included in the distribution."
+msgstr ""
+"Trac se distribuye bajo la licencia BSD modificada.[1:]\n"
+"        El texto completo de la licencia puede encontrarse\n"
+"        [2:online]\n"
+"        asi como en el archivo [3:COPYING] incluído en la distribución."
+
+msgid "python powered"
+msgstr "Hecho con Python"
+
+msgid ""
+"Please visit the Trac open source project:\n"
+"        [1:http://trac.edgewall.org/]"
+msgstr ""
+"Por favor visite el sitio del proyecto de código abierto Trac:\n"
+"        [1:http://trac.edgewall.org/]"
+
+#, python-format
+msgid "Copyright &copy; %(year)s %(edgewall)s"
+msgstr "Copyright &copy; %(year)s %(edgewall)s"
+
+msgid "System Information"
+msgstr "Información del sistema"
+
+#, fuzzy
+msgid "Package"
+msgstr "cambio"
+
+msgid "Version"
+msgstr "Versión"
+
+msgid "Installed Plugins"
+msgstr "Plugins instalados"
+
+#, fuzzy
+msgid "Location"
+msgstr "Ubicación:"
+
+msgid "N/A"
+msgstr "N/A"
+
+msgid "Section"
+msgstr "Sección"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "Attach file"
+msgstr "Adjuntar archivo"
+
+msgid "– Attachment"
+msgstr "– Archivo adjunto"
+
+msgid "– Attachments"
+msgstr "– Archivos adjuntos"
+
+#, python-format
+msgid "%(filename)s on %(parent)s – Attachment"
+msgstr "%(filename)s en %(parent)s – Adjunto"
+
+#, python-format
+msgid "Add Attachment to [1:%(parent)s]"
+msgstr "Agregar archivo adjunto a [1:%(parent)s]"
+
+#, python-format
+msgid "(size limit %(value)s)"
+msgstr "(límite de tamaño %(value)s)"
+
+msgid "Attachment Info"
+msgstr "Información del archivo adjunto"
+
+msgid "Your email or username:"
+msgstr "Su dirección de correo electrónico o nombre de usuario:"
+
+msgid "Description of the file (optional):"
+msgstr "Descripción del archivo (opcional):"
+
+msgid "Replace existing attachment of the same name"
+msgstr "Reemplazar el archivo adjunto existente con el mismo nombre"
+
+msgid "Add attachment"
+msgstr "Agregar archivo adjunto"
+
+msgid "Are you sure you want to delete this attachment?"
+msgstr "¿Está seguro/a de que quiere eliminar este archivo adjunto?"
+
+msgid "Delete attachment"
+msgstr "Eliminar archivo adjunto"
+
+msgid "Attach another file"
+msgstr "Adjuntar otro archivo"
+
+#, python-format
+msgid "%(size)s bytes"
+msgstr "%(size)s bytes"
+
+#, fuzzy, python-format
+msgid ""
+"File %(file)s,\n"
+"                [1:%(size)s]\n"
+"                (added by %(author)s, %(date)s)"
+msgstr ""
+"Archivo %(file)s,\n"
+"                [1:%(size)s]\n"
+"                (agregado por %(author)s, hace %(date)s)"
+
+#, python-format
+msgid ""
+"Property %(name)s\n"
+"                  changed from %(old)s to %(new)s"
+msgstr ""
+"Propiedad %(name)s\n"
+"                  cambiada de %(old)s a %(new)s"
+
+#, python-format
+msgid "Property %(name)s set to %(value)s"
+msgstr "Asignación de valor %(value)s a propiedad %(name)s"
+
+#, python-format
+msgid "Property %(name)s deleted"
+msgstr "Propiedad %(name)s eliminada"
+
+msgid "Differences"
+msgstr "Diferencias"
+
+msgid "View differences"
+msgstr "Ver diferencias"
+
+msgid "inline"
+msgstr "en la misma línea"
+
+msgid "side by side"
+msgstr "lado a lado"
+
+msgid ""
+"[1:[2:]\n"
+"             Show]\n"
+"      [3:[4:]\n"
+"             lines around each change]"
+msgstr ""
+"[1:[2:]\n"
+"             Mostrar]\n"
+"      [3:[4:]\n"
+"             líneas de contexto en cada cambio]"
+
+msgid "Show the changes in full context"
+msgstr "Mostrar los cambios con un contexto completo"
+
+msgid "Ignore:"
+msgstr "Ignorar:"
+
+msgid "Blank lines"
+msgstr "Líneas vacías"
+
+msgid "Case changes"
+msgstr "Cambios de mayúsculas"
+
+msgid "White space changes"
+msgstr "Cambios de espacios en blanco"
+
+msgid "Update"
+msgstr "Actualizar"
+
+#, python-format
+msgid ""
+"Changes between\n"
+"          [1:Version %(old)s] and\n"
+"          [2:Version %(new)s] of\n"
+"          [3:%(name)s]"
+msgstr ""
+"Cambios entre\n"
+"          [1:Versión %(old)s] y\n"
+"          [2:Versión %(new)s] de\n"
+"          [3:%(name)s]"
+
+#, python-format
+msgid ""
+"Changes between\n"
+"          [1:Initial Version] and\n"
+"          [2:Version %(new)s] of\n"
+"          [3:%(name)s]"
+msgstr ""
+"Cambios entre\n"
+"          [1:Versión inicial] y\n"
+"          [2:Versión %(new)s] de\n"
+"          [3:%(name)s]"
+
+#, python-format
+msgid ""
+"Changes from\n"
+"          [1:Version %(new)s] of\n"
+"          [2:%(name)s]"
+msgstr ""
+"Cambios en\n"
+"          [1:Versión %(new)s] de\n"
+"          [2:%(name)s]"
+
+msgid "Timestamp:"
+msgstr "Cuando:"
+
+msgid "(multiple changes)"
+msgstr "(múltiples cambios)"
+
+#, python-format
+msgid "%(date)s (%(duration)s ago)"
+msgstr "%(date)s (hace %(duration)s)"
+
+#, python-format
+msgid "(IP: %(ipnr)s)"
+msgstr "(IP: %(ipnr)s)"
+
+msgid "Comment:"
+msgstr "Comentario:"
+
+msgid "Legend:"
+msgstr "Leyenda:"
+
+msgid "Unmodified"
+msgstr "Sin modificaciones"
+
+msgid "Added"
+msgstr "Agregado"
+
+msgid "Removed"
+msgstr "Eliminado"
+
+msgid "Modified"
+msgstr "Modificado"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "Oops…"
+msgstr "Ups..."
+
+msgid "Trac detected an internal error:"
+msgstr "Trac detectó un error interno:"
+
+msgid ""
+"There was an internal error in Trac.\n"
+"                It is recommended that you notify your local\n"
+"                [1:\n"
+"                    Trac administrator] with the information needed to\n"
+"                reproduce the issue."
+msgstr ""
+"Ha ocurrido un error interno en Trac.\n"
+"                Se recomienda que notifique a su [1:administrador]\n"
+"                local de Trac y le provea la información necesaria para\n"
+"                reproducir la incidencia."
+
+#, python-format
+msgid "To that end, you could %(create)s a ticket."
+msgstr "Para eso, puede %(create)s un ticket."
+
+msgid "The action that triggered the error was:"
+msgstr "La acción que disparó este error fue:"
+
+msgid "This is probably a local installation issue."
+msgstr "Es probable que se trate de un problema de la instalación local."
+
+#, python-format
+msgid ""
+"You should %(create)s a ticket at the admin Trac to report\n"
+"                    the issue."
+msgstr ""
+"Debe %(create)s un ticket en el Trac admin para reportar\n"
+"                    el problema."
+
+msgid "Found a bug in Trac?"
+msgstr "¿Ha encontrado un bug en Trac?"
+
+msgid ""
+"If you think this should work and you can reproduce the problem,\n"
+"              you should consider creating a bug report."
+msgstr ""
+"Si piensa que esto debería funcionar y puede reproducir el problema,\n"
+"              debería considerar crear un reporte de bug."
+
+#, python-format
+msgid "Note that the %(name)s plugin seems to be involved."
+msgstr "Notar que parece estar relacionado con el plugin %(name)s."
+
+msgid "Note that the following plugins seem to be involved:"
+msgstr "Notar que parece estar relacionado con los siguientes plugins:"
+
+msgid "Please report this issue to the plugin maintainer."
+msgstr ""
+"Por favor reporte este problema al desarrollador que mantiene el plugin."
+
+msgid ""
+"Before you do that, though, please first try\n"
+"                [1:[2:searching]\n"
+"                for similar issues], as it is quite likely that this "
+"problem\n"
+"                has been reported before. For questions about installation\n"
+"                and configuration of Trac or its plugins, please try the\n"
+"                [3:mailing list]\n"
+"                instead of creating a ticket."
+msgstr ""
+"Sin embargo, antes de hacer eso, por favor\n"
+"                intente primero [1:[2:buscar]\n"
+"                errores similares] porque es muy probable que este\n"
+"                problema ya haya sido reportado. Para realizar preguntas\n"
+"                sobre la instalación y la configuración de Trac, por favor\n"
+"                intente en la [3:lista de correo] en vez de abrir un ticket."
+
+#, python-format
+msgid ""
+"Otherwise, please %(create)s a new bug report\n"
+"                describing the problem and explain how to reproduce it."
+msgstr ""
+"Caso contrario, por favor %(create)s un nuevo\n"
+"                reporte de bug describiendo el problema y explicando cómo "
+"reproducirlo."
+
+msgid "Python Traceback"
+msgstr "Traceback de Python"
+
+msgid "Most recent call last:"
+msgstr "Llamada más reciente al final:"
+
+#, python-format
+msgid ""
+"[1:File \"%(file)s\",\n"
+"                        line [2:%(line)s], in]\n"
+"                        [3:%(function)s]"
+msgstr ""
+"[1:Archivo \"%(file)s\",\n"
+"                        línea [2:%(line)s], en]\n"
+"                        [3:%(function)s]"
+
+msgid "Code fragment:"
+msgstr "Fragmento de código:"
+
+msgid "Local variables:"
+msgstr "Variables locales:"
+
+#, python-format
+msgid "File \"%(file)s\", line %(line)s, in %(function)s"
+msgstr "Archivo \"%(file)s\", línea %(line)s, en %(function)s"
+
+msgid "Switch to plain text view"
+msgstr "Conmutar a vista en formato texto"
+
+msgid "System Information:"
+msgstr "Información del sistema:"
+
+msgid "Enabled Plugins:"
+msgstr "Plugins activos"
+
+msgid "TracGuide"
+msgstr "Guía de Trac"
+
+msgid "— The Trac User and Administration Guide"
+msgstr "— La Guía de Trac para administradores y usuarios"
+
+#, python-format
+msgid "Change History for [1:%(name)s]"
+msgstr "Historial de cambios de [1:%(name)s]"
+
+msgid "View changes"
+msgstr "Ver cambios"
+
+msgid "Change history"
+msgstr "Historial de cambios"
+
+msgid "Comment"
+msgstr "Comentario"
+
+msgid "View this version"
+msgstr "Ver esta versión"
+
+#, python-format
+msgid "IP-Address: %(ipnr)s"
+msgstr "Dirección IP: %(ipnr)s"
+
+msgid "Available Projects"
+msgstr "Proyectos disponibles"
+
+#, python-format
+msgid "Search %(project)s"
+msgstr "Buscar %(project)s"
+
+msgid "Download in other formats:"
+msgstr "Descárguelo en otros formatos:"
+
+msgid "View attachment"
+msgstr "Ver archivo adjunto"
+
+#, fuzzy, python-format
+msgid ""
+"[1:%(file)s][2:​]\n"
+"       ([3:%(size)s]) -\n"
+"      added by [4:%(author)s] %(date)s."
+msgstr ""
+"[1:%(file)s][2:<200b>]\n"
+"       ([3:%(size)s]) -\n"
+"      agregado por [4:%(author)s] hace %(date)s."
+
+msgid "Attachments"
+msgstr "Archivos adjuntos"
+
+#, fuzzy
+msgid "Download all attachments as:"
+msgstr "Agregar archivo adjunto"
+
+msgid ".zip"
+msgstr ""
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "(The file is empty)"
+msgstr "(El archivo está vacío)"
+
+#, fuzzy, python-format
+msgid "[1:HTML preview not available], since the file size exceeds %(size)s."
+msgstr ""
+"[1:iVista previa HTML no disponible] debido a que el tamaño del archivo es "
+"mayor a %(size)s bytes."
+
+msgid ""
+"[1:HTML preview not available], since no preview renderer could handle it."
+msgstr ""
+"[1:Vista previa HTML no disponible] debido a que ningún previsualizador ha "
+"sido capaz de manejarlo."
+
+msgid "Try [1:downloading] the file instead."
+msgstr "Pruebe [1:descargando] el archivo."
+
+#, python-format
+msgid "%(count)s/%(total)s %(title)s"
+msgstr "%(count)s/%(total)s %(title)s"
+
+#, fuzzy, python-format
+msgid "Total number of %(unit)s: %(count)s"
+msgstr "Número de %(unit)s:"
+
+#, fuzzy, python-format
+msgid "%(title)s: %(count)s"
+msgstr "%(title)s: %(count)s"
+
+msgid "(none)"
+msgstr "(ninguno)"
+
+msgid "Search:"
+msgstr "Buscar:"
+
+msgid "Context Navigation"
+msgstr "Contexto de navegación"
+
+#, fuzzy
+msgid "Hide this warning"
+msgstr "Ver esta versión"
+
+#, fuzzy
+msgid "close"
+msgstr "cerrado"
+
+msgid "Warning:"
+msgstr "Advertencia:"
+
+#, fuzzy
+msgid "Hide this notice"
+msgstr "(este ticket)"
+
+#, python-format
+msgid ""
+"Powered by [1:[2:Trac %(version)s]][3:]\n"
+"        By [4:Edgewall Software]."
+msgstr ""
+"Powered by [1:[2:Trac %(version)s]][3:]\n"
+"        por [4:Edgewall Software]."
+
+msgid "(Undefined)"
+msgstr "(Indefinido)"
+
+msgid "Ticket System"
+msgstr "Sistema de Tickets"
+
+#, fuzzy, python-format
+msgid "The component \"%(name)s\" already exists."
+msgstr "El component %(name)s ya existe."
+
+#, python-format
+msgid "The component \"%(name)s\" has been added."
+msgstr "Se ha agregado el componente \"%(name)s\"."
+
+msgid "Invalid component name."
+msgstr "Nombre de componente inválido."
+
+#, python-format
+msgid "Component %(name)s already exists."
+msgstr "El component %(name)s ya existe."
+
+msgid "No component selected"
+msgstr "No hay ningún componente seleccionado"
+
+msgid "The selected components have been removed."
+msgstr "Se eliminaron los componenes seleccionados."
+
+msgid "Milestone"
+msgstr "Hito"
+
+msgid "Completion date may not be in the future"
+msgstr "La fecha de finalización no puede estar en el futuro"
+
+msgid "Invalid Completion Date"
+msgstr "Fecha de finalización inválida"
+
+#, fuzzy, python-format
+msgid "The milestone \"%(name)s\" already exists."
+msgstr "Ya existe el hito %(name)s."
+
+#, python-format
+msgid "The milestone \"%(name)s\" has been added."
+msgstr "Se ha agregado el hito \"%(name)s\"."
+
+msgid "Invalid milestone name."
+msgstr "Nombre de hito inválido."
+
+#, python-format
+msgid "Milestone %(name)s already exists."
+msgstr "Ya existe el hito %(name)s."
+
+msgid "No milestone selected"
+msgstr "No hay ningún hito seleccionado"
+
+msgid "The selected milestones have been removed."
+msgstr "Se han eliminado los hitos seleccionados."
+
+#, fuzzy, python-format
+msgid "The version \"%(name)s\" already exists."
+msgstr "La versión %(name)s ya existe."
+
+#, python-format
+msgid "The version \"%(name)s\" has been added."
+msgstr "Se ha agregado la versión \"%(name)s\"."
+
+msgid "Invalid version name."
+msgstr "Nombre de versión inválido."
+
+#, python-format
+msgid "Version %(name)s already exists."
+msgstr "La versión %(name)s ya existe."
+
+msgid "No version selected"
+msgstr "No hay ninguna versión seleccionada"
+
+msgid "The selected versions have been removed."
+msgstr "Se han eliminado las versiones seleccionadas."
+
+msgid "Time"
+msgstr "Hora"
+
+#, python-format
+msgid "%(type)s value \"%(name)s\" already exists"
+msgstr "el valor de %(type)s \"%(name)s\" ya existe"
+
+#, python-format
+msgid "The %(field)s value \"%(name)s\" has been added."
+msgstr "Se ha agregado el valor \"%(name)s\" para el %(field)s."
+
+#, python-format
+msgid "Invalid %(type)s value."
+msgstr "Valor inválido para %(type)s."
+
+#, python-format
+msgid "No %s selected"
+msgstr "No hay ningun/a %s seleccionado/a"
+
+#, python-format
+msgid "The selected %(field)s values have been removed."
+msgstr "Los valores de %(field)s han sido eliminados."
+
+msgid ""
+"Error writing to trac.ini, make sure it is writable by the web server. The "
+"default value has not been saved."
+msgstr ""
+"Ha ocurrido un error mientras se intentaba grabar cambios en el archivo "
+"trac.ini, asegúrese de que sea posible escribir en dicho archivo desde el "
+"servidor web. Los valores por omisión no han sido grabados."
+
+msgid "Order numbers must be unique"
+msgstr "Los números de orden deben ser únicos"
+
+msgid "Possible Values"
+msgstr "Valores posibles"
+
+#, python-format
+msgid "Invalid up/down value: %(value)s"
+msgstr "Valor arriba/abajo no válido: %(value)s"
+
+msgid "Priority"
+msgstr "Prioridad"
+
+msgid "Priorities"
+msgstr "Prioridades"
+
+msgid "Resolution"
+msgstr "Resolución"
+
+msgid "Resolutions"
+msgstr "Resoluciones"
+
+msgid "Severity"
+msgstr "Severidad"
+
+msgid "Severities"
+msgstr "Severidades"
+
+msgid "Ticket Type"
+msgstr "Tipo de ticket"
+
+msgid "Ticket Types"
+msgstr "Tipos de ticket"
+
+msgid "<number> must be a number"
+msgstr "<number> debe ser único"
+
+#, python-format
+msgid "Ticket #%(num)s and all associated data removed."
+msgstr ""
+"Se han eliminado el ticket #%(num)s y todos los datos asociados al mismo."
+
+msgid "Attachment"
+msgstr "Archivo adjunto"
+
+msgid "Summary"
+msgstr "Resumen"
+
+msgid "Reporter"
+msgstr "Reportado por"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Keywords"
+msgstr "Palabras clave"
+
+msgid "Cc"
+msgstr "Cc"
+
+msgid "Created"
+msgstr "Creado"
+
+#, fuzzy, python-format
+msgid "Tickets %(ranges)s"
+msgstr ""
+
+#, python-format
+msgid "Comment %(cnum)s for Ticket #%(id)s"
+msgstr "Comentario %(cnum)s para el Ticket #%(id)s"
+
+#, python-format
+msgid "Ticket #%(shortname)s"
+msgstr " Ticket #%(shortname)s"
+
+#, python-format
+msgid "The changes could not be saved: %(message)s"
+msgstr ""
+
+#, fuzzy
+msgid "add"
+msgstr "agregado"
+
+#, fuzzy
+msgid "remove"
+msgstr "eliminado/a"
+
+#, fuzzy
+msgid "add / remove"
+msgstr "eliminado/a"
+
+#, fuzzy
+msgid "set to"
+msgstr "activo"
+
+#, fuzzy, python-format
+msgid ""
+"The changes have been saved, but an error occurred while sending "
+"notifications: %(message)s"
+msgstr ""
+
+msgid "Current state no longer exists"
+msgstr "El estado actual no existe mas"
+
+msgid "The ticket will be disowned"
+msgstr "El ticket se quedará sin dueño"
+
+#, python-format
+msgid "to %(owner)s"
+msgstr "a %(owner)s"
+
+#, python-format
+msgid "The owner will be changed from %(current_owner)s"
+msgstr "El valor del campo dueño se cambiará desde el actual %(current_owner)s"
+
+#, python-format
+msgid "to %(owner)s "
+msgstr "a %(owner)s "
+
+#, python-format
+msgid "The owner will be changed from %(current_owner)s to %(selected_owner)s"
+msgstr "Se cambiará el dueño de %(current_owner)s a %(selected_owner)s"
+
+#, fuzzy, python-format
+msgid "The owner will be changed from %(current_owner)s to the selected user"
+msgstr ""
+
+#, python-format
+msgid "The owner will be changed from %(current_owner)s to %(authname)s"
+msgstr "Se cambiará el dueño de %(current_owner)s a %(authname)s"
+
+msgid ""
+"Your workflow attempts to set a resolution but none is defined "
+"(configuration issue, please contact your Trac admin)."
+msgstr ""
+"Su flujo de trabajo intenta establecer una resolución pero no se ha "
+"definido ninguna (se trata de un problema de configuración, por favor "
+"póngase en contacto con el administrador de Trac)."
+
+#, python-format
+msgid "as %(resolution)s"
+msgstr "como %(resolution)s"
+
+#, python-format
+msgid "The resolution will be set to %(name)s"
+msgstr "La resolución será %(name)s"
+
+msgid "The resolution will be set"
+msgstr "La resolución será establecida"
+
+msgid "The resolution will be deleted"
+msgstr "La resolución será eliminada"
+
+#, python-format
+msgid "as %(status)s "
+msgstr "como %(status)s "
+
+#, python-format
+msgid "Next status will be '%(name)s'"
+msgstr "El siguiente estado será '%(name)s'"
+
+msgid ""
+"Render a workflow graph.\n"
+"\n"
+"This macro accepts a TracWorkflow configuration and renders the states\n"
+"and transitions as a directed graph. If no parameters are given, the\n"
+"current ticket workflow is rendered. In WikiProcessors mode the `width`\n"
+"and `height` arguments can be specified.\n"
+"\n"
+"(Defaults: `width = 800` and `heigth = 600`)\n"
+"\n"
+"Examples:\n"
+"{{{\n"
+"    [[Workflow()]]\n"
+"\n"
+"    [[Workflow(go = here -> there; return = there -> here)]]\n"
+"\n"
+"    {{{\n"
+"    #!Workflow width=700 height=700\n"
+"    leave = * -> *\n"
+"    leave.operations = leave_status\n"
+"    leave.default = 1\n"
+"\n"
+"    accept = new,assigned,accepted,reopened -> accepted\n"
+"    accept.permissions = TICKET_MODIFY\n"
+"    accept.operations = set_owner_to_self\n"
+"\n"
+"    resolve = new,assigned,accepted,reopened -> closed\n"
+"    resolve.permissions = TICKET_MODIFY\n"
+"    resolve.operations = set_resolution\n"
+"\n"
+"    reassign = new,assigned,accepted,reopened -> assigned\n"
+"    reassign.permissions = TICKET_MODIFY\n"
+"    reassign.operations = set_owner\n"
+"\n"
+"    reopen = closed -> reopened\n"
+"    reopen.permissions = TICKET_CREATE\n"
+"    reopen.operations = del_resolution\n"
+"    }}}\n"
+"}}}"
+msgstr ""
+
+msgid "Enable JavaScript to display the workflow graph."
+msgstr ""
+
+#, python-format
+msgid "Ticket %(id)s does not exist."
+msgstr "El ticket %(id)s no existe."
+
+msgid "Invalid ticket number"
+msgstr "Número de ticket invalido"
+
+msgid "Multi-values fields not supported yet"
+msgstr "Todavía no se aceptan campos de tipo multi-valor"
+
+#, python-format
+msgid "%(type)s %(name)s does not exist."
+msgstr "No existe el elemento del tipo %(type)s con nombre %(name)s."
+
+#, python-format
+msgid "Invalid %(type)s name."
+msgstr "Nombre de %(type)s inválido."
+
+#, python-format
+msgid "Component %(name)s does not exist."
+msgstr "El component %(name)s no existe."
+
+#, python-format
+msgid "Milestone %(name)s does not exist."
+msgstr "No existe el hito %(name)s."
+
+msgid "Invalid milestone name"
+msgstr "Nombre de hito invalido"
+
+msgid "Open (by due date)"
+msgstr "Abierto (por plazo)"
+
+msgid "Open (no due date)"
+msgstr "Abierto (sin plazo)"
+
+msgid "Closed"
+msgstr "Cerrado"
+
+#, python-format
+msgid "Version %(name)s does not exist."
+msgstr "La versión %(name)s no existe."
+
+msgid "Invalid query constraint value"
+msgstr "Valor de condición de consulta inválido"
+
+#, python-format
+msgid "Query page %(page)s is invalid."
+msgstr "La página de consulta %(page)s es inválida"
+
+#, python-format
+msgid "Query max %(max)s is invalid."
+msgstr "Máximo de consulta %(max)s es inválido"
+
+msgid "Query filter requires field and constraints separated by a \"=\""
+msgstr ""
+"En necesario que el campo y la condición del filtro de consulta se "
+"encuentren separados por un \"=\""
+
+msgid "Query filter requires field name"
+msgstr "Es necesario un nombre de campo en el filtro de consulta"
+
+#, python-format
+msgid "Page %(page)s is beyond the number of pages in the query"
+msgstr ""
+"La página %(page)s se encuentra mas allá del nro. de páginas disponibles "
+"para la consulta"
+
+#, python-format
+msgid "Invalid ticket id list: %(value)s"
+msgstr "Lista de ids de ticket inválida: %(value)s"
+
+msgid "contains"
+msgstr "contiene"
+
+msgid "doesn't contain"
+msgstr "no contiene"
+
+msgid "begins with"
+msgstr "empieza con"
+
+msgid "ends with"
+msgstr "termina con"
+
+msgid "is"
+msgstr "es"
+
+msgid "is not"
+msgstr "no es"
+
+msgid "Ticket"
+msgstr "Ticket"
+
+#, python-format
+msgid "Page %(num)d"
+msgstr "Página %(num)d"
+
+msgid "RSS Feed"
+msgstr "Sindicación RSS"
+
+msgid "Comma-delimited Text"
+msgstr "Texto delimitado por comas"
+
+msgid "Tab-delimited Text"
+msgstr "Texto delimitado por tabulaciones"
+
+msgid "View Tickets"
+msgstr "Ver tickets"
+
+msgid "Custom Query"
+msgstr "Consulta personalizada"
+
+msgid "Available Reports"
+msgstr "Reportes disponibles"
+
+#, python-format
+msgid "[Error: %(error)s]"
+msgstr "[Error: %(error)s]"
+
+msgid ""
+"Wiki macro listing tickets that match certain criteria.\n"
+"\n"
+"This macro accepts a comma-separated list of keyed parameters,\n"
+"in the form \"key=value\".\n"
+"\n"
+"If the key is the name of a field, the value must use the syntax\n"
+"of a filter specifier as defined in TracQuery#QueryLanguage.\n"
+"Note that this is ''not'' the same as the simplified URL syntax\n"
+"used for `query:` links starting with a `?` character. Commas (`,`)\n"
+"can be included in field values by escaping them with a backslash (`\\`).\n"
+"\n"
+"Groups of field constraints to be OR-ed together can be separated by a\n"
+"litteral `or` argument.\n"
+"\n"
+"In addition to filters, several other named parameters can be used\n"
+"to control how the results are presented. All of them are optional.\n"
+"\n"
+"The `format` parameter determines how the list of tickets is\n"
+"presented:\n"
+" - '''list''' -- the default presentation is to list the ticket ID next\n"
+"   to the summary, with each ticket on a separate line.\n"
+" - '''compact''' -- the tickets are presented as a comma-separated\n"
+"   list of ticket IDs.\n"
+" - '''count''' -- only the count of matching tickets is displayed\n"
+" - '''rawcount''' -- only the count of matching tickets is displayed,\n"
+"   not even with a link to the corresponding query //(since 1.1.1)//\n"
+" - '''table'''  -- a view similar to the custom query view (but without\n"
+"   the controls)\n"
+" - '''progress''' -- a view similar to the milestone progress bars\n"
+"\n"
+"The `max` parameter can be used to limit the number of tickets shown\n"
+"(defaults to '''0''', i.e. no maximum).\n"
+"\n"
+"The `order` parameter sets the field used for ordering tickets\n"
+"(defaults to '''id''').\n"
+"\n"
+"The `desc` parameter indicates whether the order of the tickets\n"
+"should be reversed (defaults to '''false''').\n"
+"\n"
+"The `group` parameter sets the field used for grouping tickets\n"
+"(defaults to not being set).\n"
+"\n"
+"The `groupdesc` parameter indicates whether the natural display\n"
+"order of the groups should be reversed (defaults to '''false''').\n"
+"\n"
+"The `verbose` parameter can be set to a true value in order to\n"
+"get the description for the listed tickets. For '''table''' format only.\n"
+"''deprecated in favor of the `rows` parameter''\n"
+"\n"
+"The `rows` parameter can be used to specify which field(s) should\n"
+"be viewed as a row, e.g. `rows=description|summary`\n"
+"\n"
+"For compatibility with Trac 0.10, if there's a last positional parameter\n"
+"given to the macro, it will be used to specify the `format`.\n"
+"Also, using \"&\" as a field separator still works (except for `order`)\n"
+"but is deprecated."
+msgstr ""
+
+#, fuzzy, python-format
+msgid "%(num)s ticket matching %(criteria)s"
+msgid_plural "%(num)s tickets matching %(criteria)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "Ticket completion status for each %(group)s"
+msgstr ""
+
+msgid "No results"
+msgstr "Sin resultados"
+
+#, python-format
+msgid "%(groupvalue)s %(groupname)s tickets matching %(query)s"
+msgstr "%(groupvalue)s %(groupname)s tickets seleccionados por %(query)s"
+
+#, python-format
+msgid "%(groupvalue)s %(groupname)s tickets:"
+msgstr "%(groupvalue)s %(groupname)s tickets:"
+
+msgid "The report has been created."
+msgstr "Se ha creado el reporte."
+
+#, python-format
+msgid "The report {%(id)d} has been deleted."
+msgstr "Se ha eliminado el reporte {%(id)d}."
+
+#, python-format
+msgid "Delete Report {%(num)s} %(title)s"
+msgstr "Eliminar el reporte {%(num)s} %(title)s"
+
+#, python-format
+msgid "Report {%(num)s} does not exist."
+msgstr "El reporte {%(num)s} no existe."
+
+msgid "Invalid Report Number"
+msgstr "Número de reporte invalido"
+
+msgid "Create New Report"
+msgstr "Crear nuevo reporte"
+
+#, python-format
+msgid "Edit Report {%(num)d} %(title)s"
+msgstr "Modificar el reporte {%(num)d} %(title)s"
+
+#, python-format
+msgid "Report failed: %(error)s"
+msgstr "El reporte falló: %(error)s"
+
+#, python-format
+msgid "When specified, the report number should be \"%(num)s\"."
+msgstr "De ser especificado, el número de reporte debería ser \"%(num)s\"."
+
+#, fuzzy, python-format
+msgid "Report execution failed: %(error)s %(sql)s"
+msgstr "Falló la ejecución del reporte: %(error)s"
+
+msgid "SQL Query"
+msgstr "Consulta SQL"
+
+#, python-format
+msgid "The following arguments are missing: %(args)s"
+msgstr "Faltan los siguientes argumentos: %(args)s"
+
+#, python-format
+msgid "Report {%(num)s} has no SQL query."
+msgstr "El reporte {%(num)s} no tiene una consulta SQL."
+
+#, python-format
+msgid "Query parameter \"sort=%(sort_col)s\"  is invalid"
+msgstr "El parámetro \"sort=%(sort_col)s\" de la consulta es inválido"
+
+#, python-format
+msgid ""
+"Hint: if the report failed due to automatic modification of the ORDER BY "
+"clause or the addition of LIMIT/OFFSET, please look up %(sort_column)s and "
+"%(limit_offset)s in TracReports to see how to gain complete control over "
+"report rewriting."
+msgstr ""
+
+msgid "ticket status"
+msgstr "estado del ticket"
+
+msgid "tickets"
+msgstr "tickets"
+
+#, python-format
+msgid ""
+"'%(group1)s' and '%(group2)s' milestone groups both are declared to be "
+"\"catch-all\" groups. Please check your configuration."
+msgstr ""
+"Los grupos de hitos '%(group1)s' y '%(group2)s' han sido declarados como "
+"grupos \"catch-all\". Por favor revise su configuración."
+
+#, python-format
+msgid ""
+"'%(groupname)s' milestone group reused status '%(status)s' already taken by "
+"other groups. Please check your configuration."
+msgstr ""
+"el estado de reúso '%(status)s' del grupo de hitos '%(groupname)s' ya se "
+"encuentra ocupado por otros grupos. Por favor revise su configuración."
+
+msgid "Roadmap"
+msgstr "Hoja de ruta"
+
+msgid "iCalendar"
+msgstr "iCalendar"
+
+#, python-format
+msgid "Milestone %(name)s"
+msgstr "Hito %(name)s"
+
+#, python-format
+msgid "Ticket #%(num)s: %(summary)s"
+msgstr "Ticket #%(num)s: %(summary)s"
+
+msgid "Milestones reached"
+msgstr "Hitos completados"
+
+#, python-format
+msgid "Milestone %(name)s completed"
+msgstr "Hito %(name)s completado"
+
+#, python-format
+msgid "The milestone \"%(name)s\" has been deleted."
+msgstr "Se ha eliminado el hito \"%(name)s\"."
+
+#, python-format
+msgid "Milestone \"%(name)s\" already exists, please choose another name."
+msgstr "El hito \"%(name)s\" ya existe, por favor elija otro nombre."
+
+msgid "You must provide a name for the milestone."
+msgstr "Debe asignarle algún nombre al hito."
+
+#, fuzzy, python-format
+msgid "Milestone \"%(name)s\""
+msgstr "Hito %(name)s"
+
+#, fuzzy
+msgid "Previous Milestone"
+msgstr "Versión anterior"
+
+#, fuzzy
+msgid "Next Milestone"
+msgstr "Eliminar hito"
+
+msgid "Back to Roadmap"
+msgstr ""
+
+msgid "Invalid Ticket"
+msgstr "Ticket invalido"
+
+msgid "New Ticket"
+msgstr "Nuevo ticket"
+
+msgid "id can't be set for a new ticket request."
+msgstr "No se puede asignar un identificador al nuevo ticket."
+
+#, python-format
+msgid "%(title)s: %(message)s"
+msgstr "%(title)s: %(message)s"
+
+msgid "Tickets opened and closed"
+msgstr "Apertura y cierre de tickets"
+
+msgid "Ticket updates"
+msgstr "Novedades en tickets"
+
+#, python-format
+msgid "%(labels)s changed"
+msgid_plural "%(labels)s changed"
+msgstr[0] "%(labels)s cambiado"
+msgstr[1] "%(labels)s cambiados"
+
+#, fuzzy, python-format
+msgid "Ticket %(ticketref)s (%(summary)s) created"
+msgstr "Ticket %(ticketref)s (%(summary)s) created"
+
+#, fuzzy, python-format
+msgid "Ticket %(ticketref)s (%(summary)s) reopened"
+msgstr "Ticket %(ticketref)s (%(summary)s) reopened"
+
+#, fuzzy, python-format
+msgid "Ticket %(ticketref)s (%(summary)s) closed"
+msgstr "Ticket %(ticketref)s (%(summary)s) closed"
+
+#, fuzzy, python-format
+msgid "Ticket %(ticketref)s (%(summary)s) updated"
+msgstr "Ticket %(ticketref)s (%(summary)s) updated"
+
+#, fuzzy, python-format
+msgid "Tickets %(ticketids)s"
+msgstr ""
+
+#, python-format
+msgid "Tickets %(ticketlist)s batch updated"
+msgstr ""
+
+#, python-format
+msgid "The action \"%(name)s\" is not available."
+msgstr "La versión \"%(name)s\" no está disponible."
+
+#, python-format
+msgid ""
+"Please review your configuration, probably starting with %(section)s in "
+"your %(tracini)s."
+msgstr ""
+"Por favor revise su configuración, probablemente comenzando en %(section)s "
+"en su %(tracini)s."
+
+#, python-format
+msgid "Ticket #%(id)s"
+msgstr "Ticket #%(id)s"
+
+msgid "Previous Ticket"
+msgstr "Ticket anterior"
+
+msgid "Next Ticket"
+msgstr "Ticket siguiente"
+
+msgid "Back to Query"
+msgstr "Volver a la búsqueda"
+
+msgid "Ticket History"
+msgstr "Historial del ticket"
+
+#, python-format
+msgid "Back to Ticket #%(num)s"
+msgstr "Volver a Ticket #%(num)s"
+
+msgid "No differences to show"
+msgstr "No hay diferencias que mostrar"
+
+#, python-format
+msgid "Version %(num)s"
+msgstr "Versión %(num)s"
+
+msgid "Initial Version"
+msgstr "Versión Inicial"
+
+msgid "initial"
+msgstr "inicial"
+
+#, python-format
+msgid "Property %(label)s %(rendered)s"
+msgstr "Propiedad %(label)s %(rendered)s"
+
+msgid "Previous Change"
+msgstr "Cambio Anterior"
+
+msgid "Next Change"
+msgstr "Cambio Siguiente"
+
+msgid "Ticket Diff"
+msgstr "Diff de ticket"
+
+msgid "''Initial version''"
+msgstr "''Versión inicial''"
+
+msgid "Ticket Comment History"
+msgstr "Historial de comentarios del ticket"
+
+#, python-format
+msgid "Ticket #%(num)s, comment %(cnum)d"
+msgstr "Ticket #%(num)s, comentario %(cnum)d"
+
+#, python-format
+msgid "No version %(version)d for comment %(cnum)d on ticket #%(ticket)s"
+msgstr ""
+"No existe una versión %(version)d del comentario %(cnum)d en el ticket "
+"#%(ticket)s"
+
+msgid "Ticket Comment Diff"
+msgstr "Diff de comentarios del ticket"
+
+#, python-format
+msgid "%(labels)s set"
+msgid_plural "%(labels)s set"
+msgstr[0] "%(labels)s agregado"
+msgstr[1] "%(labels)s agregados"
+
+#, python-format
+msgid "%(labels)s deleted"
+msgid_plural "%(labels)s deleted"
+msgstr[0] "%(labels)s eliminado"
+msgstr[1] "%(labels)s eliminados"
+
+msgid "; "
+msgstr "; "
+
+msgid "No permission to edit the ticket description."
+msgstr "Sin permiso para modificar la descripción del ticket."
+
+msgid "No permission to change the ticket reporter."
+msgstr "Sin permiso para cambiar la persona que reportó el ticket."
+
+msgid "No permission to change ticket fields."
+msgstr "Sin permiso para cambiar campos del ticket."
+
+msgid "No permissions to add a comment."
+msgstr "Sin permiso para agregar un comentario."
+
+msgid ""
+"Sorry, can not save your changes. This ticket has been modified by someone "
+"else since you started"
+msgstr ""
+"Disculpe, no puedo grabar los cambios que ha realizado. Este ticket ha sido "
+"modificado por alguien mas desde que Ud. comenzó "
+
+msgid "Tickets must contain a summary."
+msgstr "Los tickets deben contener un sumario."
+
+#, python-format
+msgid "field %(name)s must be set"
+msgstr "el campo %(name)s debe estar activo"
+
+#, python-format
+msgid "Ticket description is too long (must be less than %(num)s characters)"
+msgstr ""
+"La descripción del ticket es demasiado larga (debe contener menos de "
+"%(num)s caracteres)"
+
+#, python-format
+msgid "Ticket comment is too long (must be less than %(num)s characters)"
+msgstr ""
+"El comentario para el ticket es demasiado largo (debe contener menos de "
+"%(num)s caracteres)"
+
+msgid "Invalid comment threading identifier"
+msgstr "Identificador de agrupamiento de comentarios invalido"
+
+#, python-format
+msgid "The ticket field '%(field)s' is invalid: %(message)s"
+msgstr "El campo '%(field)s' de ticket es invalido: %(message)s"
+
+#, python-format
+msgid ""
+"The ticket has been created, but an error occurred while sending "
+"notifications: %(message)s"
+msgstr ""
+"Se ha creado el ticket, pero ha ocurrido un error mientras se enviaban "
+"notificaciones: %(message)s"
+
+#, python-format
+msgid ""
+"The ticket %(ticketref)s has been created. You can now attach the desired "
+"files."
+msgstr "Se ha creado el ticket %(ticketref)s. Ahora puede anexar los archivos."
+
+#, python-format
+msgid ""
+"The ticket %(ticketref)s has been created, but you don't have permission to "
+"view it."
+msgstr ""
+"Se ha creado el ticket %(ticketref)s pero Ud. no tiene los permisos "
+"necesarios para ver el mismo."
+
+#. TRANSLATOR: The 'change' has been saved... (link)
+msgid "change"
+msgstr "cambio"
+
+#, python-format
+msgid ""
+"The %(change)s has been saved, but an error occurred while sending "
+"notifications: %(message)s"
+msgstr ""
+"Se ha grabado el %(change)s pero ha ocurrido un error mientras se enviaban "
+"notificaciones: %(message)s"
+
+msgid "Add to Cc"
+msgstr "Agregar a Cc"
+
+msgid "Remove from Cc"
+msgstr "Eliminar de Cc"
+
+msgid "Add/Remove from Cc"
+msgstr "Agregar/Eliminar a/de Cc"
+
+msgid "<Author field>"
+msgstr "<Campo Autor>"
+
+msgid "yes"
+msgstr "sí"
+
+msgid "no"
+msgstr "no"
+
+msgid "set"
+msgstr "activo"
+
+msgid "unset"
+msgstr "inactivo"
+
+msgid "modified"
+msgstr "modificado"
+
+#. TRANSLATOR: modified ('diff') (link)
+msgid "diff"
+msgstr "diff"
+
+#, python-format
+msgid "modified (%(diff)s)"
+msgstr "modificado (%(diff)s)"
+
+#, python-format
+msgid "%(items)s added"
+msgid_plural "%(items)s added"
+msgstr[0] "%(items)s agregado"
+msgstr[1] "%(items)s agregados"
+
+#, python-format
+msgid "%(items)s removed"
+msgid_plural "%(items)s removed"
+msgstr[0] "%(items)s eliminado"
+msgstr[1] "%(items)s eliminados"
+
+#, python-format
+msgid "%(value)s deleted"
+msgstr "%(value)s eliminado"
+
+#, python-format
+msgid "set to %(value)s"
+msgstr "cambio de valor a %(value)s"
+
+#, python-format
+msgid "changed from %(old)s to %(new)s"
+msgstr "cambiado de %(old)s a %(new)s"
+
+msgid "Batch Modify"
+msgstr ""
+
+msgid "Batch modification fields"
+msgstr ""
+
+#, fuzzy
+msgid "Add Field:"
+msgstr "agregado"
+
+#, fuzzy
+msgid "[1:Note:] See [2:TracBatchModify] for help on using batch modify."
+msgstr ""
+"[1:Nota:] Vea [2:TracQuery]\n"
+"        para mas información relacionada con el uso de consultas."
+
+#, fuzzy
+msgid "Change tickets"
+msgstr "tickets"
+
+#, fuzzy, python-format
+msgid "Batch modification to %(tickets)s by %(author)s:"
+msgstr "(última modificación por %(author)s)"
+
+#, fuzzy, python-format
+msgid "Action: %(action)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Tickets URL: <%(link)s>"
+msgstr "URL del ticket: <%(link)s>"
+
+#, fuzzy, python-format
+msgid "Delete Milestone %(name)s"
+msgstr "Hito %(name)s"
+
+msgid "Are you sure you want to delete this milestone?"
+msgstr "¿Está seguro/a de que quiere eliminar este hito?"
+
+msgid "Retarget associated tickets to milestone"
+msgstr "Reasignar los tickets asociados al hito"
+
+msgid "Delete milestone"
+msgstr "Eliminar hito"
+
+msgid ""
+"[1:Note:] See\n"
+"      [2:TracRoadmap] for help on using\n"
+"      the roadmap."
+msgstr ""
+"[1:Nota:] Vea\n"
+"      [2:TracRoadmap] para obtener ayuda\n"
+"      acerca de cómo usar el mapa de ruta."
+
+#, fuzzy, python-format
+msgid "Edit Milestone %(name)s"
+msgstr "Hito %(name)s"
+
+msgid "New Milestone"
+msgstr "Nuevo Hito"
+
+msgid "Name of the milestone:"
+msgstr "Nombre del hito:"
+
+msgid "Schedule"
+msgstr "Cronograma"
+
+msgid "Retarget associated open tickets to milestone:"
+msgstr "Reasociar tickets asociados abiertos al hito:"
+
+msgid "Submit changes"
+msgstr "Enviar modificaciones"
+
+msgid "Add milestone"
+msgstr "Agregar hito:"
+
+msgid ""
+"[1:Note:] See\n"
+"        [2:TracRoadmap] for help on using\n"
+"        the roadmap."
+msgstr ""
+"[1:Nota:] Vea\n"
+"        [2:TracRoadmap] para obtener\n"
+"        ayuda acerca de cómo usar la hoja de ruta."
+
+msgid "Edit this milestone"
+msgstr "Modificar este hito"
+
+#, python-format
+msgid "Completed %(duration)s ago (%(date)s)"
+msgstr "Completado hace %(duration)s (%(date)s)"
+
+#, python-format
+msgid "[1:%(duration)s late] (%(date)s)"
+msgstr "[1:%(duration)s atrasado] (%(date)s)"
+
+#, python-format
+msgid "Due in %(duration)s (%(date)s)"
+msgstr "Planificado para dentro de %(duration)s (%(date)s)"
+
+msgid "No date set"
+msgstr "Sin fecha establecida"
+
+#, python-format
+msgid "%(stat_title)s by"
+msgstr "%(stat_title)s por"
+
+msgid "Edit milestone"
+msgstr "Modificar hito"
+
+#, python-format
+msgid "%(num)s match"
+msgid_plural "%(num)s matches"
+msgstr[0] "%(num)s resultado"
+msgstr[1] "%(num)s resultados"
+
+msgid "Filters"
+msgstr "Filtros"
+
+msgid "Query filters"
+msgstr "Filtros de búsqueda"
+
+msgid "Or"
+msgstr "o"
+
+msgid "or"
+msgstr "o"
+
+msgid ""
+"[1:between]\n"
+"                            [2:]\n"
+"                            [3:and]\n"
+"                            [4:]"
+msgstr ""
+"[1:entre]\n"
+"                            [2:]\n"
+"                            [3:y]\n"
+"                            [4:]"
+
+msgid "And"
+msgstr "y"
+
+msgid "Columns"
+msgstr "Columnas"
+
+msgid "Group results by"
+msgstr "Agrupar resultados por"
+
+msgid "descending"
+msgstr "descendente"
+
+msgid "Show under each result:"
+msgstr "Mostrar debajo de cada resultado:"
+
+msgid "Max items per page"
+msgstr "Cantidad máxima de items por página"
+
+#, python-format
+msgid "Edit report {%(id)s} corresponding to this query"
+msgstr "Modificar reporte {%(id)s} correspondiente a esta consulta"
+
+msgid "Edit query"
+msgstr "Modificar consulta"
+
+msgid "Save query"
+msgstr "Grabar consulta"
+
+#, python-format
+msgid "Save updated query in report {%(id)s}"
+msgstr "Grabar consulta actualizada en reporte {%(id)s}"
+
+msgid "Create new report from current query"
+msgstr "Crear nuevo reporte a partir de la consulta actual"
+
+#, python-format
+msgid "Delete report {%(id)s} corresponding to this query"
+msgstr "Eliminar reporte {%(id)s} correspondiente a esta consulta"
+
+msgid "Delete query"
+msgstr "Eliminar consulta"
+
+msgid ""
+"[1:Note:] See [2:TracQuery]\n"
+"        for help on using queries."
+msgstr ""
+"[1:Nota:] Vea [2:TracQuery]\n"
+"        para mas información relacionada con el uso de consultas."
+
+#, fuzzy, python-format
+msgid "%(grouplabel)s: %(groupname)s [1:(%(count)s)]"
+msgstr ""
+
+msgid "(ascending)"
+msgstr "(ascendente)"
+
+msgid "(descending)"
+msgstr "(descendente)"
+
+#, python-format
+msgid "Sort by %(col)s %(direction)s"
+msgstr "Ordenar por %(col)s %(direction)s"
+
+msgid "No tickets found"
+msgstr "No se encontraron tickets"
+
+msgid "View ticket"
+msgstr "Ver ticket"
+
+msgid "View milestone"
+msgstr "Ver hito"
+
+msgid "(this ticket)"
+msgstr "(este ticket)"
+
+msgid "(more results for this group on next page)"
+msgstr "(mas resultados para este grupo en la próxima página)"
+
+msgid "Are you sure you want to delete this report?"
+msgstr "¿Está seguro/a que desea eliminar este reporte?"
+
+msgid "Delete report"
+msgstr "Eliminar reporte"
+
+msgid ""
+"[1:Note:]\n"
+"        See [2:TracReports] for help on using and creating reports."
+msgstr ""
+"[1:Nota:]\n"
+"        Vea [2:TracReports] para obtener ayuda acerca del uso y la creación "
+"de reportes."
+
+msgid "New Report"
+msgstr "Nuevo Reporte"
+
+msgid "Report Title:"
+msgstr "Título de reporte:"
+
+msgid "Description: (you may use [1:WikiFormatting] here)"
+msgstr "Descripción: (puede usar [1:WikiFormatting])"
+
+msgid "Error:"
+msgstr "Error:"
+
+msgid ""
+"Query for Report: (can be either SQL or, if starting with [1:query:],\n"
+"              a [2:TracQuery] expression)"
+msgstr ""
+"Consulta para el reporte: (puede ser SQL o, si comienza con\n"
+"              [1:query:], una expresión [2:TracQuery])"
+
+msgid "Save report"
+msgstr "Grabar reporte"
+
+#, fuzzy
+msgid "Show Descriptions"
+msgstr "Mostrar todas las descripciones"
+
+msgid "Clear"
+msgstr ""
+
+msgid "Forget last query"
+msgstr ""
+
+msgid "Return to Last Query"
+msgstr ""
+
+msgid ""
+"Continue browsing through the current list of results,\n"
+"              from the last selected report or custom query."
+msgstr ""
+
+msgid "Compose a new ticket query by selecting filters and columns to display."
+msgstr ""
+
+msgid "SQL reports and saved custom queries"
+msgstr ""
+
+#, fuzzy
+msgid "Sort by:"
+msgstr "Reportado por:"
+
+msgid "Identifier"
+msgstr ""
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Edit"
+msgstr "Modificar"
+
+msgid "Edit report"
+msgstr "Modificar reporte"
+
+msgid "View report"
+msgstr "Ver reporte"
+
+msgid "No reports available."
+msgstr "No hay reportes disponibles."
+
+msgid "Create new report"
+msgstr "Crear nuevo reporte"
+
+msgid "Arguments"
+msgstr "Argumentos"
+
+msgid "Report arguments"
+msgstr "Argumentos del reporte"
+
+msgid "Copy report"
+msgstr "Copiar reporte"
+
+msgid "(empty)"
+msgstr "(vacío)"
+
+#, python-format
+msgid "View %(realm)s"
+msgstr "Ver %(realm)s"
+
+msgid "Show completed milestones"
+msgstr "Mostrar hitos completados"
+
+msgid "Hide milestones with no due date"
+msgstr "No mostrar hitos sin un plazo"
+
+msgid "Milestone:"
+msgstr "Hito:"
+
+msgid "Add new milestone"
+msgstr "Agregar nuevo hito"
+
+msgid "Go to the ticket editor"
+msgstr "Ir al editor de tickets"
+
+msgid "Modify"
+msgstr "Modificar"
+
+msgid "Create New Ticket"
+msgstr "Crear nuevo Ticket"
+
+msgid "Oldest first"
+msgstr ""
+
+msgid "Newest first"
+msgstr ""
+
+#, fuzzy
+msgid "Threaded"
+msgstr "creado"
+
+#, fuzzy
+msgid "Comments only"
+msgstr "comentario:"
+
+msgid "Change History"
+msgstr "Historial de cambios"
+
+#, fuzzy
+msgid "Add Comment"
+msgstr "Agregar un comentario"
+
+msgid ""
+"This ticket has been modified since you started editing. You should review "
+"the\n"
+"              [1:other modifications] which have been appended above,\n"
+"              and any [2:conflicts] shown in the preview below.\n"
+"              You can nevertheless proceed and submit your changes if you "
+"wish so."
+msgstr ""
+
+#, fuzzy
+msgid ""
+"You may use\n"
+"                [1:WikiFormatting]\n"
+"                here."
+msgstr ""
+"Puede utilizar\n"
+"              [1:WikiFormatting]."
+
+msgid "Modify Ticket"
+msgstr "Modificar ticket"
+
+msgid "Change Properties"
+msgstr "Cambiar Propiedades"
+
+msgid "Properties"
+msgstr "Propiedades"
+
+msgid "Summary:"
+msgstr "Resumen:"
+
+msgid "Reporter:"
+msgstr "Reportado por:"
+
+msgid ""
+"You may use\n"
+"                          [1:WikiFormatting] here."
+msgstr ""
+"Puede usar\n"
+"                          [1:WikiFormatting]."
+
+#, python-format
+msgid "%(field)s:"
+msgstr "%(field)s:"
+
+msgid "This checkbox allows you to add or remove yourself from the CC list."
+msgstr "Este checkbox le permite agregarse o quitarse de la lista CC."
+
+msgid "Space or comma delimited email addresses and usernames are accepted."
+msgstr "Se permiten direcciones de email separadas por espacios o comas."
+
+msgid "E-mail address and user name can be saved in the [1:Preferences]."
+msgstr ""
+"La direccción de email y el nombre de usuario pueden grabarse en "
+"[1:Preferencias]."
+
+msgid "I have files to attach to this ticket"
+msgstr "Quiero adjuntar archivos a este ticket"
+
+msgid "Go to the list of attachments"
+msgstr "Ir a la lista de archivos adjuntos"
+
+#, fuzzy
+msgid "View the ticket description"
+msgstr "Ver campos y descripción de tickets"
+
+msgid "Preview"
+msgstr "Vista previa"
+
+msgid "Create ticket"
+msgstr "Crear ticket"
+
+msgid ""
+"[1:Note:] See\n"
+"        [2:TracTickets] for help on using\n"
+"        tickets."
+msgstr ""
+"[1:Nota:] Vea\n"
+"        [2:TracTickets] para obtener ayuda\n"
+"        acerca de cómo usar tickets."
+
+#, fuzzy, python-format
+msgid "Opened %(created)s"
+msgstr "Abierto hace %(created)s"
+
+#, python-format
+msgid "Closed %(closed)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Last modified %(modified)s"
+msgstr "Modificado por última vez hace %(modified)s"
+
+msgid "(ticket not yet created)"
+msgstr "(ticket no creado aún)"
+
+msgid "at [1:Initial Version]"
+msgstr "en [1:Versión Inicial]"
+
+#, python-format
+msgid "at [1:Version %(version)s]"
+msgstr "en la [1:Versión %(version)s]"
+
+msgid "Reported by:"
+msgstr "Reportado por:"
+
+msgid "Owned by:"
+msgstr "Dueño:"
+
+#, python-format
+msgid "(last modified by %(author)s)"
+msgstr "(última modificación por %(author)s)"
+
+msgid "Reply"
+msgstr "Responder"
+
+msgid "Reply, quoting this description"
+msgstr "Responder, citando esta descripción"
+
+msgid "in reply to:"
+msgstr "en respuesta a:"
+
+msgid "follow-up:"
+msgid_plural "follow-ups:"
+msgstr[0] "follow-up:"
+msgstr[1] "follow-ups:"
+
+#, fuzzy, python-format
+msgid "Changed %(date)s by %(author)s"
+msgstr "Modificado hace %(date)s por %(author)s"
+
+#, python-format
+msgid "Changed by %(author)s"
+msgstr "Cambiado por %(author)s"
+
+#, python-format
+msgid "Edit comment %(cnum)s"
+msgstr "Modificar comentario %(cnum)s"
+
+#, python-format
+msgid "Reply to comment %(cnum)s"
+msgstr "Responder a comentario %(cnum)s"
+
+#, python-format
+msgid ""
+"[1:[2:%(name)s]][3:​]\n"
+"          added"
+msgstr ""
+"[1:[2:%(name)s]][3:<200b>]\n"
+"          agregado"
+
+#, python-format
+msgid "changed from [1:%(old)s] to [2:%(new)s]"
+msgstr "cambiado de [1:%(old)s] a [2:%(new)s]"
+
+#, python-format
+msgid "set to [1:%(value)s]"
+msgstr "establecido a [1:%(value)s]"
+
+#, python-format
+msgid "[1:%(value)s] deleted"
+msgstr "eliminado [1:%(value)s]"
+
+#, fuzzy
+msgid "Revert this change"
+msgstr "Crear esta página"
+
+#, fuzzy
+msgid "revert"
+msgstr "Severidad"
+
+#, python-format
+msgid "Preview changes to comment %(cnum)s"
+msgstr "Vista previa de cambios al comentario %(cnum)s"
+
+#, python-format
+msgid "Submit changes to comment %(cnum)s"
+msgstr "Enviar cambios a comentario %(cnum)s"
+
+msgid "Cancel comment edit"
+msgstr "Cancelar modificación del ticket"
+
+#, fuzzy, python-format
+msgid ""
+"Version %(version)s, edited %(date)s\n"
+"        by %(author)s"
+msgstr ""
+"Versión %(version)s, modificada hace %(date)s\n"
+"                      por %(author)s"
+
+#, fuzzy, python-format
+msgid ""
+"Last edited %(date)s\n"
+"        by %(author)s"
+msgstr ""
+"Modificado por última vez hace %(date)s\n"
+"                      por %(author)s"
+
+msgid "previous"
+msgstr "anterior"
+
+msgid "next"
+msgstr "siguiente"
+
+#, python-format
+msgid "Changes (by %(author)s):"
+msgstr "Cambios (de %(author)s):"
+
+#, python-format
+msgid "Description changed by %(author)s:"
+msgstr "Descripción cambiada por %(author)s:"
+
+#, python-format
+msgid "Comment (by %(author)s):"
+msgstr "Comentario (por %(author)s):"
+
+#, python-format
+msgid "Ticket URL: <%(link)s>"
+msgstr "URL del ticket: <%(link)s>"
+
+msgid "Timeline"
+msgstr "Línea de tiempo"
+
+msgid "Previous Period"
+msgstr "Período anterior"
+
+msgid "Next Period"
+msgstr "Período siguiente"
+
+#, fuzzy, python-format
+msgid "in %(relative)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "on %(date)s at %(time)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "%(relative)s ago"
+msgstr ""
+
+#, python-format
+msgid "See timeline at %(absolutetime)s"
+msgstr ""
+
+#, python-format
+msgid "at %(iso8601)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "on %(date)s"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "See timeline %(relativetime)s ago"
+msgstr ""
+
+#. TRANSLATOR: ...want to see the 'other kinds of events' from... (link)
+msgid "other kinds of events"
+msgstr "otros tipos de evento"
+
+#, python-format
+msgid "Event provider %(name)s failed for filters %(kinds)s: "
+msgstr "Proveedor de eventos %(name)s falló para filtros %(kinds)s: "
+
+#, python-format
+msgid ""
+"You may want to see the %(other_events)s from the Timeline or notify your "
+"Trac administrator about the error (detailed information was written to the "
+"log)."
+msgstr ""
+"Es posible que desee ver %(other_events)s en la Línea de tiempo o notificar "
+"a su administrador de Trac acerca del error (se ha grabado información "
+"detallada en el log)."
+
+msgid ""
+"[1:View changes from [2:]] [3:]\n"
+"        and [4:[5:] days back][6:]\n"
+"        [7:done by [8:]]"
+msgstr ""
+"[1:Ver cambios de [2:]] [3:]\n"
+"        y [4:[5:] días atras][6:]\n"
+"        [7:hechos por [8:]]"
+
+msgid "Today"
+msgstr "Hoy"
+
+msgid "Yesterday"
+msgstr "Ayer"
+
+#, python-format
+msgid ""
+"[1:%(time)s] %(title)s\n"
+"                  by [2:%(author)s]"
+msgstr ""
+"[1:%(time)s] %(title)s\n"
+"                  por [2:%(author)s]"
+
+msgid ""
+"[1:Note:] See [2:TracTimeline]\n"
+"        for information about the timeline view."
+msgstr ""
+"[1:Nota:] Vea [2:TracTimeline]\n"
+"        para obtener información sobre la vista de línea de tiempo."
+
+#, python-format
+msgid ""
+"The upgrade of attachments was successful, but the old attachments "
+"directory:\n"
+"\n"
+"  %(src_dir)s\n"
+"\n"
+"couldn't be removed, possibly due to the presence of files that weren't\n"
+"referenced in the database. The error was:\n"
+"\n"
+"  %(exception)s\n"
+"\n"
+"This error can be ignored, but for keeping your environment clean you "
+"should\n"
+"backup any remaining files in that directory and remove it manually.\n"
+msgstr ""
+
+#, python-format
+msgid ""
+"Unable to move attachment from:\n"
+"\n"
+"  %(old_path)s\n"
+"\n"
+"to:\n"
+"\n"
+"  %(new_path)s\n"
+msgstr ""
+
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d año"
+msgstr[1] "%(num)d años"
+
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d mes"
+msgstr[1] "%(num)d meses"
+
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d semana"
+msgstr[1] "%(num)d semanas"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d día"
+msgstr[1] "%(num)d días"
+
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] "%(num)d hora"
+msgstr[1] "%(num)d horas"
+
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d minuto"
+msgstr[1] "%(num)d minutos"
+
+#, python-format
+msgid "%(num)i second"
+msgid_plural "%(num)i seconds"
+msgstr[0] "%(num)i segundo"
+msgstr[1] "%(num)i segundos"
+
+#, python-format
+msgid ""
+"\"%(date)s\" is an invalid date, or the date format is not known. Try "
+"\"%(hint)s\" instead."
+msgstr ""
+"\"%(date)s\" es una fecha inválida o no es posible reconocer el formato de "
+"la misma. Intente \"%(hint)s\"."
+
+msgid "Invalid Date"
+msgstr "Fecha inválida"
+
+#, python-format
+msgid ""
+"The date \"%(date)s\" is outside valid range. Try a date closer to present "
+"time."
+msgstr ""
+"La fecha \"%(date)s\" está fuera del rango válido. Pruebe una fecha mas "
+"cercana a la fecha actual."
+
+#, python-format
+msgid "%(last)d of %(total)d"
+msgstr "%(last)d de %(total)d"
+
+#, python-format
+msgid "%(start)d - %(stop)d of %(total)d"
+msgstr "%(start)d - %(stop)d de %(total)d"
+
+msgid "Alias"
+msgstr "Alias"
+
+msgid "Directory"
+msgstr "Directorio"
+
+msgid "Cannot synchronize a single revision on multiple repositories"
+msgstr "No se puede sincronizar una única revisión en múltiples repositorios"
+
+#, python-format
+msgid "Repository '%(repo)s' not found"
+msgstr "No se encontró el repositorio '%(repo)s'"
+
+#, python-format
+msgid "%(rev)s resynced on %(reponame)s."
+msgstr "%(rev)s resincronizada en %(reponame)s."
+
+#, python-format
+msgid "Resyncing repository history for %(reponame)s... "
+msgstr "Resincronizando historia de repositorio de %(reponame)s... "
+
+#, python-format
+msgid "%(num)s revision cached."
+msgid_plural "%(num)s revisions cached."
+msgstr[0] "%(num)s revisión cacheada."
+msgstr[1] "%(num)s revisiones cacheadas."
+
+msgid "Done."
+msgstr "Listo."
+
+msgid "Version Control"
+msgstr "Control de versiones"
+
+msgid "Repositories"
+msgstr "Repositorios"
+
+#, python-format
+msgid "You should now run %(resync)s to synchronize Trac with the repository."
+msgstr ""
+"Ahora debe ejecutar %(resync)s para sincronizar Trac con el repositorio."
+
+#, python-format
+msgid "You may have to run %(resync)s to synchronize Trac with the repository."
+msgstr ""
+"Es posible que deba ejecutar %(resync)s para sincronizar Trac con el "
+"repositorio."
+
+#, python-format
+msgid ""
+"You will need to update your post-commit hook to call %(cset_added)s with "
+"the new repository name."
+msgstr ""
+"Es necesario que actualice su hook post-commit para llamar a %(cset_added)s "
+"con el nuevo nombre de repositorio."
+
+msgid "Missing arguments to add a repository."
+msgstr "Faltan argumentos para agregar un repositorio."
+
+#, python-format
+msgid "The repository \"%(name)s\" has been added."
+msgstr "Se ha agregado el repositorio \"%(name)s\"."
+
+#, python-format
+msgid ""
+"You should also set up a post-commit hook on the repository to call "
+"%(cset_added)s for each committed changeset."
+msgstr ""
+"Debe configurar también un hook post-commit en el repositorio para que "
+"ejecute %(cset_added)s para cada conjunto de cambios que se almacene en el "
+"mismo."
+
+#, python-format
+msgid "The alias \"%(name)s\" has been added."
+msgstr "Se ha agregado el alias \"%(name)s\"."
+
+msgid "Missing arguments to add an alias."
+msgstr "Faltan argumentos para agregar un alias."
+
+msgid "The selected repositories have been removed."
+msgstr "Se han eliminado los repositorios seleccionados."
+
+msgid "No repositories were selected."
+msgstr "No se ha seleccionado ningún repositorio."
+
+msgid "The repository directory must be an absolute path."
+msgstr "El directorio del repositorio debe ser una ruta absoluta."
+
+#, python-format
+msgid ""
+"The repository directory must be located below one of the following "
+"directories: %(dirs)s"
+msgstr ""
+"El directorio del repositorio debe estar ubicado debajo de uno de los "
+"siguientes directorios: %(dirs)s"
+
+msgid "(default)"
+msgstr "(por omisión)"
+
+#, python-format
+msgid "Invalid key \"%(key)s\""
+msgstr "Clave \"%(key)s\" inválida"
+
+#, python-format
+msgid "You should now run \"repository resync %(name)s\"."
+msgstr "Debe ejecutar ahora \"repository resync %(name)s\"."
+
+#, python-format
+msgid "You may have to run \"repository resync %(name)s\"."
+msgstr "Es posible que deba ejecutar \"repository resync %(name)s\"."
+
+msgid "The repository directory must be absolute"
+msgstr "El directorio del repositorio debe ser absoluto"
+
+#, python-format
+msgid "The repository type '%(type)s' is not supported"
+msgstr "No existe soporte para el tipo de repositorio '%(type)s'"
+
+#, python-format
+msgid ""
+"Can't synchronize with repository \"%(name)s\" (%(error)s). Look in the "
+"Trac log for more information."
+msgstr ""
+"No se pudo sincronizar con el repositorio \"%(name)s\" (%(error)s). Revise "
+"el log de Trac para más información."
+
+#, python-format
+msgid "Changeset %(rev)s in %(repo)s"
+msgstr "Conjunto de cambios %(rev)s en %(repo)s"
+
+#, python-format
+msgid "Changeset %(rev)s"
+msgstr "Conjunto de cambios %(rev)s"
+
+msgid "directory"
+msgstr "directorio"
+
+msgid "file"
+msgstr "archivo"
+
+#, python-format
+msgid " at version %(rev)s"
+msgstr " en versión %(rev)s"
+
+msgid "path"
+msgstr "ruta"
+
+#, python-format
+msgid " in %(repo)s"
+msgstr "en %(repo)s"
+
+#. TRANSLATOR: file /path/to/file.py at version 13 in reponame
+#, python-format
+msgid "%(kind)s %(id)s%(at_version)s%(in_repo)s"
+msgstr "%(kind)s %(id)s%(at_version)s%(in_repo)s"
+
+#, python-format
+msgid "Repository %(repo)s"
+msgstr "Repositorio %(repo)s"
+
+#, python-format
+msgid "Unsupported version control system \"%(name)s\": %(error)s"
+msgstr "Sistema de control de versiones \"%(name)s\" no soportado: %(error)s"
+
+#, python-format
+msgid ""
+"Unsupported version control system \"%(name)s\": Can't find an appropriate "
+"component, maybe the corresponding plugin was not enabled? "
+msgstr ""
+"Sistema de control de versiones \"%(name)s\" no soportado: No se ha podido "
+"encontrar el componente apropiado. ¿Quizá no se ha activado el plugin "
+"correspondiente? "
+
+#, python-format
+msgid "No changeset %(rev)s in the repository"
+msgstr "No existe un conjunto de cambios %(rev)s en el repositorio"
+
+msgid "No such changeset"
+msgstr "No existe tal conjunto de cambios"
+
+#, python-format
+msgid "No node %(path)s at revision %(rev)s"
+msgstr "No existe nodo %(path)s en la revisión %(rev)s"
+
+#, python-format
+msgid "%(msg)s: No node %(path)s at revision %(rev)s"
+msgstr "%(msg)s: No existe nodo %(path)s en la revisión %(rev)s"
+
+msgid "No such node"
+msgstr "No existe tal nodo"
+
+#, python-format
+msgid ""
+"The repository directory has changed, you should resynchronize the "
+"repository with: trac-admin $ENV repository resync '%(reponame)s'"
+msgstr ""
+"El directorio del repositorio ha cambiado, debe re-sincronizar el "
+"repositorio usando: trad-admin $ENV repository resync '%(reponame)s'"
+
+#, python-format
+msgid "Line %(lineno)d: Entry before first section header"
+msgstr "Línea %(lineno)d: Entrada antes del primer encabezado de sección"
+
+#, python-format
+msgid "Line %(lineno)d: Invalid entry"
+msgstr "Línea %(lineno)d: Entrada inválida"
+
+msgid "Manage Repositories"
+msgstr "Administrar Repositorios"
+
+msgid "Default:"
+msgstr "Por omisión:"
+
+msgid "Repository:"
+msgstr "Repositorio:"
+
+msgid "Modify Repository:"
+msgstr "Modificar Repositorio:"
+
+msgid "View Repository:"
+msgstr "Ver Repositorio:"
+
+msgid ""
+"[1:Note:]\n"
+"            This repository is defined in [2:[3:trac.ini]]\n"
+"            and cannot be edited on this page."
+msgstr ""
+"[1:Nota:]\n"
+"            Este repositorio está definido en [2:[3:trac.ini]]\n"
+"            y no puede modificarse en esta página."
+
+msgid "Directory:"
+msgstr "Directorio:"
+
+msgid "Hide from repository index"
+msgstr "Ocultar en índice de repositorios"
+
+msgid "Add Repository:"
+msgstr "Agregar Repositorio:"
+
+msgid "Add Alias:"
+msgstr "Agregar Alias:"
+
+msgid "Revision"
+msgstr "Revisión"
+
+#, python-format
+msgid "Alias of %(repo)s"
+msgstr "Alias de %(repo)s"
+
+msgid "Refresh"
+msgstr "Refrescar"
+
+#, python-format
+msgid "%(basename)s in %(dirname)s"
+msgstr "%(basename)s en %(dirname)s"
+
+msgid "Default Repository"
+msgstr "Repositorio por omisión"
+
+msgid "Show the diff against a specific revision"
+msgstr ""
+
+#, fuzzy
+msgid "View diff against:"
+msgstr "ver diffs"
+
+msgid "Hint: clear the field to view latest revision"
+msgstr "Consejo: desactive el campo si desea ver la revisión mas actual"
+
+msgid "View revision:"
+msgstr "Ver revisión:"
+
+msgid "Visit:"
+msgstr "Visitar:"
+
+msgid "Go!"
+msgstr "¡Ejecutar!"
+
+msgid "Jump to the chosen preselected path"
+msgstr "Saltar a la ruta pre-seleccionada elegida"
+
+msgid "Branch head"
+msgstr ""
+
+msgid "Branch"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Parent Directory"
+msgstr "Directorio padre"
+
+msgid "No files found"
+msgstr "No se encontraron archivos"
+
+msgid "Revision info"
+msgstr "información de revisión"
+
+#, python-format
+msgid "View changeset %(rev)s"
+msgstr "Ver conjunto de cambios %(rev)s"
+
+#, python-format
+msgid ""
+"[1:Last change]\n"
+"                  on this file since %(stickyrev)s was\n"
+"                  [2:%(rev)s],\n"
+"                  checked in by %(author)s, %(age)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"[1:Last change]\n"
+"                  on this file was\n"
+"                  [2:%(rev)s],\n"
+"                  checked in by %(author)s, %(age)s"
+msgstr ""
+
+#, python-format
+msgid "Property [1:%(name)s] set to %(value)s"
+msgstr "Propiedad [1:%(name)s] establecida a %(value)s"
+
+#, python-format
+msgid ""
+"[1:\n"
+"            [2:File size:]\n"
+"            [3:%(size)s]\n"
+"          ]"
+msgstr ""
+
+msgid "Repository Index"
+msgstr "Índice de repositorios"
+
+msgid "View changes..."
+msgstr "Ver cambios..."
+
+msgid "Select paths and revs for Diff"
+msgstr "Seleccione rutas y revisiones para el Diff"
+
+msgid ""
+"[1:Note:] See [2:TracBrowser]\n"
+"        for help on using the repository browser."
+msgstr ""
+"[1:Nota:] Vea [2:TracBrowser]\n"
+"        para obtener ayuda acerca de cómo usar el browser de repositorios."
+
+msgid "Show full changeset"
+msgstr "Mostrar conjunto de cambios completo"
+
+msgid "Show entry in browser"
+msgstr "Mostrar entrada en browser"
+
+#, python-format
+msgid ""
+"Changeset [1:%(new_rev)s] in %(reponame)s\n"
+"              for [2:%(new_path)s]"
+msgstr ""
+"Conjunto de cambios [1:%(new_rev)s] en %(reponame)s\n"
+"              para [2:%(new_path)s]"
+
+msgid "Show revision log"
+msgstr "Mostrar registro de revisiones"
+
+#, python-format
+msgid ""
+"Changes in [1:%(new_path)s]\n"
+"              [2:\\[%(old_rev)s:%(new_rev)s\\]] in %(reponame)s"
+msgstr ""
+"Cambios en [1:%(new_path)s]\n"
+"              [2:\\[%(old_rev)s:%(new_rev)s\\]] en %(reponame)s"
+
+#, python-format
+msgid ""
+"Changes in %(reponame)s\n"
+"              from [1:%(old_path)s]\n"
+"              at [2:r%(old_rev)s]\n"
+"              to [3:%(new_path)s]\n"
+"              at [4:r%(new_rev)s]"
+msgstr ""
+"Cambios en %(reponame)s\n"
+"              de [1:%(old_path)s]\n"
+"              en [2:r%(old_rev)s]\n"
+"              a [3:%(new_path)s]\n"
+"              en [4:r%(new_rev)s]"
+
+#, python-format
+msgid "Changeset [1:%(new_rev)s] in %(reponame)s"
+msgstr "Conjunto de cambios [1:%(new_rev)s] en %(reponame)s"
+
+#, python-format
+msgid ""
+"Changeset [1:%(new_rev)s]\n"
+"              for [2:%(new_path)s]"
+msgstr ""
+"Conjunto de cambios [1:%(new_rev)s]\n"
+"              para [2:%(new_path)s]"
+
+#, python-format
+msgid ""
+"Changes in [1:%(new_path)s]\n"
+"              [2:\\[%(old_rev)s:%(new_rev)s\\]]"
+msgstr ""
+"Cambios en [1:%(new_path)s]\n"
+"              [2:\\[%(old_rev)s:%(new_rev)s\\]]"
+
+#, python-format
+msgid ""
+"Changes\n"
+"              from [1:%(old_path)s]\n"
+"              at [2:r%(old_rev)s]\n"
+"              to [3:%(new_path)s]\n"
+"              at [4:r%(new_rev)s]"
+msgstr ""
+"Cambios\n"
+"              de [1:%(old_path)s]\n"
+"              en [2:r%(old_rev)s]\n"
+"              a [3:%(new_path)s]\n"
+"              en [4:r%(new_rev)s]"
+
+#, python-format
+msgid "Changeset [1:%(new_rev)s]"
+msgstr "Conjunto de cambios [1:%(new_rev)s]"
+
+#, python-format
+msgid "Show what was removed (content at revision %(old_rev)s)"
+msgstr "Mostrar qué se ha eliminado (contenido en revisión %(old_rev)s)"
+
+msgid "(root)"
+msgstr "(raíz)"
+
+#, python-format
+msgid "Show original file (revision %(old_rev)s)"
+msgstr "Mostrar archivo original (revisión %(old_rev)s)"
+
+#, python-format
+msgid ""
+"(%(kind)s from [1:\n"
+"                %(old_path)s])"
+msgstr ""
+"(%(kind)s de [1:\n"
+"                %(old_path)s])"
+
+msgid "Show differences"
+msgstr "Mostrar diferencias"
+
+msgid "view diffs"
+msgstr "ver diffs"
+
+#, python-format
+msgid "%(num)d diff"
+msgid_plural "%(num)d diffs"
+msgstr[0] "%(num)d diff"
+msgstr[1] "%(num)d diffs"
+
+#, python-format
+msgid "%(num)d prop"
+msgid_plural "%(num)d props"
+msgstr[0] "%(num)d prop"
+msgstr[1] "%(num)d props"
+
+msgid "Show previous version in browser"
+msgstr "Ver versión anterior en el browser"
+
+msgid "(less than one hour ago)"
+msgstr "(menos de una hora atrás)"
+
+#, python-format
+msgid "(%(age)s ago)"
+msgstr "(hace %(age)s)"
+
+msgid "Message:"
+msgstr "Mensaje:"
+
+msgid "Location:"
+msgstr "Ubicación:"
+
+msgid "File:"
+msgid_plural "Files:"
+msgstr[0] "Archivo:"
+msgstr[1] "Archivos:"
+
+msgid "(No files)"
+msgstr "(sin archivos)"
+
+#, python-format
+msgid "%(num)d added"
+msgid_plural "%(num)d added"
+msgstr[0] "%(num)d agregado"
+msgstr[1] "%(num)d agregados"
+
+#, python-format
+msgid "%(num)d deleted"
+msgid_plural "%(num)d deleted"
+msgstr[0] "%(num)d eliminado"
+msgstr[1] "%(num)d eliminados"
+
+#, python-format
+msgid "%(num)d edited"
+msgid_plural "%(num)d edited"
+msgstr[0] "%(num)d modificado"
+msgstr[1] "%(num)d modificados"
+
+#, python-format
+msgid "%(num)d copied"
+msgid_plural "%(num)d copied"
+msgstr[0] "%(num)d copiado"
+msgstr[1] "%(num)d copiados"
+
+#, python-format
+msgid "%(num)d moved"
+msgid_plural "%(num)d moved"
+msgstr[0] "%(num)d movido"
+msgstr[1] "%(num)d movidos"
+
+msgid "added"
+msgstr "agregado"
+
+msgid "deleted"
+msgstr "eliminado"
+
+msgid "copied"
+msgstr "copiado"
+
+msgid "moved"
+msgstr "movido"
+
+msgid ""
+"[1:Note:] See [2:TracChangeset]\n"
+"          for help on using the changeset viewer."
+msgstr ""
+"[1:Nota:] Vea [2:TracChangeset]\n"
+"          para obtener ayuda acerca de cómo usar el visor de conjuntos de "
+"cambios."
+
+msgid "Prepare Diff"
+msgstr "Preparar Diff"
+
+msgid "Select the base and the target for the diff:"
+msgstr "Seleccionar la base y el objetivo del diff:"
+
+msgid "From:"
+msgstr "De:"
+
+msgid "at revision:"
+msgstr "en revisión:"
+
+msgid "To:"
+msgstr "Para:"
+
+msgid ""
+"For either path, you can start typing the path and will be\n"
+"              presented a list of existing directories and files to select\n"
+"              from. Select an entry by clicking on it, or by using the\n"
+"              up/down cursor keys and hitting tab."
+msgstr ""
+"Para ambas rutas, puede comenzar a tipear la ruta y se le\n"
+"              presentará una lista de directorios y de archivos para "
+"seleccionar.\n"
+"              Seleccione una entrada haciendo click en la misma, o\n"
+"              usando las teclas de cursor arriba/abajo y luego la tecla tab."
+
+msgid ""
+"[1:Note:] See\n"
+"        [2:TracChangeset]\n"
+"        for help on using the diff feature."
+msgstr ""
+"[1:Nota:] Vea\n"
+"        [2:TracChangeset]\n"
+"        para obtener ayuda en lo referente al uso de la característica diff."
+
+msgid "View Directory"
+msgstr "Ver Directorio"
+
+msgid "View File"
+msgstr "Ver Archivo"
+
+msgid "Download as Zip archive"
+msgstr ""
+
+msgid "View Revision Log"
+msgstr "Ver registro de revisiones"
+
+msgid "View Changeset"
+msgstr "Ver conjunto de cambios"
+
+msgid "Rev"
+msgstr "Rev"
+
+msgid "Last Change"
+msgstr "Última modificación"
+
+msgid "Go to repository index"
+msgstr "Ir al índice de repositorios"
+
+msgid "Go to repository root"
+msgstr "Ir a la raíz del respositorio"
+
+#, python-format
+msgid "View %(name)s"
+msgstr "Ver %(name)s"
+
+msgid "View Root Directory"
+msgstr "Ver Directorio Raíz"
+
+msgid "(log)"
+msgstr "(log)"
+
+msgid "Revision Log Mode:"
+msgstr "Modo del registro de revisiones:"
+
+msgid "Stop on copy"
+msgstr "Detenerse en copias"
+
+msgid "Follow copies"
+msgstr "Seguir copias"
+
+msgid "Show only adds and deletes"
+msgstr "Mostrar solo agregados y eliminaciones"
+
+msgid ""
+"[1:\n"
+"              View log starting at\n"
+"              [2:]\n"
+"            ]\n"
+"            [3:\n"
+"              and back to\n"
+"              [4:]\n"
+"            ]"
+msgstr ""
+"[1:\n"
+"              Ver log comenzando en\n"
+"              [2:]\n"
+"            ]\n"
+"            [3:\n"
+"              y hasta\n"
+"              [4:]\n"
+"            ]"
+
+msgid ""
+"[1:\n"
+"              Show at most\n"
+"              [2:]\n"
+"              revisions per page.\n"
+"            ]"
+msgstr ""
+"[1:\n"
+"              Mostrar como máximo\n"
+"              [2:]\n"
+"              revisiones por página.\n"
+"            ]"
+
+msgid "Show full log messages"
+msgstr "Mostrar mensajes de registro completos"
+
+msgid "Copied or renamed"
+msgstr "Copiados o rebautizados"
+
+msgid "Diff from Old Revision to New Revision (as selected in the Diff column)"
+msgstr ""
+"Diff entre Revisión Antigua y Revisión Nueva (seleccione las mismas en la "
+"columna Diff)"
+
+msgid "Graph"
+msgstr ""
+
+msgid "Old / New"
+msgstr "Antiguo / Nuevo"
+
+msgid "Diff"
+msgstr "Diff"
+
+msgid "Age"
+msgstr "Antigüedad"
+
+msgid "Log Message"
+msgstr "Mensaje de registro"
+
+msgid "No revisions found"
+msgstr "No se encontraron revisiones"
+
+#, python-format
+msgid "copied from [1:%(path)s]:"
+msgstr "copiado desde [1:%(path)s]:"
+
+#, python-format
+msgid "From [%(rev)s]"
+msgstr "Desde [%(rev)s]"
+
+#, python-format
+msgid "To [%(rev)s]"
+msgstr "Hasta [%(rev)s]"
+
+msgid "View log starting at this revision"
+msgstr "Ver registro comenzando en esta revisión"
+
+#, python-format
+msgid "Browse at revision %(rev)s"
+msgstr "Navegar en revisión %(rev)s"
+
+#, python-format
+msgid "View removal changeset [%(rev)s]"
+msgstr "Ver conjunto de cambios de eliminación [%(rev)s]"
+
+#, python-format
+msgid "View changeset [%(rev)s] restricted to %(path)s"
+msgstr "Ver el conjunto de cambios [%(rev)s] restringido a %(path)s"
+
+msgid ""
+"[1:Note:] See [2:TracRevisionLog]\n"
+"        for help on using the revision log."
+msgstr ""
+"[1:Nota:] vea [2:TracRevisionLog]\n"
+"        para obtener ayuda acerca de cómo usar el histórico de revisiones."
+
+#, fuzzy, python-format
+msgid "ChangeLog for %(path)s in %(repo)s"
+msgstr "Historial de cambios de %(path)s %(repo)s"
+
+#, fuzzy, python-format
+msgid "ChangeLog for %(path)s"
+msgstr "Historial de cambios de %(path)s"
+
+#, python-format
+msgid "Generated by Trac %(version)s"
+msgstr "Generado por Trac %(version)s"
+
+msgid "Browse Source"
+msgstr "Navegar código"
+
+msgid "Invalid changeset number"
+msgstr "Número de conjunto de cambios inválido"
+
+#, python-format
+msgid "No node %(path)s"
+msgstr "No existe el nodo %(path)s"
+
+#, python-format
+msgid "Revision %(num)s"
+msgstr "Revisión %(num)s"
+
+msgid "Previous Revision"
+msgstr "Revisión anterior"
+
+msgid "Next Revision"
+msgstr "Revisión siguiente"
+
+msgid "Latest Revision"
+msgstr "Revisión mas actual"
+
+msgid "Parent directory"
+msgstr "Directorio padre"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "View file without annotations"
+msgstr "Ver archivos sin annotations"
+
+msgid "Blame"
+msgstr "Acusar"
+
+msgid ""
+"Annotate each line with the last changed revision (this can be time "
+"consuming...)"
+msgstr ""
+"Anotar cada línea con la revisión de la última modificación (esto puede "
+"insumir tiempo...)"
+
+msgid "Revision Log"
+msgstr "Historial de revisiones"
+
+msgid "Repository URL"
+msgstr "URL de repositorio"
+
+msgid "Zip Archive"
+msgstr "Archivo Zip"
+
+msgid "Revision in which the line changed"
+msgstr "Revisión en la cual la línea fué modificada "
+
+msgid ""
+"Display the list of available repositories.\n"
+"\n"
+"Can be given the following named arguments:\n"
+"\n"
+"  ''format''::\n"
+"    Select the rendering format:\n"
+"    - ''compact'' produces a comma-separated list of repository prefix\n"
+"      names (default)\n"
+"    - ''list'' produces a description list of repository prefix names\n"
+"    - ''table'' produces a table view, similar to the one visible in\n"
+"      the ''Browse View'' page\n"
+"  ''glob''::\n"
+"    Do a glob-style filtering on the repository names (defaults to '*')\n"
+"  ''order''::\n"
+"    Order repositories by the given column (one of \"name\", \"date\" or\n"
+"    \"author\")\n"
+"  ''desc''::\n"
+"    When set to 1, order by descending order\n"
+"\n"
+"(''since 0.12'')"
+msgstr ""
+
+#, python-format
+msgid "View repository %(repo)s"
+msgstr "Ver repositorio %(repo)s"
+
+#, python-format
+msgid "Can't compare across different repositories: %(old)s vs. %(new)s"
+msgstr ""
+"No es posible realizar comparaciones entre diferentes repositorios: %(old)s "
+"vs. %(new)s"
+
+msgid "No repository specified and no default repository configured."
+msgstr ""
+"No se ha especificado un repositorio y no hay configurado un repositorio "
+"por omisión"
+
+msgid "Invalid Changeset Number"
+msgstr "Número de conjunto de cambios invalido"
+
+msgid "Unified Diff"
+msgstr "Diff en formato unificado"
+
+msgid "Previous Changeset"
+msgstr "Conjunto de cambios anterior"
+
+msgid "Next Changeset"
+msgstr "Conjunto de cambios siguiente"
+
+msgid "Reverse Diff"
+msgstr "Diff reverso"
+
+#, python-format
+msgid "Changeset %(id)s for %(path)s"
+msgstr "Conjunto de cambios %(id)s para %(path)s"
+
+#, python-format
+msgid "Changeset %(id)s"
+msgstr "Conjunto de cambios %(id)s"
+
+#, python-format
+msgid "Show revision %(rev)s of this file in browser"
+msgstr "Mostrar revisión %(rev)s de este archivo en el browser"
+
+#, python-format
+msgid "Show the changeset %(id)s restricted to %(path)s"
+msgstr "Mostrar el conjunto de cambios %(id)s restringido a %(path)s"
+
+#, python-format
+msgid "Show the %(range)s differences restricted to %(path)s"
+msgstr "Mostrar las %(range)s diferencias restringidas a %(path)s"
+
+#. TRANSLATOR: 'latest' (revision)
+msgid "latest"
+msgstr "más actual"
+
+#, python-format
+msgid "Diff [%(old_rev)s:%(new_rev)s] for %(path)s"
+msgstr "Diff [%(old_rev)s:%(new_rev)s] de %(path)s"
+
+#, python-format
+msgid "Diff from %(old_path)s@%(old_rev)s to %(new_path)s@%(new_rev)s"
+msgstr "Diff de %(old_path)s@%(old_rev)s a %(new_path)s@%(new_rev)s"
+
+msgid "Changesets in all repositories"
+msgstr "Conjuntos de cambios en todos los repositorios"
+
+msgid "Repository changesets"
+msgstr "Conjuntos de cambios en el repositorio"
+
+#, python-format
+msgid "Changeset in %(repo)s "
+msgid_plural "Changesets in %(repo)s "
+msgstr[0] "Conjunto de cambios en %(repo)s "
+msgstr[1] "Conjuntos de cambios en %(repo)s "
+
+msgid "Changeset "
+msgid_plural "Changesets "
+msgstr[0] "Conjunto de cambios "
+msgstr[1] "Conjuntos de cambios "
+
+#, python-format
+msgid "No permission to view changeset %(rev)s on %(repos)s"
+msgstr "Sin permiso para ver conjunto de cambios %(rev)s en %(repos)s"
+
+msgid "No default repository defined"
+msgstr "No hay definido un repositorio por omisión"
+
+msgid "Changesets"
+msgstr "Conjuntos de cambios"
+
+#, python-format
+msgid ""
+"The file or directory '%(path)s' doesn't exist at revision %(rev)s or at "
+"any previous revision."
+msgstr ""
+"El archivo o directorio '%(path)s' no existe en la revisión %(rev)s ni en "
+"ninguna revisión anterior."
+
+msgid "Nonexistent path"
+msgstr "Ruta inexistente"
+
+#, python-format
+msgid "Revision Log (restarting at %(path)s, rev. %(rev)s)"
+msgstr "Histórico de revisiones (reiniciando en %(path)s, rev. %(rev)s)"
+
+msgid "ChangeLog"
+msgstr "Registro de cambios"
+
+msgid "View Latest Revision"
+msgstr "Ver revisión mas actual"
+
+msgid "Older Revisions"
+msgstr "Revisiones antiguas"
+
+msgid "No permission to view change log"
+msgstr "Sin permiso para ver el historial de cambios"
+
+#. TRANSLATOR: You can 'search' in the repository history... (link)
+msgid "search"
+msgstr "buscar"
+
+#, python-format
+msgid ""
+"You can %(search)s in the repository history to see if that path existed "
+"but was later removed"
+msgstr ""
+"Puede %(search)s en la historia del repositorio para ver si esa ruta "
+"existió en algún momento y fué eliminada con posterioridad"
+
+#, python-format
+msgid "Invalid URL encoding (was %(path_info)r)"
+msgstr "Encoding de URL inválido (%(path_info)r)"
+
+#, python-format
+msgid "File %(path)s not found"
+msgstr "No se encontró el archivo %(path)s"
+
+#, python-format
+msgid "logged in as %(user)s"
+msgstr "identificado como %(user)s"
+
+msgid "Logout"
+msgstr "Salir"
+
+msgid "Login"
+msgstr "Ingresar"
+
+#. TRANSLATOR: ... refer to the 'installation documentation'. (link)
+msgid "installation documentation"
+msgstr "documentación de instalación"
+
+msgid "Configuring Authentication"
+msgstr "Configurando autenticación"
+
+#, python-format
+msgid ""
+"Authentication information not available. Please refer to the %(inst_doc)s."
+msgstr ""
+"Información de autenticación no disponible. Por favor consulte %(inst_doc)s."
+
+#, python-format
+msgid "Already logged in as %(user)s."
+msgstr "Ya identificado como %(user)s."
+
+#, python-format
+msgid "Error with navigation contributor \"%(name)s\""
+msgstr "Error con el 'navigation contributor' \"%(name)s\""
+
+msgid "(unknown template location)"
+msgstr "(ubicación de plantilla desconocida)"
+
+#, python-format
+msgid "Genshi %(error)s error while rendering template %(location)s"
+msgstr ""
+"Error de Genshi %(error)s cuando se renderizaba la plantilla %(location)s"
+
+msgid "anonymous"
+msgstr "anónimo"
+
+msgid "Secure cookies are enabled, you must use https to submit forms."
+msgstr ""
+"Están activas las cookies seguras, debe usar https para enviar formularios."
+
+msgid "Do you have cookies enabled?"
+msgstr "¿Tiene activado el uso de cookies?"
+
+#, python-format
+msgid "Missing or invalid form token. %(msg)s"
+msgstr "Token de formulario faltante o inválido. %(msg)s"
+
+msgid ""
+"Clearsilver templates are no longer supported, please contact your Trac "
+"administrator."
+msgstr ""
+
+#, python-format
+msgid "Error: %(message)s"
+msgstr "Error: %(message)s"
+
+#. TRANSLATOR: ... not logged in, you may want to 'do so' now (link)
+msgid "do so"
+msgstr "hacerlo"
+
+#, python-format
+msgid "You are currently not logged in. You may want to %(do_so)s now."
+msgstr "No ha ingresado al sistema. Puede %(do_so)s ahora."
+
+msgid "''System information not available''\n"
+msgstr "''No hay disponible información sobre el sistema''\n"
+
+msgid "''Plugin information not available''\n"
+msgstr "''No hay disponible información sobre plugins''\n"
+
+#, python-format
+msgid ""
+"==== How to Reproduce ====\n"
+"\n"
+"While doing a %(method)s operation on `%(path_info)s`, Trac issued an "
+"internal error.\n"
+"\n"
+"''(please provide additional details here)''\n"
+"\n"
+"Request parameters:\n"
+"{{{\n"
+"%(req_args)s\n"
+"}}}\n"
+"\n"
+"User agent: `#USER_AGENT#`\n"
+"\n"
+"==== System Information ====\n"
+"%(sys_info)s\n"
+"==== Enabled Plugins ====\n"
+"%(enabled_plugins)s\n"
+"==== Python Traceback ====\n"
+"{{{\n"
+"%(traceback)s}}}"
+msgstr ""
+"==== Como Reproducir ====\n"
+"\n"
+"Trac generó un error interno mientras realizaba una operación %(method)s en "
+"`%(path_info)s`.\n"
+"\n"
+"''(por favor provea aquí detalles adicionales)''\n"
+"\n"
+"Parámetros del rquerimiento:\n"
+"{{{\n"
+"%(req_args)s\n"
+"}}}\n"
+"\n"
+"Agente de usuario: `#USER_AGENT#`\n"
+"\n"
+"==== Información de Sistema ====\n"
+"%(sys_info)s\n"
+"==== Plugins activos ====\n"
+"%(enabled_plugins)s\n"
+"==== Traceback Python ====\n"
+"{{{\n"
+"%(traceback)s}}}"
+
+#, python-format
+msgid "Session '%(id)s' already exists. Please choose a different session ID."
+msgstr ""
+"Ya existe la sesión '%(id)s'. Por favor elija un ID de sesión diferente."
+
+msgid "Error renaming session"
+msgstr "Ha ocurrido un error mientra se cambiaba el nombre de la sesión"
+
+msgid "SID"
+msgstr "SID"
+
+msgid "Auth"
+msgstr "Auth"
+
+msgid "Last Visit"
+msgstr "Última visita"
+
+msgid "Email"
+msgstr "Email"
+
+#, python-format
+msgid "Session '%(sid)s' already exists"
+msgstr "La sesión '%(sid)s' ya existe."
+
+#, python-format
+msgid "Invalid attribute '%(attr)s'"
+msgstr "Atributo inválido '%(attr)s'"
+
+#, python-format
+msgid "Session '%(sid)s' not found"
+msgstr "No se encontró la sesión '%(sid)s'"
+
+#, python-format
+msgid "Page '%(page)s' not found"
+msgstr "No se encontró la página '%(page)s'"
+
+#, python-format
+msgid "Invalid Wiki page name '%(name)s'"
+msgstr "Página Wiki inválida: '%(name)s'"
+
+#, python-format
+msgid "'%(name)s' is not a file"
+msgstr "'%(name)s' no es un archivo"
+
+#, python-format
+msgid "  %(title)s already exists"
+msgstr "   %(title)s ya existe"
+
+#, python-format
+msgid "  %(title)s is already up to date"
+msgstr "  %(title)s no necesita actualización"
+
+#, python-format
+msgid "  %(page)s imported from %(filename)s"
+msgstr "  %(page)s importada desde %(filename)s"
+
+msgid "Edits"
+msgstr "Modificaciones"
+
+msgid "A new name is mandatory for a rename."
+msgstr "Es obligatorio especificar un nuevo nombre."
+
+msgid "The new name is invalid."
+msgstr "El nuevo nombre es inválido"
+
+#, python-format
+msgid "The page %(name)s already exists."
+msgstr "Ya existe la página %(name)s."
+
+msgid "Deleted pages"
+msgstr "Páginas eliminadas"
+
+#, python-format
+msgid "'%(name)s' is not a directory"
+msgstr "'%(name)s' no es un directorio"
+
+msgid "no permission to view this wiki page"
+msgstr "sin permisos para ver esta página wiki"
+
+#, python-format
+msgid "HTML parsing error: %(message)s"
+msgstr "Error en interpretación de HTML: %(message)s"
+
+msgid ""
+"Error: Forbidden character sequence \"--\" in htmlcomment wiki code block"
+msgstr ""
+"Error: Secuencia de caracteres no permitida \"--\" en bloque de código wiki "
+"htmlcomment"
+
+#, python-format
+msgid "!#%(name)s must contain at most one table"
+msgstr "!#%(name)s debe contener como máximo una tabla"
+
+#, python-format
+msgid "!#%(name)s must contain at least one table cell (and table cells only)"
+msgstr ""
+"!#%(name)s debe contener al menos una celda de tabla (y solamente celdas de "
+"tabla)"
+
+#, python-format
+msgid "%(target)s in %(name)s"
+msgstr "%(target)s en %(name)s"
+
+#, python-format
+msgid "Can't view %(link)s:"
+msgstr "No puede ver %(link)s:"
+
+msgid "Provide a list of known InterTrac prefixes."
+msgstr ""
+
+msgid "The Trac Project"
+msgstr "El Proyecto Trac"
+
+msgid "Provide a description list for the known InterWiki prefixes."
+msgstr ""
+
+msgid ""
+"Insert an alphabetic list of all wiki pages into the output.\n"
+"\n"
+"Accepts a prefix string as parameter: if provided, only pages with names\n"
+"that start with the prefix are included in the resulting list. If this\n"
+"parameter is omitted, all pages are listed.\n"
+"If the prefix is specified, a second argument of value `hideprefix`\n"
+"can be given as well, in order to remove that prefix from the output.\n"
+"\n"
+"Alternate `format` and `depth` named parameters can be specified:\n"
+" - `format=compact`: The pages are displayed as comma-separated links.\n"
+" - `format=group`: The list of pages will be structured in groups\n"
+"   according to common prefix. This format also supports a `min=n`\n"
+"   argument, where `n` is the minimal number of pages for a group.\n"
+" - `format=hierarchy`: The list of pages will be structured according\n"
+"   to the page name path hierarchy. This format also supports a `min=n`\n"
+"   argument, where higher `n` flatten the display hierarchy\n"
+" - `depth=n`: limit the depth of the pages to list. If set to 0,\n"
+"   only toplevel pages will be shown, if set to 1, only immediate\n"
+"   children pages will be shown, etc. If not set, or set to -1,\n"
+"   all pages in the hierarchy will be shown.\n"
+" - `include=page1:page*2`: include only pages that match an item in the\n"
+"   colon-separated list of pages. If the list is empty, or if no `include`\n"
+"   argument is given, include all pages.\n"
+" - `exclude=page1:page*2`: exclude pages that match an item in the colon-\n"
+"   separated list of pages.\n"
+"\n"
+"The `include` and `exclude` lists accept shell-style patterns."
+msgstr ""
+
+msgid ""
+"List all pages that have recently been modified, ordered by the\n"
+"time they were last modified.\n"
+"\n"
+"This macro accepts two ordered arguments and a named argument. The named\n"
+"argument can be placed in any position within the argument list.\n"
+"\n"
+"The first parameter is a prefix string: if provided, only pages with names\n"
+"that start with the prefix are included in the resulting list. If this\n"
+"parameter is omitted, all pages are included in the list.\n"
+"\n"
+"The second parameter is the maximum number of pages to include in the\n"
+"list.\n"
+"\n"
+"The `group` parameter determines how the list is presented:\n"
+"  `group=date` :: The pages are presented in bulleted lists that are\n"
+"    grouped by date (default).\n"
+"  `group=none` :: The pages are presented in a single bulleted list.\n"
+"\n"
+"Tip: if you only want to specify a maximum number of entries and\n"
+"don't want to filter by prefix, specify an empty first parameter,\n"
+"e.g. `[[RecentChanges(,10,group=none)]]`."
+msgstr ""
+
+msgid ""
+"Display a structural outline of the current wiki page, each item in the\n"
+"outline being a link to the corresponding heading.\n"
+"\n"
+"This macro accepts four optional parameters:\n"
+"\n"
+" * The first is a number or range that allows configuring the minimum and\n"
+"   maximum level of headings that should be included in the outline. For\n"
+"   example, specifying \"1\" here will result in only the top-level "
+"headings\n"
+"   being included in the outline. Specifying \"2-3\" will make the outline\n"
+"   include all headings of level 2 and 3, as a nested list. The default is\n"
+"   to include all heading levels.\n"
+" * The second parameter can be used to specify a custom title (the default\n"
+"   is no title).\n"
+" * The third parameter selects the style of the outline. This can be\n"
+"   either `inline` or `pullout` (the latter being the default). The\n"
+"   `inline` style renders the outline as normal part of the content, while\n"
+"   `pullout` causes the outline to be rendered in a box that is by default\n"
+"   floated to the right side of the other content.\n"
+" * The fourth parameter specifies whether the outline is numbered or not.\n"
+"   It can be either `numbered` or `unnumbered` (the former being the\n"
+"   default). This parameter only has an effect in `inline` style."
+msgstr ""
+
+msgid ""
+"Embed an image in wiki-formatted text.\n"
+"\n"
+"The first argument is the file specification. The file specification may\n"
+"reference attachments in three ways:\n"
+" * `module:id:file`, where module can be either '''wiki''' or "
+"'''ticket''',\n"
+"   to refer to the attachment named ''file'' of the specified wiki page or\n"
+"   ticket.\n"
+" * `id:file`: same as above, but id is either a ticket shorthand or a Wiki\n"
+"   page name.\n"
+" * `file` to refer to a local attachment named 'file'. This only works "
+"from\n"
+"   within that wiki page or a ticket.\n"
+"\n"
+"Also, the file specification may refer to repository files, using the\n"
+"`source:file` syntax (`source:file@rev` works also).\n"
+"\n"
+"Files can also be accessed with a direct URLs; `/file` for a\n"
+"project-relative, `//file` for a server-relative, or `http://server/file`\n"
+"for absolute location of the file.\n"
+"\n"
+"The remaining arguments are optional and allow configuring the attributes\n"
+"and style of the rendered `<img>` element:\n"
+" * digits and unit are interpreted as the size (ex. 120, 25%)\n"
+"   for the image\n"
+" * `right`, `left`, `center`, `top`, `bottom` and `middle` are interpreted\n"
+"   as the alignment for the image (alternatively, the first three can be\n"
+"   specified using `align=...` and the last three using `valign=...`)\n"
+" * `link=some TracLinks...` replaces the link to the image source by the\n"
+"   one specified using a TracLinks. If no value is specified, the link is\n"
+"   simply removed.\n"
+" * `nolink` means without link to image source (deprecated, use `link=`)\n"
+" * `key=value` style are interpreted as HTML attributes or CSS style\n"
+"   indications for the image. Valid keys are:\n"
+"    * align, valign, border, width, height, alt, title, longdesc, class,\n"
+"      margin, margin-(left,right,top,bottom), id and usemap\n"
+"    * `border`, `margin`, and `margin-`* can only be a single number\n"
+"    * `margin` is superseded by `center` which uses auto margins\n"
+"\n"
+"Examples:\n"
+"{{{\n"
+"    [[Image(photo.jpg)]]                           # simplest\n"
+"    [[Image(photo.jpg, 120px)]]                    # with image width size\n"
+"    [[Image(photo.jpg, right)]]                    # aligned by keyword\n"
+"    [[Image(photo.jpg, nolink)]]                   # without link to "
+"source\n"
+"    [[Image(photo.jpg, align=right)]]              # aligned by attribute\n"
+"}}}\n"
+"\n"
+"You can use image from other page, other ticket or other module.\n"
+"{{{\n"
+"    [[Image(OtherPage:foo.bmp)]]    # if current module is wiki\n"
+"    [[Image(base/sub:bar.bmp)]]     # from hierarchical wiki page\n"
+"    [[Image(#3:baz.bmp)]]           # if in a ticket, point to #3\n"
+"    [[Image(ticket:36:boo.jpg)]]\n"
+"    [[Image(source:/images/bee.jpg)]] # straight from the repository!\n"
+"    [[Image(htdocs:foo/bar.png)]]   # image file in project htdocs dir.\n"
+"}}}\n"
+"\n"
+"''Adapted from the Image.py macro created by Shun-ichi Goto\n"
+"<gotoh@taiyo.co.jp>''"
+msgstr ""
+
+#, python-format
+msgid "No image \"%(id)s\" attached to %(parent)s"
+msgstr "No existe imagen \"%(id)s\" adjunta a %(parent)s"
+
+msgid ""
+"Display a list of all installed Wiki macros, including documentation if\n"
+"available.\n"
+"\n"
+"Optionally, the name of a specific macro can be provided as an argument. "
+"In\n"
+"that case, only the documentation for that macro will be rendered.\n"
+"\n"
+"Note that this macro will not be able to display the documentation of\n"
+"macros if the `PythonOptimize` option is enabled for mod_python!"
+msgstr ""
+
+#, python-format
+msgid "Error: Can't get description for macro %(name)s"
+msgstr "Error: No pudo obtenerse una descripción para la macro %(name)s"
+
+msgid "Aliases:"
+msgstr "Alias:"
+
+msgid "Sorry, no documentation found"
+msgstr "Lamentablemente no se ha encontrado documentación"
+
+msgid ""
+"Produce documentation for the Trac configuration file.\n"
+"\n"
+"Typically, this will be used in the TracIni page.\n"
+"Optional arguments are a configuration section filter,\n"
+"and a configuration option name filter: only the configuration\n"
+"options whose section and name start with the filters are output."
+msgstr ""
+
+#, fuzzy
+msgid "(no default)"
+msgstr "(por omisión)"
+
+msgid ""
+"List all known mime-types which can be used as WikiProcessors.\n"
+"\n"
+"Can be given an optional argument which is interpreted as mime-type filter."
+msgstr ""
+
+msgid "MIME Types"
+msgstr "Tipos MIME"
+
+msgid ""
+"Display a table of content for the Trac guide.\n"
+"\n"
+"This macro shows a quick and dirty way to make a table-of-contents\n"
+"for the Help/Guide. The table of contents will contain the Trac* and\n"
+"WikiFormatting pages, and can't be customized. Search for TocMacro for a\n"
+"a more customizable table of contents."
+msgstr ""
+
+msgid "Table of Contents"
+msgstr "Tabla de Contenidos"
+
+msgid "Page not modified"
+msgstr "No se ha modificado la página"
+
+#, python-format
+msgid "Can't rename to existing %(name)s page."
+msgstr ""
+"Al cambiar un nombre no se puede usar el nombre de una página ya existente "
+"%(name)s."
+
+msgid "Wiki"
+msgstr "Wiki"
+
+msgid "Help/Guide"
+msgstr "Ayuda/Guía"
+
+#, python-format
+msgid "No version \"%(num)s\" for Wiki page \"%(name)s\""
+msgstr "No existe la versión \"%(num)s\" de la página \"%(name)s\" del Wiki"
+
+#, python-format
+msgid "The wiki page is too long (must be less than %(num)s characters)"
+msgstr ""
+"La página wiki es demasiado grande (debe contener menos de %(num)s "
+"caracteres)"
+
+#, python-format
+msgid "The Wiki page field '%(field)s' is invalid: %(message)s"
+msgstr "El campo '%(field)s' de la página Wiki es inválido: %(message)s"
+
+#, python-format
+msgid "Invalid Wiki page: %(message)s"
+msgstr "Página Wiki invalida: %(message)s"
+
+#. TRANSLATOR: wiki page
+msgid "currently edited"
+msgstr "actualmente modificándose"
+
+#, python-format
+msgid "The page %(name)s has been deleted."
+msgstr "Se ha eliminado la página %(name)s."
+
+#, python-format
+msgid ""
+"The versions %(from_)d to %(to)d of the page %(name)s have been deleted."
+msgstr ""
+"Se han eliminado las versiones %(from_)d a %(to)d de la página %(name)s."
+
+#, python-format
+msgid "The version %(version)d of the page %(name)s has been deleted."
+msgstr "Se ha eliminado la versión %(version)d de la página %(name)s."
+
+msgid ""
+"The new name is invalid (a name which is separated with slashes cannot be "
+"'.' or '..')."
+msgstr ""
+"El nuevo nombre es inválido (un nombre separado con barras no puede ser '.' "
+"o '..')."
+
+msgid "The new name must be different from the old name."
+msgstr "El nombre nuevo debe ser diferente del nombre antiguo."
+
+#, python-format
+msgid "See [wiki:\"%(name)s\"]."
+msgstr "Vea [wiki:\"%(name)s\"]."
+
+#, python-format
+msgid "Your changes have been saved in version %(version)s."
+msgstr "Sus cambios han sido grabados en la versión %(version)s."
+
+msgid "Page not modified, showing latest version."
+msgstr "La página no se ha modificado, se muestra la versión mas actual."
+
+#, python-format
+msgid "Version %(num)s of page \"%(name)s\" does not exist"
+msgstr "No existe la versión %(num)s de la página \"%(name)s\""
+
+msgid "Page history"
+msgstr "Historial de la página"
+
+msgid "Wiki History"
+msgstr "Historial del Wiki"
+
+#, fuzzy, python-format
+msgid "Reverted to version %(version)s."
+msgstr "Eliminar la versión %(version)s"
+
+#, python-format
+msgid "Page %(name)s does not exist"
+msgstr "No existe la página %(name)s"
+
+#, python-format
+msgid "Back to %(wikipage)s"
+msgstr "Volver a %(wikipage)s"
+
+#, python-format
+msgid "Page %(name)s not found"
+msgstr "No se encontró la página %(name)s"
+
+msgid "View latest version"
+msgstr "Ver versión mas reciente"
+
+msgid "View parent page"
+msgstr "ver página padre"
+
+msgid "Previous Version"
+msgstr "Versión anterior"
+
+msgid "Next Version"
+msgstr "Versión siguiente"
+
+msgid "View Latest Version"
+msgstr "Ver versión mas reciente"
+
+msgid "Up"
+msgstr "Arriba"
+
+msgid "Start Page"
+msgstr "Página principal"
+
+msgid "Index"
+msgstr "Glosario"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Wiki changes"
+msgstr "Cambios en el wiki"
+
+#, python-format
+msgid "%(page)s edited"
+msgstr "%(page)s modificada"
+
+#, python-format
+msgid "%(page)s created"
+msgstr "%(page)s creada"
+
+#, python-format
+msgid "Delete versions %(from)s to %(to)s of [1:%(name)s]"
+msgstr "Eliminar versiones %(from)s a %(to)s de [1:%(name)s]"
+
+#, python-format
+msgid "Delete version %(version)s of [1:%(name)s]"
+msgstr "Eliminar la versión %(version)s de [1:%(name)s]"
+
+#, python-format
+msgid "Delete [1:%(name)s]"
+msgstr "Eliminar [1:%(name)s]"
+
+#, python-format
+msgid ""
+"[1:\n"
+"                  Are you sure you want to delete versions %(from)s to "
+"%(to)s of this page?\n"
+"                ]\n"
+"                [2:]\n"
+"                  Removing [3:\n"
+"                    %(versions)s versions] of the page,\n"
+"                  which was first modified %(first_modified)s and last "
+"modified %(last_modified)s."
+msgstr ""
+
+#, python-format
+msgid "Are you sure you want to delete version %(version)s of this page?"
+msgstr ""
+"¿Está seguro/a de que desea eliminar la versión %(version)s de esta página?"
+
+#, fuzzy, python-format
+msgid ""
+"This is the only [1:\n"
+"                      version] of the page,\n"
+"                    created %(created)s, so the page will be removed "
+"completely!"
+msgstr ""
+
+#, fuzzy, python-format
+msgid "Modified %(modified)s."
+msgstr "Modificado por última vez hace %(modified)s"
+
+msgid "Are you sure you want to completely delete this page?"
+msgstr "¿Está seguro/a de que desea eliminar completamente esta página?"
+
+#, python-format
+msgid ""
+"Removing the one and only [1:\n"
+"                        version] of the page, which was created %(created)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"Removing all [1:\n"
+"                        %(versions)s versions] of the page,\n"
+"                      which was created %(created)s and last modified "
+"%(modified)s."
+msgstr ""
+
+msgid "Delete those versions"
+msgstr "Eliminar estas versiones"
+
+msgid "Delete this version"
+msgstr "Eliminar esta versión"
+
+msgid "Delete page"
+msgstr "Eliminar página"
+
+#, python-format
+msgid "Delete version %(old_version)d to version %(version)d"
+msgstr "Eliminar desde versión %(old_version)d a versión %(version)d"
+
+#, python-format
+msgid "Delete version %(version)d"
+msgstr "Eliminar la versión %(version)d"
+
+msgid "See the diffs"
+msgstr "Ver los diffs"
+
+msgid "Review"
+msgstr "Revisar"
+
+msgid "See the preview"
+msgstr "Vista previa"
+
+#, fuzzy, python-format
+msgid "Editing %(name)s"
+msgstr "Hito %(name)s"
+
+msgid "Someone else has modified that page since you started your edits."
+msgstr "Alguien ha modificado esa página desde que usted comenzó a editarla."
+
+msgid ""
+"[1:If you save right away, you risk to revert those changes]\n"
+"        (highlighted below as deletions)."
+msgstr ""
+"[1:Si decide grabar inmediatamente, corre el riesgo de deshacer esos "
+"cambios]\n"
+"        (resaltados mas abajo como eliminaciones)."
+
+msgid ""
+"Please review all those changes and manually merge them with your\n"
+"        own changes. [1:]\n"
+"        If you're unsure about what you're doing, please press [2:Cancel]\n"
+"        (losing your changes) and start editing the latest version of the "
+"page\n"
+"        again."
+msgstr ""
+"Por favor revise todos esos cambios y fusione manualmente los mismos\n"
+"        con los suyos. [1:]\n"
+"        Si no está seguro/a acerca de lo que está haciendo por favor "
+"presione [2:Cancelar]\n"
+"        (se perderán los cambios que realizó) y comience nuevamente a\n"
+"        modificar la versión mas actual de la página."
+
+#, python-format
+msgid ""
+"Change information for future version %(version)s (modified by %(author)s):"
+msgstr ""
+"Información de cambio para versión futura %(version)s (modificado por "
+"%(author)s):"
+
+msgid "Go to the editor"
+msgstr "Ir al editor"
+
+msgid "Review Changes"
+msgstr "Revisar cambios"
+
+msgid "No changes"
+msgstr "Sin cambios"
+
+msgid "Go to Save, Preview, Review or Cancel buttons"
+msgstr "Ir a los botones Grabar, Vista previa, Revisar o Cancelar"
+
+msgid "Actions"
+msgstr "Acciones"
+
+msgid ""
+"Sorry, this page has been modified by somebody else since you started\n"
+"            editing. Your changes cannot be saved."
+msgstr ""
+"Disculpe, esta página ha sido modificada por alguien mas desde que Ud. "
+"comenzó\n"
+" a editarla. No es posible grabar sus cambios."
+
+msgid "Adjust edit area height:"
+msgstr "Ajustar la altura del área de edición:"
+
+msgid ""
+"Selecting and pressing 'Preview' enters a two-column [edit|preview] mode"
+msgstr ""
+"Seleccionar y presionar 'Vista previa' lleva a un modo de "
+"modificación|vista previa en dos columnas"
+
+msgid "Edit side-by-side"
+msgstr "Modificar lado a lado"
+
+msgid ""
+"[1:Note:] See [2:WikiFormatting] and\n"
+"        [3:TracWiki] for help on editing wiki content."
+msgstr ""
+"[1:Nota:] Vea [2:WikiFormatting] y\n"
+"        [3:TracWiki] para obtener ayuda acerca de la edición de contenido "
+"wiki."
+
+msgid "Change information"
+msgstr "Información sobre cambios"
+
+msgid "Comment about this change (optional):"
+msgstr "Comentario sobre este cambio (opcional):"
+
+msgid "Page is read-only"
+msgstr "La página no es modificable"
+
+msgid "Merge changes"
+msgstr "Fusionar cambios"
+
+msgid "Preview Page"
+msgstr "Página de Vista previa"
+
+msgid "View WikiStart"
+msgstr "Ver WikiStart"
+
+msgid "wiki:"
+msgstr "wiki:"
+
+#, python-format
+msgid "View %(path)s"
+msgstr "Ver %(path)s"
+
+#, python-format
+msgid "Rename [1:%(name)s]"
+msgstr "Renombrar [1:%(name)s]"
+
+msgid ""
+"Renaming the page will rename all existing versions of the page in place."
+msgstr ""
+"Cambiando el nombre de la página cambiará in-situ todas las versiones "
+"existentes de la misma."
+
+msgid "The complete history of the page will be moved to the new location."
+msgstr "Se moverá a la nueva ubicación la historia completa de la página."
+
+msgid "New name:"
+msgstr "Nuevo nombre:"
+
+msgid "Leave a redirection page at the old location"
+msgstr "Dejar una página de redirección en la ubicación antigua"
+
+msgid "Rename page"
+msgstr "Renombrar página"
+
+#, fuzzy
+msgid "Revert page to this version"
+msgstr "Eliminar esta versión"
+
+msgid "Edit this page"
+msgstr "Modificar esta página"
+
+#, fuzzy, python-format
+msgid ""
+"Version %(version)s (modified by %(author)s, %(date)s)\n"
+"               ([1:diff])"
+msgstr ""
+"Versión %(version)s (modificada por %(author)s, hace %(date)s)\n"
+"               ([1:diff])"
+
+#, python-format
+msgid "Version %(version)s by %(author)s: %(comment)s"
+msgstr "Versión %(version)s por %(author)s: %(comment)s"
+
+#, python-format
+msgid "Version %(version)s by %(author)s"
+msgstr "Versión %(version)s por %(author)s"
+
+#, fuzzy, python-format
+msgid "[1:Last modified] %(reldate)s"
+msgstr "[1:Última modificación] hace %(reldate)s"
+
+#, python-format
+msgid "Last modified on %(date)s"
+msgstr "Última modificación: %(date)s"
+
+#, python-format
+msgid "The page %(name)s does not exist. You can create it here."
+msgstr "No existe la página %(name)s. Puede crearla aquí."
+
+msgid "You could also create the same page higher in the hierarchy:"
+msgstr ""
+"También puede crear la misma página en un nivel mas alto en la jerarquía"
+
+#, fuzzy
+msgid "Revert to this version"
+msgstr "Eliminar esta versión"
+
+msgid "Create this page"
+msgstr "Crear esta página"
+
+msgid "Using the template:"
+msgstr "Usando la plantilla:"
+
+msgid "(blank page)"
+msgstr "(página en blanco)"
+
+msgid ""
+"The following pages have a name similar to this page, and may be related:"
+msgstr ""
+"Las siguientes páginas tienen un nombre similar al de esta página y podrían "
+"estar relacionadas:"
+
+msgid "Path to the Enscript executable."
+msgstr ""
+
+msgid ""
+"List of additional MIME types known by Enscript.\n"
+"For each, a tuple `mimetype:mode:quality` has to be\n"
+"specified, where `mimetype` is the MIME type,\n"
+"`mode` is the corresponding Enscript mode to be used\n"
+"for the conversion and `quality` is the quality ratio\n"
+"associated to this conversion.\n"
+"That can also be used to override the default\n"
+"quality ratio used by the Enscript render, which is 2\n"
+"(''since 0.10'')."
+msgstr ""
+
+msgid "Path to the PHP executable (''since 0.9'')."
+msgstr ""
+
+msgid ""
+"List of additional MIME types known by SilverCity.\n"
+"For each, a tuple `mimetype:mode:quality` has to be\n"
+"specified, where `mimetype` is the MIME type,\n"
+"`mode` is the corresponding SilverCity mode to be used\n"
+"for the conversion and `quality` is the quality ratio\n"
+"associated to this conversion.\n"
+"That can also be used to override the default\n"
+"quality ratio used by the SilverCity render, which is 3\n"
+"(''since 0.10'')."
+msgstr ""
+
+msgid "Location of authz policy configuration file."
+msgstr ""
+
+msgid ""
+"This section provides a way to add arbitrary permissions to a\n"
+"Trac environment. This can be useful for adding new permissions to use\n"
+"for workflow actions, for example.\n"
+"\n"
+"To add new permissions, create a new section `[extra-permissions]` in\n"
+"your `trac.ini`. Every entry in that section defines a meta-permission\n"
+"and a comma-separated list of permissions. For example:\n"
+"{{{\n"
+"[extra-permissions]\n"
+"extra_admin = extra_view, extra_modify, extra_delete\n"
+"}}}\n"
+"This entry will define three new permissions `EXTRA_VIEW`,\n"
+"`EXTRA_MODIFY` and `EXTRA_DELETE`, as well as a meta-permissions\n"
+"`EXTRA_ADMIN` that grants all three permissions.\n"
+"\n"
+"If you don't want a meta-permission, start the meta-name with an\n"
+"underscore (`_`):\n"
+"{{{\n"
+"[extra-permissions]\n"
+"_perms = extra_view, extra_modify\n"
+"}}}"
+msgstr ""
+
+msgid ""
+"Require commands to be enclosed in an envelope.\n"
+"\n"
+"Must be empty or contain two characters. For example, if set to \"[]\",\n"
+"then commands must be in the form of [closes #4]."
+msgstr ""
+
+msgid "Commands that close tickets, as a space-separated list."
+msgstr ""
+
+msgid ""
+"Commands that add a reference, as a space-separated list.\n"
+"\n"
+"If set to the special value <ALL>, all tickets referenced by the\n"
+"message will get a reference to the changeset."
+msgstr ""
+
+msgid ""
+"Check that the committer has permission to perform the requested\n"
+"operations on the referenced tickets.\n"
+"\n"
+"This requires that the user names be the same for Trac and repository\n"
+"operations."
+msgstr ""
+
+msgid "Send ticket change notification when updating a ticket."
+msgstr ""
+
+msgid "Enable persistent caching of commit tree."
+msgstr ""
+
+msgid "Wrap `GitRepository` in `CachedRepository`."
+msgstr ""
+
+msgid ""
+"The length at which a sha1 should be abbreviated to (must\n"
+"be >= 4 and <= 40)."
+msgstr ""
+
+msgid ""
+"The minimum length of an hex-string for which\n"
+"auto-detection as sha1 is performed (must be >= 4 and <= 40)."
+msgstr ""
+
+msgid ""
+"Enable reverse mapping of git email addresses to trac user ids\n"
+"(costly if you have many users)."
+msgstr ""
+
+msgid ""
+"Use git-committer id instead of git-author id for the\n"
+"changeset ''Author'' field."
+msgstr ""
+
+msgid ""
+"Use git-committer timestamp instead of git-author timestamp\n"
+"for the changeset ''Timestamp'' field."
+msgstr ""
+
+msgid "Define charset encoding of paths within git repositories."
+msgstr ""
+
+msgid "Path to the git executable."
+msgstr ""
+
+msgid "Path to a gitweb-formatted projects.list"
+msgstr ""
+
+msgid "Path to the base of your git projects"
+msgstr ""
+
+#, python-format
+msgid ""
+"Template for project URLs. %s will be replaced with the repo\n"
+"name"
+msgstr ""
+
+msgid ""
+"Comma separated list of paths categorized as branches.\n"
+"If a path ends with '*', then all the directory entries found below\n"
+"that path will be included.\n"
+"Example: `/trunk, /branches/*, /projectAlpha/trunk, /sandbox/*`"
+msgstr ""
+
+msgid ""
+"Comma separated list of paths categorized as tags.\n"
+"\n"
+"If a path ends with '*', then all the directory entries found below\n"
+"that path will be included.\n"
+"Example: `/tags/*, /projectAlpha/tags/A-1.0, /projectAlpha/tags/A-v1.1`"
+msgstr ""
+
+msgid ""
+"The TracBrowser for Subversion can interpret the `svn:externals`\n"
+"property of folders. By default, it only turns the URLs into links as\n"
+"Trac can't browse remote repositories.\n"
+"\n"
+"However, if you have another Trac instance (or an other repository\n"
+"browser like [http://www.viewvc.org/ ViewVC]) configured to browse the\n"
+"target repository, then you can instruct Trac which other repository\n"
+"browser to use for which external URL. This mapping is done in the\n"
+"`[svn:externals]` section of the TracIni.\n"
+"\n"
+"Example:\n"
+"{{{\n"
+"[svn:externals]\n"
+"1 = svn://server/repos1                       "
+"http://trac/proj1/browser/$path?rev=$rev\n"
+"2 = svn://server/repos2                       "
+"http://trac/proj2/browser/$path?rev=$rev\n"
+"3 = http://theirserver.org/svn/eng-soft       "
+"http://ourserver/viewvc/svn/$path/?pathrev=25914\n"
+"4 = svn://anotherserver.com/tools_repository  "
+"http://ourserver/tracs/tools/browser/$path?rev=$rev\n"
+"}}}\n"
+"With the above, the\n"
+"`svn://anotherserver.com/tools_repository/tags/1.1/tools` external will\n"
+"be mapped to `http://ourserver/tracs/tools/browser/tags/1.1/tools?rev=`\n"
+"(and `rev` will be set to the appropriate revision number if the\n"
+"external additionally specifies a revision, see the\n"
+"[http://svnbook.red-bean.com/en/1.4/svn.advanced.externals.html SVN Book on "
+"externals]\n"
+"for more details).\n"
+"\n"
+"Note that the number used as a key in the above section is purely used\n"
+"as a place holder, as the URLs themselves can't be used as a key due to\n"
+"various limitations in the configuration file parser.\n"
+"\n"
+"Finally, the relative URLs introduced in\n"
+"[http://subversion.apache.org/docs/release-notes/1.5.html#externals "
+"Subversion 1.5]\n"
+"are not yet supported.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Maximum allowed file size (in bytes) for ticket and wiki\n"
+"attachments."
+msgstr ""
+
+msgid ""
+"Maximum allowed total size (in bytes) for an attachment list to be\n"
+"downloadable as a `.zip`. Set this to -1 to disable download as `.zip`.\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Whether attachments should be rendered in the browser, or\n"
+"only made downloadable.\n"
+"\n"
+"Pretty much any file may be interpreted as HTML by the browser,\n"
+"which allows a malicious user to attach a file containing cross-site\n"
+"scripting attacks.\n"
+"\n"
+"For public sites where anonymous users can create attachments it is\n"
+"recommended to leave this option disabled (which is the default)."
+msgstr ""
+
+msgid ""
+"This section is used to enable or disable components\n"
+"provided by plugins, as well as by Trac itself. The component\n"
+"to enable/disable is specified via the name of the\n"
+"option. Whether its enabled is determined by the option value;\n"
+"setting the value to `enabled` or `on` will enable the\n"
+"component, any other value (typically `disabled` or `off`)\n"
+"will disable the component.\n"
+"\n"
+"The option name is either the fully qualified name of the\n"
+"components or the module/package prefix of the component. The\n"
+"former enables/disables a specific component, while the latter\n"
+"enables/disables any component in the specified\n"
+"package/module.\n"
+"\n"
+"Consider the following configuration snippet:\n"
+"{{{\n"
+"[components]\n"
+"trac.ticket.report.ReportModule = disabled\n"
+"webadmin.* = enabled\n"
+"}}}\n"
+"\n"
+"The first option tells Trac to disable the\n"
+"[wiki:TracReports report module].\n"
+"The second option instructs Trac to enable all components in\n"
+"the `webadmin` package. Note that the trailing wildcard is\n"
+"required for module/package matching.\n"
+"\n"
+"To view the list of active components, go to the ''Plugins''\n"
+"page on ''About Trac'' (requires `CONFIG_VIEW`\n"
+"[wiki:TracPermissions permissions]).\n"
+"\n"
+"See also: TracPlugins"
+msgstr ""
+
+msgid ""
+"Path to the //shared plugins directory//.\n"
+"\n"
+"Plugins in that directory are loaded in addition to those in\n"
+"the directory of the environment `plugins`, with this one\n"
+"taking precedence.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Reference URL for the Trac deployment.\n"
+"\n"
+"This is the base URL that will be used when producing\n"
+"documents that will be used outside of the web browsing\n"
+"context, like for example when inserting URLs pointing to Trac\n"
+"resources in notification e-mails."
+msgstr ""
+
+msgid ""
+"Optionally use `[trac] base_url` for redirects.\n"
+"\n"
+"In some configurations, usually involving running Trac behind\n"
+"a HTTP proxy, Trac can't automatically reconstruct the URL\n"
+"that is used to access it. You may need to use this option to\n"
+"force Trac to use the `base_url` setting also for\n"
+"redirects. This introduces the obvious limitation that this\n"
+"environment will only be usable when accessible from that URL,\n"
+"as redirects are frequently used. ''(since 0.10.5)''"
+msgstr ""
+
+msgid ""
+"Restrict cookies to HTTPS connections.\n"
+"\n"
+"When true, set the `secure` flag on all cookies so that they\n"
+"are only sent to the server on HTTPS connections. Use this if\n"
+"your Trac instance is only accessible through HTTPS. (''since\n"
+"0.11.2'')"
+msgstr ""
+
+msgid "Name of the project."
+msgstr ""
+
+msgid "Short description of the project."
+msgstr ""
+
+msgid ""
+"URL of the main project web site, usually the website in\n"
+"which the `base_url` resides. This is used in notification\n"
+"e-mails."
+msgstr ""
+
+msgid "E-Mail address of the project's administrator."
+msgstr ""
+
+msgid ""
+"Base URL of a Trac instance where errors in this Trac\n"
+"should be reported.\n"
+"\n"
+"This can be an absolute or relative URL, or '.' to reference\n"
+"this Trac instance. An empty value will disable the reporting\n"
+"buttons.  (''since 0.11.3'')"
+msgstr ""
+
+msgid "Page footer text (right-aligned)."
+msgstr ""
+
+msgid "URL of the icon of the project."
+msgstr ""
+
+msgid ""
+"Logging facility to use.\n"
+"\n"
+"Should be one of (`none`, `file`, `stderr`, `syslog`, `winlog`)."
+msgstr ""
+
+msgid ""
+"If `log_type` is `file`, this should be a path to the\n"
+"log-file.  Relative paths are resolved relative to the `log`\n"
+"directory of the environment."
+msgstr ""
+
+msgid ""
+"Level of verbosity in log.\n"
+"\n"
+"Should be one of (`CRITICAL`, `ERROR`, `WARN`, `INFO`, `DEBUG`)."
+msgstr ""
+
+msgid ""
+"Custom logging format.\n"
+"\n"
+"If nothing is set, the following will be used:\n"
+"\n"
+"Trac[$(module)s] $(levelname)s: $(message)s\n"
+"\n"
+"In addition to regular key names supported by the Python\n"
+"logger library (see\n"
+"http://docs.python.org/library/logging.html), one could use:\n"
+"\n"
+"- $(path)s     the path for the current environment\n"
+"- $(basename)s the last path component of the current environment\n"
+"- $(project)s  the project name\n"
+"\n"
+"Note the usage of `$(...)s` instead of `%(...)s` as the latter form\n"
+"would be interpreted by the ConfigParser itself.\n"
+"\n"
+"Example:\n"
+"`($(thread)d) Trac[$(basename)s:$(module)s] $(levelname)s: $(message)s`\n"
+"\n"
+"''(since 0.10.5)''"
+msgstr ""
+
+msgid ""
+"Name of the component implementing `IEmailSender`.\n"
+"\n"
+"This component is used by the notification system to send emails.\n"
+"Trac currently provides `SmtpEmailSender` for connecting to an SMTP\n"
+"server, and `SendmailEmailSender` for running a `sendmail`-compatible\n"
+"executable. (''since 0.12'')"
+msgstr ""
+
+msgid "Enable email notification."
+msgstr ""
+
+msgid "Sender address to use in notification emails."
+msgstr ""
+
+msgid "Sender name to use in notification emails."
+msgstr ""
+
+msgid ""
+"Use the action author as the sender of notification emails.\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid "Reply-To address to use in notification emails."
+msgstr ""
+
+msgid ""
+"Email address(es) to always send notifications to,\n"
+"addresses can be seen by all recipients (Cc:)."
+msgstr ""
+
+msgid ""
+"Email address(es) to always send notifications to,\n"
+"addresses do not appear publicly (Bcc:). (''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Default host/domain to append to address that do not specify\n"
+"one."
+msgstr ""
+
+msgid ""
+"Comma-separated list of domains that should not be considered\n"
+"part of email addresses (for usernames with Kerberos domains)."
+msgstr ""
+
+msgid ""
+"Comma-separated list of domains that should be considered as\n"
+"valid for email addresses (such as localdomain)."
+msgstr ""
+
+msgid ""
+"Specifies the MIME encoding scheme for emails.\n"
+"\n"
+"Valid options are 'base64' for Base64 encoding, 'qp' for\n"
+"Quoted-Printable, and 'none' for no encoding, in which case mails will\n"
+"be sent as 7bit if the content is all ASCII, or 8bit otherwise.\n"
+"(''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Recipients can see email addresses of other CC'ed recipients.\n"
+"\n"
+"If this option is disabled (the default), recipients are put on BCC.\n"
+"(''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Permit email address without a host/domain (i.e. username only).\n"
+"\n"
+"The SMTP server should accept those addresses, and either append\n"
+"a FQDN or use local delivery. (''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Text to prepend to subject line of notification emails.\n"
+"\n"
+"If the setting is not defined, then the [$project_name] prefix.\n"
+"If no prefix is desired, then specifying an empty option\n"
+"will disable it. (''since 0.10.1'')"
+msgstr ""
+
+msgid "SMTP server hostname to use for email notifications."
+msgstr ""
+
+msgid "SMTP server port to use for email notification."
+msgstr ""
+
+msgid "Username for SMTP server. (''since 0.9'')"
+msgstr ""
+
+msgid "Password for SMTP server. (''since 0.9'')"
+msgstr ""
+
+msgid "Use SSL/TLS to send notifications over SMTP. (''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Path to the sendmail executable.\n"
+"\n"
+"The sendmail program must accept the `-i` and `-f` options.\n"
+" (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Name of the component implementing `IPermissionStore`, which is used\n"
+"for managing user and group permissions."
+msgstr ""
+
+msgid ""
+"List of components implementing `IPermissionPolicy`, in the order in\n"
+"which they will be applied. These components manage fine-grained access\n"
+"control to Trac resources.\n"
+"Defaults to the DefaultPermissionPolicy (pre-0.11 behavior) and\n"
+"LegacyAttachmentPolicy (map ATTACHMENT_* permissions to realm specific\n"
+"ones)"
+msgstr ""
+
+msgid ""
+"Database connection\n"
+"[wiki:TracEnvironment#DatabaseConnectionStrings string] for this\n"
+"project"
+msgstr ""
+
+msgid "Database backup location"
+msgstr ""
+
+msgid ""
+"Timeout value for database connection, in seconds.\n"
+"Use '0' to specify ''no timeout''. ''(Since 0.11)''"
+msgstr ""
+
+msgid ""
+"Show the SQL queries in the Trac log, at DEBUG level.\n"
+"''(Since 0.11.5)''"
+msgstr ""
+
+msgid "Location of mysqldump for MySQL database backups"
+msgstr ""
+
+msgid "Location of pg_dump for Postgres database backups"
+msgstr ""
+
+msgid ""
+"Paths to sqlite extensions, relative to Trac environment's\n"
+"directory or absolute. (''since 0.12'')"
+msgstr ""
+
+msgid "Charset to be used when in doubt."
+msgstr ""
+
+msgid "Displayed tab width in file preview. (''since 0.9'')"
+msgstr ""
+
+msgid "Maximum file size for HTML preview. (''since 0.9'')"
+msgstr ""
+
+msgid ""
+"List of additional MIME types and keyword mappings.\n"
+"Mappings are comma-separated, and for each MIME type,\n"
+"there's a colon (\":\") separated list of associated keywords\n"
+"or file extensions. (''since 0.10'')"
+msgstr ""
+
+msgid ""
+"List of additional MIME types associated to filename patterns.\n"
+"Mappings are comma-separated, and each mapping consists of a MIME type\n"
+"and a Python regexp used for matching filenames, separated by a colon\n"
+"(\":\"). (''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Comma-separated list of MIME types that should be treated as\n"
+"binary data. (''since 0.11.5'')"
+msgstr ""
+
+msgid "The default style to use for Pygments syntax highlighting."
+msgstr ""
+
+msgid ""
+"List of additional MIME types known by Pygments.\n"
+"\n"
+"For each, a tuple `mimetype:mode:quality` has to be\n"
+"specified, where `mimetype` is the MIME type,\n"
+"`mode` is the corresponding Pygments mode to be used\n"
+"for the conversion and `quality` is the quality ratio\n"
+"associated to this conversion. That can also be used\n"
+"to override the default quality ratio used by the\n"
+"Pygments render."
+msgstr ""
+
+msgid "Minimum length of query string allowed when performing a search."
+msgstr ""
+
+msgid ""
+"Specifies which search filters should be disabled by\n"
+"default on the search page. This will also restrict the\n"
+"filters for the quick search function. The filter names\n"
+"defined by default components are: `wiki`, `ticket`,\n"
+"`milestone` and `changeset`.  For plugins, look for\n"
+"their implementation of the ISearchSource interface, in\n"
+"the `get_search_filters()` method, the first member of\n"
+"returned tuple. Once disabled, search filters can still\n"
+"be manually enabled by the user on the search page.\n"
+"(since 0.12)"
+msgstr ""
+
+msgid ""
+"In this section, you can define additional fields for tickets. See\n"
+"TracTicketsCustomFields for more details."
+msgstr ""
+
+msgid ""
+"Ordered list of workflow controllers to use for ticket actions\n"
+"(''since 0.11'')."
+msgstr ""
+
+msgid ""
+"Make the owner field of tickets use a drop-down menu.\n"
+"Be sure to understand the performance implications before activating\n"
+"this option. See\n"
+"[TracTickets#Assign-toasDrop-DownList Assign-to as Drop-Down List].\n"
+"\n"
+"Please note that e-mail addresses are '''not''' obfuscated in the\n"
+"resulting drop-down menu, so this option should not be used if\n"
+"e-mail addresses must remain protected.\n"
+"(''since 0.9'')"
+msgstr ""
+
+msgid "Default version for newly created tickets."
+msgstr ""
+
+msgid "Default type for newly created tickets (''since 0.9'')."
+msgstr ""
+
+msgid "Default priority for newly created tickets."
+msgstr ""
+
+msgid "Default milestone for newly created tickets."
+msgstr ""
+
+msgid "Default component for newly created tickets."
+msgstr ""
+
+msgid "Default severity for newly created tickets."
+msgstr ""
+
+msgid "Default summary (title) for newly created tickets."
+msgstr ""
+
+msgid "Default description for newly created tickets."
+msgstr ""
+
+msgid "Default keywords for newly created tickets."
+msgstr ""
+
+msgid "Default owner for newly created tickets."
+msgstr ""
+
+msgid "Default cc: list for newly created tickets."
+msgstr ""
+
+msgid ""
+"Default resolution for resolving (closing) tickets\n"
+"(''since 0.11'')."
+msgstr ""
+
+msgid ""
+"The workflow for tickets is controlled by plugins. By default,\n"
+"there's only a `ConfigurableTicketWorkflow` component in charge.\n"
+"That component allows the workflow to be configured via this section\n"
+"in the `trac.ini` file. See TracWorkflow for more details.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid "Always send notifications to the ticket owner (''since 0.9'')."
+msgstr ""
+
+msgid ""
+"Always send notifications to any address in the ''reporter''\n"
+"field."
+msgstr ""
+
+msgid ""
+"Always send notifications to the person who causes the ticket\n"
+"property change and to any previous updater of that ticket."
+msgstr ""
+
+msgid ""
+"A Genshi text template snippet used to get the notification subject.\n"
+"\n"
+"By default, the subject template is `$prefix #$ticket.id: $summary`.\n"
+"`$prefix` being the value of the `smtp_subject_prefix` option.\n"
+"''(since 0.11)''"
+msgstr ""
+
+msgid ""
+"Like ticket_subject_template but for batch modifications.\n"
+"\n"
+"By default, the template is `$prefix Batch modify: $tickets_descr`.\n"
+"''(since 1.0)''"
+msgstr ""
+
+msgid ""
+"Which width of ambiguous characters (e.g. 'single' or\n"
+"'double') should be used in the table of notification mail.\n"
+"\n"
+"If 'single', the same width as characters in US-ASCII. This is\n"
+"expected by most users. If 'double', twice the width of\n"
+"US-ASCII characters.  This is expected by CJK users. ''(since\n"
+"0.12.2)''"
+msgstr ""
+
+msgid ""
+"The default query for authenticated users. The query is either\n"
+"in [TracQuery#QueryLanguage query language] syntax, or a URL query\n"
+"string starting with `?` as used in `query:`\n"
+"[TracQuery#UsingTracLinks Trac links].\n"
+"(''since 0.11.2'')"
+msgstr ""
+
+msgid ""
+"The default query for anonymous users. The query is either\n"
+"in [TracQuery#QueryLanguage query language] syntax, or a URL query\n"
+"string starting with `?` as used in `query:`\n"
+"[TracQuery#UsingTracLinks Trac links].\n"
+"(''since 0.11.2'')"
+msgstr ""
+
+msgid ""
+"Number of tickets displayed per page in ticket queries,\n"
+"by default (''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Number of tickets displayed per page in ticket reports,\n"
+"by default (''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Number of tickets displayed in the rss feeds for reports\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"As the workflow for tickets is now configurable, there can\n"
+"be many ticket states, and simply displaying closed tickets\n"
+"vs. all the others is maybe not appropriate in all cases. This\n"
+"section enables one to easily create ''groups'' of states that\n"
+"will be shown in different colors in the milestone progress\n"
+"bar.\n"
+"\n"
+"Note that the groups can only be based on the ticket\n"
+"//status//, nothing else. In particular, it's not possible to\n"
+"distinguish between different closed tickets based on the\n"
+"//resolution//.\n"
+"\n"
+"Example configuration with three groups, //closed//, //new//\n"
+"and //active// (the default only has closed and active):\n"
+"{{{\n"
+"# the 'closed' group correspond to the 'closed' tickets\n"
+"closed = closed\n"
+"\n"
+"# .order: sequence number in the progress bar\n"
+"closed.order = 0\n"
+"\n"
+"# .query_args: optional parameters for the corresponding\n"
+"#              query.  In this example, the changes from the\n"
+"#              default are two additional columns ('created' and\n"
+"#              'modified'), and sorting is done on 'created'.\n"
+"closed.query_args = "
+"group=resolution,order=time,col=id,col=summary,col=owner,col=type,col=priority,col=component,col=severity,col=time,col=changetime\n"
+"\n"
+"# .overall_completion: indicates groups that count for overall\n"
+"#                      completion percentage\n"
+"closed.overall_completion = true\n"
+"\n"
+"new = new\n"
+"new.order = 1\n"
+"new.css_class = new\n"
+"new.label = new\n"
+"\n"
+"# Note: one catch-all group for other statuses is allowed\n"
+"active = *\n"
+"active.order = 2\n"
+"\n"
+"# .css_class: CSS class for this interval\n"
+"active.css_class = open\n"
+"\n"
+"# .label: displayed label for this group\n"
+"active.label = in progress\n"
+"}}}\n"
+"\n"
+"The definition consists in a comma-separated list of accepted\n"
+"status.  Also, '*' means any status and could be used to\n"
+"associate all remaining states to one catch-all group.\n"
+"\n"
+"The CSS class can be one of: new (yellow), open (no color) or\n"
+"closed (green). Other styles can easily be added using custom\n"
+"CSS rule: `table.progress td.<class> { background: <color> }`\n"
+"to a [TracInterfaceCustomization#SiteAppearance site/style.css] file\n"
+"for example.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Name of the component implementing `ITicketGroupStatsProvider`,\n"
+"which is used to collect statistics on groups of tickets for display\n"
+"in the roadmap views."
+msgstr ""
+
+msgid ""
+"Name of the component implementing `ITicketGroupStatsProvider`,\n"
+"which is used to collect statistics on groups of tickets for display\n"
+"in the milestone views."
+msgstr ""
+
+msgid ""
+"Enable the display of all ticket changes in the timeline, not only\n"
+"open / close operations (''since 0.9'')."
+msgstr ""
+
+msgid ""
+"Enable the display of component of tickets in the timeline\n"
+"(''since 1.1.1'')."
+msgstr ""
+
+msgid ""
+"Don't accept tickets with a too big description.\n"
+"(''since 0.11'')."
+msgstr ""
+
+msgid ""
+"Don't accept tickets with a too big comment.\n"
+"(''since 0.11.2'')"
+msgstr ""
+
+msgid ""
+"Which formatter flavor (e.g. 'html' or 'oneliner') should be\n"
+"used when presenting the description for new tickets.\n"
+"If 'oneliner', the [timeline] abbreviated_messages option applies.\n"
+"(''since 0.11'')."
+msgstr ""
+
+msgid ""
+"Whether Wiki formatter should respect the new lines present\n"
+"in the Wiki text.\n"
+"If set to 'default', this is equivalent to 'yes' for new environments\n"
+"but keeps the old behavior for upgraded environments (i.e. 'no').\n"
+"(''since 0.11'')."
+msgstr ""
+
+msgid ""
+"The base query to be used when linkifying values of ticket\n"
+"fields. The query is a URL query\n"
+"string starting with `?` as used in `query:`\n"
+"[TracQuery#UsingTracLinks Trac links].\n"
+"(''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Default number of days displayed in the Timeline, in days.\n"
+"(''since 0.9.'')"
+msgstr ""
+
+msgid ""
+"Maximum number of days (-1 for unlimited) displayable in the\n"
+"Timeline. (''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Whether wiki-formatted event messages should be truncated or not.\n"
+"\n"
+"This only affects the default rendering, and can be overriden by\n"
+"specific event providers, see their own documentation.\n"
+"(''Since 0.11'')"
+msgstr ""
+
+msgid ""
+"Comma-separated list of allowed prefixes for repository\n"
+"directories when adding and editing repositories in the repository\n"
+"admin panel. If the list is empty, all repository directories are\n"
+"allowed. (''since 0.12.1'')"
+msgstr ""
+
+msgid ""
+"One of the alternatives for registering new repositories is to\n"
+"populate the `[repositories]` section of the `trac.ini`.\n"
+"\n"
+"This is especially suited for setting up convenience aliases,\n"
+"short-lived repositories, or during the initial phases of an\n"
+"installation.\n"
+"\n"
+"See [TracRepositoryAdmin#Intrac.ini TracRepositoryAdmin] for details\n"
+"about the format adopted for this section and the rest of that page for\n"
+"the other alternatives.\n"
+"\n"
+"(''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Default repository connector type. (''since 0.10'')\n"
+"\n"
+"This is also used as the default repository type for repositories\n"
+"defined in [[TracIni#repositories-section repositories]] or using the\n"
+"\"Repositories\" admin panel. (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Path to the default repository. This can also be a relative path\n"
+"(''since 0.11'').\n"
+"\n"
+"This option is deprecated, and repositories should be defined in the\n"
+"[TracIni#repositories-section repositories] section, or using the\n"
+"\"Repositories\" admin panel. (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"List of repositories that should be synchronized on every page\n"
+"request.\n"
+"\n"
+"Leave this option empty if you have set up post-commit hooks calling\n"
+"`trac-admin $ENV changeset added` on all your repositories\n"
+"(recommended). Otherwise, set it to a comma-separated list of\n"
+"repository names. Note that this will negatively affect performance,\n"
+"and will prevent changeset listeners from receiving events from the\n"
+"repositories specified here. The default is to synchronize the default\n"
+"repository, for backward compatibility. (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"The path to the Subversion\n"
+"[http://svnbook.red-bean.com/en/1.5/svn.serverconfig.pathbasedauthz.html "
+"authorization (authz) file].\n"
+"To enable authz permission checking, the `AuthzSourcePolicy` permission\n"
+"policy must be added to `[trac] permission_policies`."
+msgstr ""
+
+msgid ""
+"The module prefix used in the `authz_file` for the default\n"
+"repository. If left empty, the global section is used."
+msgstr ""
+
+msgid ""
+"Comma-separated list of version control properties to render\n"
+"as wiki content in the repository browser.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Comma-separated list of version control properties to render\n"
+"as oneliner wiki content in the repository browser.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"List of repository paths that can be downloaded.\n"
+"\n"
+"Leave this option empty if you want to disable all downloads, otherwise\n"
+"set it to a comma-separated list of authorized paths (those paths are\n"
+"glob patterns, i.e. \"*\" can be used as a wild card). In a\n"
+"multi-repository environment, the path must be qualified with the\n"
+"repository name if the path does not point to the default repository\n"
+"(e.g. /reponame/trunk). Note that a simple prefix matching is\n"
+"performed on the paths, so aliases won't get automatically resolved.\n"
+"(''since 0.10'')"
+msgstr ""
+
+msgid ""
+"Enable colorization of the ''age'' column.\n"
+"\n"
+"This uses the same color scale as the source code annotation:\n"
+"blue is older, red is newer.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"(r,g,b) color triple to use for the color corresponding\n"
+"to the newest color, for the color scale used in ''blame'' or\n"
+"the browser ''age'' column if `color_scale` is enabled.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"(r,g,b) color triple to use for the color corresponding\n"
+"to the oldest color, for the color scale used in ''blame'' or\n"
+"the browser ''age'' column if `color_scale` is enabled.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"If set to a value between 0 and 1 (exclusive), this will be the\n"
+"point chosen to set the `intermediate_color` for interpolating\n"
+"the color value.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"(r,g,b) color triple to use for the color corresponding\n"
+"to the intermediate color, if two linear interpolations are used\n"
+"for the color scale (see `intermediate_point`).\n"
+"If not set, the intermediate color between `oldest_color` and\n"
+"`newest_color` will be used.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Whether raw files should be rendered in the browser, or only made\n"
+"downloadable.\n"
+"\n"
+"Pretty much any file may be interpreted as HTML by the browser,\n"
+"which allows a malicious user to create a file containing cross-site\n"
+"scripting attacks.\n"
+"\n"
+"For open repositories where anyone can check-in a file, it is\n"
+"recommended to leave this option disabled (which is the default)."
+msgstr ""
+
+msgid ""
+"Comma-separated list of version control properties to hide from\n"
+"the repository browser.\n"
+"(''since 0.9'')"
+msgstr ""
+
+msgid ""
+"Number of files to show (`-1` for unlimited, `0` to disable).\n"
+"\n"
+"This can also be `location`, for showing the common prefix for the\n"
+"changed files. (since 0.11)."
+msgstr ""
+
+msgid ""
+"Whether wiki-formatted changeset messages should be multiline or\n"
+"not.\n"
+"\n"
+"If this option is not specified or is false and `wiki_format_messages`\n"
+"is set to true, changeset messages will be single line only, losing\n"
+"some formatting (bullet points, etc)."
+msgstr ""
+
+msgid ""
+"Whether consecutive changesets from the same author having\n"
+"exactly the same message should be presented as one event.\n"
+"That event will link to the range of changesets in the log view.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Maximum number of modified files for which the changeset view will\n"
+"attempt to show the diffs inlined (''since 0.10'')."
+msgstr ""
+
+msgid ""
+"Maximum total size in bytes of the modified files (their old size\n"
+"plus their new size) for which the changeset view will attempt to show\n"
+"the diffs inlined (''since 0.10'')."
+msgstr ""
+
+msgid ""
+"Whether wiki formatting should be applied to changeset messages.\n"
+"\n"
+"If this option is disabled, changeset messages will be rendered as\n"
+"pre-formatted text."
+msgstr ""
+
+msgid ""
+"Default value for the limit argument in the TracRevisionLog.\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Comma-separated list of colors to use for the TracRevisionLog\n"
+"graph display. (''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Whether the IP address of the user should be checked for\n"
+"authentication (''since 0.9'')."
+msgstr ""
+
+msgid ""
+"Whether login names should be converted to lower case\n"
+"(''since 0.9'')."
+msgstr ""
+
+msgid ""
+"Lifetime of the authentication cookie, in seconds.\n"
+"\n"
+"This value determines how long the browser will cache\n"
+"authentication information, and therefore, after how much\n"
+"inactivity a user will have to log in again. The default value\n"
+"of 0 makes the cookie expire at the end of the browsing\n"
+"session. (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Path for the authentication cookie. Set this to the common\n"
+"base path of several Trac instances if you want them to share\n"
+"the cookie.  (''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Path to the //shared templates directory//.\n"
+"\n"
+"Templates in that directory are loaded in addition to those in the\n"
+"environments `templates` directory, but the latter take precedence.\n"
+"\n"
+"(''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Path to the //shared htdocs directory//.\n"
+"\n"
+"Static resources in that directory are mapped to /chrome/shared\n"
+"under the environment URL, in addition to common and site locations.\n"
+"\n"
+"This can be useful in site.html for common interface customization\n"
+"of multiple Trac environments.\n"
+"\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid "Automatically reload template files after modification."
+msgstr ""
+
+msgid ""
+"The maximum number of templates that the template loader will cache\n"
+"in memory. The default value is 128. You may want to choose a higher\n"
+"value if your site uses a larger number of templates, and you have\n"
+"enough memory to spare, or you can reduce it if you are short on\n"
+"memory."
+msgstr ""
+
+msgid ""
+"Base URL for serving the core static resources below\n"
+"`/chrome/common/`.\n"
+"\n"
+"It can be left empty, and Trac will simply serve those resources\n"
+"itself.\n"
+"\n"
+"Advanced users can use this together with\n"
+"[TracAdmin trac-admin ... deploy <deploydir>] to allow serving the\n"
+"static resources for Trac directly from the web server.\n"
+"Note however that this only applies to the `<deploydir>/htdocs/common`\n"
+"directory, the other deployed resources (i.e. those from plugins)\n"
+"will not be made available this way and additional rewrite\n"
+"rules will be needed in the web server."
+msgstr ""
+
+msgid ""
+"Location of the jQuery !JavaScript library (version 1.8.3).\n"
+"\n"
+"An empty value loads jQuery from the copy bundled with Trac.\n"
+"\n"
+"Alternatively, jQuery could be loaded from a CDN, for example:\n"
+"http://code.jquery.com/jquery-1.8.3.min.js,\n"
+"http://ajax.aspnetcdn.com/ajax/jQuery/jquery-1.8.3.min.js or\n"
+"https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js.\n"
+"\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Location of the jQuery UI !JavaScript library (version 1.9.2).\n"
+"\n"
+"An empty value loads jQuery UI from the copy bundled with Trac.\n"
+"\n"
+"Alternatively, jQuery UI could be loaded from a CDN, for example:\n"
+"https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.2/jquery-ui.min.js\n"
+"or\n"
+"http://ajax.aspnetcdn.com/ajax/jquery.ui/1.9.2/jquery-ui.min.js.\n"
+"\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Location of the theme to be used with the jQuery UI !JavaScript\n"
+"library (version 1.9.2).\n"
+"\n"
+"An empty value loads the custom Trac jQuery UI theme from the copy\n"
+"bundled with Trac.\n"
+"\n"
+"Alternatively, a jQuery UI theme could be loaded from a CDN, for\n"
+"example:\n"
+"https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.2/themes/start/jquery-ui.css\n"
+"or\n"
+"http://ajax.aspnetcdn.com/ajax/jquery.ui/1.9.2/themes/start/jquery-ui.css.\n"
+"\n"
+"(''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Order of the items to display in the `metanav` navigation bar,\n"
+"listed by IDs. See also TracNavigation."
+msgstr ""
+
+msgid ""
+"Order of the items to display in the `mainnav` navigation bar,\n"
+"listed by IDs. See also TracNavigation."
+msgstr ""
+
+msgid "URL to link to, from the header logo."
+msgstr ""
+
+msgid ""
+"URL of the image to use as header logo.\n"
+"It can be absolute, server relative or relative.\n"
+"\n"
+"If relative, it is relative to one of the `/chrome` locations:\n"
+"`site/your-logo.png` if `your-logo.png` is located in the `htdocs`\n"
+"folder within your TracEnvironment;\n"
+"`common/your-logo.png` if `your-logo.png` is located in the\n"
+"folder mapped to the [#trac-section htdocs_location] URL.\n"
+"Only specifying `your-logo.png` is equivalent to the latter."
+msgstr ""
+
+msgid "Alternative text for the header logo."
+msgstr ""
+
+msgid "Width of the header logo image in pixels."
+msgstr ""
+
+msgid "Height of the header logo image in pixels."
+msgstr ""
+
+msgid ""
+"Show email addresses instead of usernames. If false, we obfuscate\n"
+"email addresses. (''since 0.11'')"
+msgstr ""
+
+msgid ""
+"Never obfuscate `mailto:` links explicitly written in the wiki,\n"
+"even if `show_email_addresses` is false or the user has not the\n"
+"EMAIL_VIEW permission (''since 0.11.6'')."
+msgstr ""
+
+msgid ""
+"Show IP addresses for resource edits (e.g. wiki).\n"
+"(''since 0.11.3'')"
+msgstr ""
+
+msgid ""
+"Make `<textarea>` fields resizable. Requires !JavaScript.\n"
+"(''since 0.12'')"
+msgstr ""
+
+msgid ""
+"Inactivity timeout in seconds after which the automatic wiki preview\n"
+"triggers an update. This option can contain floating-point values. The\n"
+"lower the setting, the more requests will be made to the server. Set\n"
+"this to 0 to disable automatic preview. The default is 2.0 seconds.\n"
+"(''since 0.12'')"
+msgstr ""
+
+msgid ""
+"The date information format. Valid options are 'relative' for\n"
+"displaying relative format and 'absolute' for displaying absolute\n"
+"format. (''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Ordered list of filters to apply to all requests\n"
+"(''since 0.10'')."
+msgstr ""
+
+msgid ""
+"Name of the component that handles requests to the base\n"
+"URL.\n"
+"\n"
+"Options include `TimelineModule`, `RoadmapModule`,\n"
+"`BrowserModule`, `QueryModule`, `ReportModule`, `TicketModule`\n"
+"and `WikiModule`. The default is `WikiModule`. (''since 0.9'')"
+msgstr ""
+
+msgid "The default timezone to use"
+msgstr ""
+
+msgid ""
+"The preferred language to use if no user preference has\n"
+"been set. (''since 0.12.1'')"
+msgstr ""
+
+msgid ""
+"The date format. Valid options are 'iso8601' for selecting\n"
+"ISO 8601 format, or leave it empty which means the default\n"
+"date format will be inferred from the browser's default\n"
+"language. (''since 1.0'')"
+msgstr ""
+
+msgid ""
+"When true, send a `X-Sendfile` header and no content when sending\n"
+"files from the filesystem, so that the web server handles the content.\n"
+"This requires a web server that knows how to handle such a header,\n"
+"like Apache with `mod_xsendfile` or lighttpd. (''since 1.0'')"
+msgstr ""
+
+msgid ""
+"Enable/disable highlighting CamelCase links to missing pages\n"
+"(''since 0.9'')."
+msgstr ""
+
+msgid ""
+"Enable/disable splitting the WikiPageNames with space characters\n"
+"(''since 0.10'')."
+msgstr ""
+
+msgid ""
+"Enable/disable the use of unsafe HTML tags such as `<script>` or\n"
+"`<embed>` with the HTML [wiki:WikiProcessors WikiProcessor]\n"
+"(''since 0.10.4'').\n"
+"\n"
+"For public sites where anonymous users can edit the wiki it is\n"
+"recommended to leave this option disabled (which is the default)."
+msgstr ""
+
+msgid ""
+"List of URI schemes considered \"safe\", that will be rendered as\n"
+"external links even if `[wiki] render_unsafe_content` is `false`.\n"
+"(''since 0.11.8'')"
+msgstr ""
+
+msgid ""
+"This section configures InterTrac prefixes. Options in this section\n"
+"whose name contain a \".\" define aspects of the InterTrac prefix\n"
+"corresponding to the option name up to the \".\". Options whose name\n"
+"don't contain a \".\" define an alias.\n"
+"\n"
+"The `.url` is mandatory and is used for locating the other Trac.\n"
+"This can be a relative URL in case that Trac environment is located\n"
+"on the same server.\n"
+"\n"
+"The `.title` information is used for providing a useful tooltip when\n"
+"moving the cursor over an InterTrac link.\n"
+"\n"
+"The `.compat` option can be used to activate or disable a\n"
+"''compatibility'' mode:\n"
+" * If the targeted Trac is running a version below\n"
+"   [trac:milestone:0.10 0.10] ([trac:r3526 r3526] to be precise), then\n"
+"   it doesn't know how to dispatch an InterTrac link, and it's up to\n"
+"   the local Trac to prepare the correct link. Not all links will work\n"
+"   that way, but the most common do. This is called the compatibility\n"
+"   mode, and is `true` by default.\n"
+" * If you know that the remote Trac knows how to dispatch InterTrac\n"
+"   links, you can explicitly disable this compatibility mode and then\n"
+"   ''any'' TracLinks can become InterTrac links.\n"
+"\n"
+"Example configuration:\n"
+"{{{\n"
+"[intertrac]\n"
+"# -- Example of setting up an alias:\n"
+"t = trac\n"
+"\n"
+"# -- Link to an external Trac:\n"
+"trac.title = Edgewall's Trac for Trac\n"
+"trac.url = http://trac.edgewall.org\n"
+"}}}"
+msgstr ""
+
+msgid ""
+"Every option in the `[interwiki]` section defines one InterWiki\n"
+"prefix. The option name defines the prefix. The option value defines\n"
+"the URL, optionally followed by a description separated from the URL\n"
+"by whitespace. Parametric URLs are supported as well.\n"
+"\n"
+"'''Example:'''\n"
+"{{{\n"
+"[interwiki]\n"
+"MeatBall = http://www.usemod.com/cgi-bin/mb.pl?\n"
+"PEP = http://www.python.org/peps/pep-$1.html Python Enhancement Proposal "
+"$1\n"
+"tsvn = tsvn: Interact with TortoiseSvn\n"
+"}}}"
+msgstr ""
+
+msgid "Maximum allowed wiki page size in bytes. (''since 0.11.2'')"
+msgstr ""

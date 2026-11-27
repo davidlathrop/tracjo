@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import pytest
-from django.conf import settings as django_settings
+from django.conf import global_settings
 from django.test import RequestFactory
 from django.utils import translation
 
@@ -949,9 +949,11 @@ def test_format_locale_names():
         assert datefmt.format_date(t, tzinfo=tz, locale="xx") == "28.08.2010"
 
 
-def test_format_datetime_of_locale_without_datetime_format():
+def test_format_datetime_of_locale_without_datetime_format(settings):
     # Django's Bulgarian formats have a date format (day first) but no short
     # datetime format: the one of the settings has the month first.
+    # Tracjo has no Bulgarian catalog, so the language must be made available.
+    settings.LANGUAGES = [*settings.LANGUAGES, ("bg", "Bulgarian")]
     tz = gmt(+2)
     t = datetime(2010, 8, 5, 11, 45, 56, 123456, datefmt.utc)
     assert datefmt.format_date(t, tzinfo=tz, locale="bg") == "05.08.2010"
@@ -1352,13 +1354,17 @@ def test_i18n_parse_date_day_names():
 
 
 # Django's Hindi translation has the same word for AM and PM
+#: Every language Django has formats for, not only those Tracjo offers
+#: (``LANGUAGES``): ``parse_date`` must read back what ``format_datetime``
+#: writes in any of them.
 ROUNDTRIP_LANGUAGES = sorted(
-    code for code, name in django_settings.LANGUAGES if code != "hi"
+    code for code, name in global_settings.LANGUAGES if code != "hi"
 )
 
 
 @pytest.mark.parametrize("locale", ROUNDTRIP_LANGUAGES)
-def test_i18n_parse_date_roundtrip(locale):
+def test_i18n_parse_date_roundtrip(locale, settings):
+    settings.LANGUAGES = global_settings.LANGUAGES
     tz = gmt(+2)
     for t in (
         datetime(2010, 8, 28, 11, 45, 56, 123456, datefmt.utc),

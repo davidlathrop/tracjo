@@ -48,7 +48,7 @@
       <p>
         {% setblock project_admin %}{% if project.admin %}<a href="mailto:{{ project.admin }}">{% translate "Trac administrator" %}</a>{% else %}{% translate "Trac administrator" %}{% endif %}{% endsetblock %}
         {% blocktranslate trimmed %}
-        There was an internal error in Trac.  It is recommended that
+        There was an internal error in Trac. It is recommended that
         you notify your local {{ project_admin }} with the information
         needed to reproduce the issue.
         {% endblocktranslate %}
@@ -84,9 +84,9 @@
       {% endif %}
 
       <p>
-        {% setblock tracguide %}<a href="{% href 'wiki' 'TracGuide' %}">TracGuide</a>{% endsetblock %}
+        {% setblock trac_guide %}<a href="{% href 'wiki' 'TracGuide' %}">TracGuide</a>{% endsetblock %}
         {% blocktranslate trimmed %}
-        {{ tracguide }} — The Trac User and Administration Guide
+        {{ trac_guide }} &mdash; The Trac User and Administration Guide
         {% endblocktranslate %}
       </p>
     </div>

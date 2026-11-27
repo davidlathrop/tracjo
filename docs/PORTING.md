@@ -33,7 +33,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 11 | Version control core and Git | done |
 | 12 | Version control web UI | done |
 | 13 | Subversion and optional integrations (`tracopt`) | in progress: permission and ticket components; Subversion backend (its Python bindings cannot be installed here: written, tested only where the bindings are not needed) |
-| 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | translations in progress |
+| 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | translations done; Trac environment importer in progress |
 
 Chunks 0 to 4 are sequential. After that, wiki (5), tickets (6, 7, 8, 10)
 and version control (11, 12, 13) are independent; 9 can start after 3.
@@ -235,6 +235,18 @@ file and does not edit the shared ones.
 **Optional components.** Trac's `tracopt` is `tracjo.contrib`: its
 components are disabled by default, and `tracjo/contrib/apps.py` imports
 its modules only when the library they need is installed.
+
+**Translations.** `tracjo/locale/<locale>/LC_MESSAGES/django.po` are
+Trac's `messages.po` and `tracini.po` merged by
+`scripts/import_trac_catalogs.py`, which also compiles them and measures
+the coverage of Tracjo's messages (`--coverage fr --list-missing`). Do not
+run `makemessages` on these catalogs: it does not see Trac's keywords
+(`N_`, `tag_`, `tagn_`, `cleandoc_`) or the option documentation, and would
+mark their messages obsolete. The compiled `.mo` files are committed, as
+Django commits its own. Locales keep Trac's names except Chinese
+(`zh_CN` is Django's `zh_Hans`, `zh_TW` is `zh_Hant`); `LANGUAGES` lists the
+languages that have a catalog, as Trac lists its locales. The JavaScript
+catalogs are Trac's, in `tracjo/web/static/common/js/messages/`.
 
 **Commands.** One management command per `trac-admin` command group, with
 subcommands (`permission add`, `wiki export`). Output goes through

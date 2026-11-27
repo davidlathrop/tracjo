@@ -17,7 +17,7 @@ def validate_username_not_reserved(value):
         )
     if value.isupper():
         raise ValidationError(
-            _("All upper-cased names are reserved for permission names."),
+            _("All upper-cased tokens are reserved for permission names."),
             code="reserved",
         )
 
