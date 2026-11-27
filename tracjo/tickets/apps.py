@@ -64,6 +64,30 @@ def _row_changed(sender, **kwargs):
         invalidate_caches(milestones=issubclass(sender, Milestone))
 
 
+#: The modules of the ticket subsystem that define components, besides
+#: `api`, `default_workflow` and `models`. They are ported one by one; those
+#: that do not exist yet are skipped.
+OPTIONAL_MODULES = (
+    "web_ui",
+    "query",
+    "report",
+    "batch",
+    "roadmap",
+    "admin",
+    "notification",
+)
+
+
+def _import_if_present(module_name):
+    """Import a module, unless it does not exist (an error raised while
+    importing a module that does exist is not hidden)."""
+    import importlib
+    import importlib.util
+
+    if importlib.util.find_spec(module_name) is not None:
+        importlib.import_module(module_name)
+
+
 class TicketsConfig(AppConfig):
     name = "tracjo.tickets"
     label = "tickets"
@@ -76,6 +100,9 @@ class TicketsConfig(AppConfig):
 
         # Importing these modules registers their components.
         from . import api, default_workflow, models  # noqa: F401
+
+        for module in OPTIONAL_MODULES:
+            _import_if_present(f"{self.name}.{module}")
 
         for signal in (post_save, post_delete):
             signal.connect(
