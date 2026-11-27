@@ -19,6 +19,9 @@ class ErrorsReported(AdminCommandError):
     exception, whose message repeats the errors.
     """
 
+    # The interactive console does not print the errors again.
+    reported = True
+
     def __init__(self, message):
         super().__init__(message, returncode=2)
 

@@ -3,6 +3,7 @@
 
 import os.path
 
+from tracjo.admin.api import get_dir_list
 from tracjo.core.exceptions import TracError
 from tracjo.core.management.base import AdminCommandError
 from tracjo.utils.translation import _, ngettext
@@ -72,6 +73,34 @@ class Command(VersionControlCommand):
         set_.add_argument("repos")
         set_.add_argument("key")
         set_.add_argument("value")
+
+    # -- completion (Trac's DbRepositoryProvider and VersionControlAdmin)
+
+    @staticmethod
+    def get_reponames():
+        return DbRepositoryProvider().get_reponames()
+
+    def complete_add(self, args):
+        if len(args) == 2:
+            return get_dir_list(args[-1], True)
+        elif len(args) == 3:
+            return RepositoryManager().get_supported_types()
+
+    def complete_alias(self, args):
+        if len(args) == 2:
+            return self.get_reponames()
+
+    def complete_remove(self, args):
+        if len(args) == 1:
+            return self.get_reponames()
+
+    complete_resync = complete_sync = complete_remove
+
+    def complete_set(self, args):
+        if len(args) == 1:
+            return self.get_reponames()
+        elif len(args) == 2:
+            return DbRepositoryProvider.repository_attrs
 
     # -- DbRepositoryProvider commands
 

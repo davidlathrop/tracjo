@@ -4,7 +4,7 @@ import os
 from django.db import transaction
 from django.db.models import Max
 
-from tracjo.admin.api import console_datetime_format
+from tracjo.admin.api import console_datetime_format, get_dir_list
 from tracjo.core.management.base import AdminCommandError, SubcommandCommand
 from tracjo.utils.datefmt import format_datetime
 from tracjo.utils.text import path_to_unicode, unicode_quote
@@ -90,6 +90,34 @@ class Command(SubcommandCommand):
         subparsers.add_parser(
             "upgrade", help="Upgrade default wiki pages to current version"
         )
+
+    # -- completion (Trac's WikiAdmin)
+
+    def complete_rename(self, args):
+        if len(args) == 1:
+            return WikiAdmin().get_wiki_list()
+
+    complete_remove = complete_rename
+
+    def complete_export(self, args):
+        if len(args) == 1:
+            return WikiAdmin().get_wiki_list()
+        elif len(args) == 2:
+            return get_dir_list(args[-1])
+
+    complete_import = complete_export
+
+    def complete_dump(self, args):
+        if len(args) == 1:
+            return get_dir_list(args[-1], dirs_only=True)
+        elif len(args) >= 2:
+            return WikiAdmin().get_wiki_list()
+
+    def complete_load(self, args):
+        if len(args) >= 1:
+            return get_dir_list(args[-1])
+
+    complete_replace = complete_load
 
     # -- subcommands
 

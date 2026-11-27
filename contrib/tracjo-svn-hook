@@ -1,0 +1,169 @@
+#!/bin/sh
+# -*- coding: utf-8 -*-
+#
+# Copyright (C) 2009-2023 Edgewall Software
+# Copyright (C) 2009 Christian Boos <cboos@edgewall.org>
+# All rights reserved.
+#
+# This software is licensed as described in the file LICENSE, which
+# you should have received as part of this distribution.
+#
+# Adapted for Tracjo from Trac's contrib/trac-svn-hook.
+#
+# = tracjo-svn-hook =
+#
+#  Purpose:: this script is meant to be called from the Subversion hooks
+#            for notifying Tracjo when changesets are added or modified.
+#
+#  Scope:: docs/DEPLOYMENT.md ("Repository hooks") describes how to call
+#          "tracjo-admin changeset added|modified" directly from the
+#          Subversion hooks. This script makes configuration and
+#          troubleshooting easier, and can notify several Tracjo
+#          environments.
+#
+#  Usage:: copy this script to some location on your filesystem, such as
+#          the repository hooks directory.
+#          **Be sure to read the Configuration Notes section below first**
+#
+# For each Subversion repository ($REPOS) that has to be monitored by your
+# Tracjo environment(s), you need to modify the hooks to call the script:
+#
+# Add this to your `$REPOS/hooks/post-commit` script:
+#
+#     /path/to/tracjo-svn-hook $REPOS $REV
+#
+# If you allow revision property editing in `$REPOS/hooks/pre-revprop-change`,
+# you can let Tracjo know about modified changesets by adding the following
+# lines to the `$REPOS/hooks/post-revprop-change` script:
+#
+#     if [ "$PROPNAME" = "svn:log" -o "$PROPNAME" = "svn:author" ]; then
+#         /path/to/tracjo-svn-hook $REPOS $REV $USER $PROPNAME
+#     fi
+#
+# See also http://svnbook.red-bean.com/en/1.8/svn.reposadmin.create.html#svn.reposadmin.create.hooks
+#
+#  Platform:: Unix.
+#
+# -----------------------------------------------------------------------------
+#
+# == Configuration Notes
+#
+# Subversion usually runs the hooks in a very minimal environment, which is
+# why we have to be very explicit about where to find things.
+#
+# One useful method for getting the post-commit hook to work is to call the
+# hook manually from a shell, as the user(s) which will end up running the
+# hook (e.g. www-data). For example:
+#
+#     env - $REPOS/hooks/post-commit $REPOS 1234
+#
+# or:
+#
+#     env - $REPOS/hooks/post-revprop-change $REPOS 1234 nobody svn:log
+#
+# The TRACJO_ENV variable must be set, and the TRACJO_PATH and
+# TRACJO_LD_LIBRARY_PATH variables may also need to be set.
+#
+#  TRACJO_ENV:: the path(s) to the Tracjo environment directory(ies)
+#
+# In case you need to keep more than one environment in sync with the
+# repository, specify more than one path, using the ":" path separator.
+# Each one is given to tracjo-admin as TRACJO_ENV_DIR.
+#
+#  TRACJO_PATH:: the folder containing the tracjo-admin script
+#
+# Typically the bin/ folder of the virtual environment Tracjo is installed
+# in, such as /srv/tracjo/.venv/bin.
+#
+#  TRACJO_LD_LIBRARY_PATH:: folder(s) containing additional required libraries
+#
+# The settings that tracjo-admin needs besides the environment directory
+# must be exported too: TRACJO_DATABASE when the database is not the
+# default SQLite file of the environment, DJANGO_SETTINGS_MODULE (and
+# PYTHONPATH) when the site has its own settings module. tracjo-admin runs
+# as the user running the hook, who must be able to write to the database
+# and to the log directory of the environment.
+#
+# -----------------------------------------------------------------------------
+#
+# == Configuration
+#
+# You have 3 options for specifying the configuration:
+# 1. Uncomment the variables below and adapt to your local setup.
+# 2. Set the variables in your hook scripts and export them.
+# 3. In Subversion 1.8 and later, set the variables in a hook script
+#    environment configuration (the conf/hooks-env file of the repository).
+#    See also http://svnbook.red-bean.com/en/1.8/svn.reposadmin.create.html#svn.reposadmin.hooks.configuration
+#
+# TRACJO_ENV=/path/to/tracjo-env:/path/to/another/tracjo-env
+# TRACJO_PATH=/path/to/venv/bin
+# TRACJO_LD_LIBRARY_PATH=/path/to/lib:/path/to/another/lib
+#
+# -----------------------------------------------------------------------------
+#
+# This is the script itself, you shouldn't need to modify this part.
+
+export TRACJO_ENV
+if [ -n "$PYTHONPATH" ]; then
+    export PYTHONPATH
+fi
+if [ -n "$TRACJO_PATH" ]; then
+    export PATH="$TRACJO_PATH:$PATH"
+fi
+if [ -n "$TRACJO_LD_LIBRARY_PATH" ]; then
+    export LD_LIBRARY_PATH="$TRACJO_LD_LIBRARY_PATH:$LD_LIBRARY_PATH"
+fi
+
+# -- Command line arguments (cf. usage)
+
+REPOS="$1"
+REV="$2"
+USER="$3"
+PROPNAME="$4"
+
+# -- Foolproofing
+
+if [ -z "$REPOS" -o -z "$REV" ]; then
+    >&2 echo "Usage: $0 REPOS REV"
+    exit 2
+fi
+
+if ! command -v tracjo-admin >/dev/null 2>&1; then
+    >&2 echo "tracjo-admin is not in the PATH ($PATH), check TRACJO_PATH."
+    exit 2
+fi
+
+if [ -z "$TRACJO_ENV" ]; then
+    >&2 echo "TRACJO_ENV is not set."
+    exit 2
+fi
+
+# -- Feedback
+
+echo "----"
+
+if [ -z "$USER" -a -z "$PROPNAME" ]; then
+    EVENT="added"
+    echo "Changeset $REV was added in $REPOS"
+else
+    EVENT="modified"
+    echo "Changeset $REV was modified by $USER in $REPOS"
+fi
+
+# -- Call "tracjo-admin changeset ... $REPOS $REV" for each environment
+
+ifs=$IFS
+IFS=:
+for env in $TRACJO_ENV; do
+    if [ -r "$env/VERSION" ]; then
+        log=$env/log/svn-hooks-`basename $REPOS`.log
+        TRACJO_ENV_DIR=$env nohup sh <<EOF >> $log 2>&1 &
+            echo "Changeset $REV $EVENT"
+            tracjo-admin changeset $EVENT "$REPOS" "$REV" && \
+                echo "OK" || echo "FAILED: see the Tracjo log"
+EOF
+    else
+        echo "$env doesn't seem to be a Tracjo environment, skipping..."
+    fi
+done
+IFS=$ifs

@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from django.db import transaction
 from django.utils.translation import gettext as _
 
+from tracjo.admin.api import get_dir_list
 from tracjo.core.exceptions import TracError
 from tracjo.core.management.base import AdminCommandError, SubcommandCommand
 from tracjo.perm.api import PermissionExistsError, PermissionSystem
@@ -60,6 +61,34 @@ class Command(SubcommandCommand):
             yield sys.stdin
         else:
             yield self.stdout
+
+    # -- completion (Trac's PermissionAdmin)
+
+    def complete_list(self, args):
+        if len(args) == 1:
+            return self.get_user_list()
+
+    def complete_add(self, args):
+        if len(args) == 1:
+            return self.get_user_list()
+        elif len(args) >= 2:
+            return (
+                set(PermissionSystem().get_actions())
+                - set(self.get_user_perms(args[0]))
+                - set(args[1:-1])
+            )
+
+    def complete_remove(self, args):
+        if len(args) == 1:
+            return self.get_user_list()
+        elif len(args) >= 2:
+            return set(self.get_user_perms(args[0])) - set(args[1:-1])
+
+    def complete_import(self, args):
+        if len(args) == 1:
+            return get_dir_list(args[-1])
+
+    complete_export = complete_import
 
     # -- subcommands
 

@@ -7,14 +7,11 @@ components, milestones, versions and the values of the enumerated fields
 The same classes declare the commands of ``tracjo-admin`` for these
 objects, in Trac's form (`get_admin_commands`), and carry them out (their
 ``_do_*`` methods). The management commands of `tracjo.tickets.management`
-are built on `TicketAdminCommand`, which turns such declarations into
-subcommands: ``tracjo-admin component add <name> [owner]``. The ``_do_*``
-methods take as first argument the command they write their output to.
+are built on `tracjo.core.management.base.TracAdminCommand`, which turns
+such declarations into subcommands: ``tracjo-admin component add <name>
+[owner]``. The ``_do_*`` methods take as first argument the command they
+write their output to.
 """
-
-import io
-import re
-import textwrap
 
 from django.db import transaction
 from django.db.models import Count
@@ -27,9 +24,9 @@ from tracjo.admin.api import (
     get_console_locale,
 )
 from tracjo.admin.web_ui import _save_config
-from tracjo.core.components import Component, registry
+from tracjo.core.components import Component
 from tracjo.core.exceptions import TracError
-from tracjo.core.management.base import AdminCommandError, SubcommandCommand
+from tracjo.core.management.base import AdminCommandError
 from tracjo.core.resource import ResourceNotFound
 from tracjo.utils import as_int, getuser
 from tracjo.utils.datefmt import (
@@ -39,7 +36,6 @@ from tracjo.utils.datefmt import (
     parse_date,
     user_time,
 )
-from tracjo.utils.text import console_print
 from tracjo.utils.translation import N_, _, gettext
 from tracjo.web.chrome import Chrome, add_ctxtnav, add_notice, add_script, add_warning
 
@@ -55,7 +51,6 @@ __all__ = [
     "ResolutionAdminPanel",
     "SeverityAdminPanel",
     "TicketAdmin",
-    "TicketAdminCommand",
     "TicketAdminPanel",
     "TicketTypeAdminPanel",
     "VersionAdminPanel",
@@ -1020,149 +1015,3 @@ class TicketAdmin(Component):
                 id=ticket_number,
             )
         )
-
-
-# -- the commands of tracjo-admin
-
-
-class TicketAdminCommand(SubcommandCommand):
-    """A ``tracjo-admin`` command made of the subcommands that a component
-    declares in Trac's form, with its ``get_admin_commands`` method (Trac's
-    ``IAdminCommandProvider``)::
-
-        class Command(TicketAdminCommand):
-            help = "Manage the components of the ticket system."
-            provider = ComponentAdminPanel
-
-    Each argument of a subcommand, ``<name>`` or ``[owner]`` in Trac's
-    syntax, is a positional argument of the subcommand, optional if it is
-    within brackets. The function carrying out the subcommand is called
-    with the command (where it writes its output) and the arguments given.
-
-    ``tracjo-admin help <command>`` prints the documentation of the
-    subcommands as ``trac-admin help <command>`` does.
-    """
-
-    #: The component class declaring the subcommands.
-    provider = None
-
-    def get_admin_commands(self):
-        """The subcommands, as ``(command, args, doc, complete, execute)``
-        tuples."""
-        return list(self.provider().get_admin_commands())
-
-    def _subcommands(self):
-        """The subcommands by name: ``{"add": (...)}``."""
-        return {entry[0].split(" ", 1)[1]: entry for entry in self.get_admin_commands()}
-
-    def add_subcommands(self, subparsers):
-        for name, (_cmd, args, doc, _complete, _execute) in self._subcommands().items():
-            paragraphs = split_help_text(doc)
-            parser = subparsers.add_parser(
-                name, help=paragraphs[0], description="\n\n".join(paragraphs)
-            )
-            for index, arg in enumerate(args.split()):
-                optional = arg.startswith("[")
-                parser.add_argument(
-                    f"arg{index}",
-                    metavar=arg.strip("[]"),
-                    nargs="?" if optional else None,
-                )
-
-    def handle(self, *args, subcommand, **options):
-        if not registry.is_enabled(self.provider):
-            raise AdminCommandError(
-                _(
-                    "Command %(command)s is not available: the component "
-                    "%(component)s is disabled.",
-                    command=subcommand,
-                    component=self.provider.__name__,
-                )
-            )
-        _cmd, cmd_args, _doc, _complete, execute = self._subcommands()[subcommand]
-        values = [options.get(f"arg{index}") for index in range(len(cmd_args.split()))]
-        while values and values[-1] is None:
-            values.pop()  # the optional arguments that were not given
-        try:
-            return execute(self, *values)
-        except AdminCommandError:
-            raise
-        except TracError as e:
-            raise AdminCommandError(str(e)) from e
-
-    # -- help and completion, as trac-admin has them
-
-    def get_command_help(self, *args):
-        """Return the ``(command, args, doc)`` tuples of the subcommands
-        whose name starts with `args`, sorted (Trac's
-        ``AdminCommandManager.get_command_help``)."""
-        commands = []
-        for cmd in self.get_admin_commands():
-            parts = cmd[0].split()
-            if parts[1 : len(args) + 1] == list(args):
-                commands.append(cmd[:3])
-        commands.sort()
-        return commands
-
-    def print_help(self, prog_name, subcommand, *args):
-        """Print the documentation of the subcommands, as ``trac-admin help
-        <command> [subcommand]`` does: ``tracjo-admin help component``."""
-        buffer = io.StringIO()
-        print_doc(self.get_command_help(*args), buffer)
-        self.stdout.write(buffer.getvalue(), ending="")
-
-    def complete_command(self, args, cmd_only=False):
-        """Return the completions of the last of `args`, the words typed
-        so far, the name of the command first (Trac's
-        ``AdminCommandManager.complete_command``):
-        ``complete_command(["component", "chown", ""])``."""
-        comp = []
-        for cmd in self.get_admin_commands():
-            parts = cmd[0].split()
-            plen = min(len(parts), len(args) - 1)
-            if args[:plen] != parts[:plen]:  # Prefix doesn't match
-                continue
-            elif len(args) <= len(parts):  # Command name
-                comp.append(parts[len(args) - 1])
-            elif not cmd_only:  # Arguments
-                if cmd[3] is None:
-                    return []
-                return cmd[3](args[len(parts) :]) or []
-        return comp
-
-
-def split_help_text(text):
-    """Split the documentation of a command into paragraphs, with their
-    white space normalized."""
-    paragraphs = re.split(r"(?m)(?:^[ \t]*\n)+", text)
-    return [re.sub(r"(?m)\s+", " ", each.strip()) for each in paragraphs]
-
-
-def print_doc(docs, stream, short=False, long=False):
-    """Print the documentation of commands, ``(command, args, doc)``
-    tuples, as ``trac-admin`` prints it."""
-    docs = [doc for doc in docs if doc[2]]
-    if not docs:
-        return
-    if short:
-        max_len = max(len(doc[0]) for doc in docs)
-        for cmd, _args, doc in docs:
-            paragraphs = split_help_text(doc)
-            console_print(stream, f"{cmd.ljust(max_len)}  {paragraphs[0]}")
-    else:
-        for cmd, args, doc in docs:
-            paragraphs = split_help_text(doc)
-            console_print(stream, f"{cmd} {args}\n")
-            console_print(stream, f"    {paragraphs[0]}\n")
-            if (long or len(docs) == 1) and len(paragraphs) > 1:
-                for paragraph in paragraphs[1:]:
-                    console_print(
-                        stream,
-                        textwrap.fill(
-                            paragraph,
-                            79,
-                            initial_indent="    ",
-                            subsequent_indent="    ",
-                        )
-                        + "\n",
-                    )

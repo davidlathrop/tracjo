@@ -1,0 +1,59 @@
+#!/bin/sh
+#
+# = tracjo-git-post-receive =
+#
+# A Git post-receive hook notifying a Tracjo environment of the commits
+# pushed to a repository, adapted from the example of Trac's
+# TracRepositoryAdmin page ("Explicit synchronization", Git).
+#
+# Install it as hooks/post-receive in the repository (a bare repository
+# that is pushed to), make it executable, and set the variables below, or
+# export them from the environment the hook runs in:
+#
+#  TRACJO_ENV_DIR:: the Tracjo environment directory
+#  TRACJO_REPOS:: the name of the repository in Tracjo, as "tracjo-admin
+#                 repository list" shows it ("(default)" for the default
+#                 repository)
+#  TRACJO_PATH:: the folder containing the tracjo-admin script, such as
+#                the bin/ folder of the virtual environment of Tracjo
+#
+# The settings that tracjo-admin needs besides the environment directory
+# must be exported too: TRACJO_DATABASE when the database is not the
+# default SQLite file of the environment, DJANGO_SETTINGS_MODULE (and
+# PYTHONPATH) when the site has its own settings module. tracjo-admin runs
+# as the user running the hook, who must be able to write to the database
+# and to the log directory of the environment.
+#
+# For a repository that is committed to directly on the machine hosting
+# Tracjo, rather than pushed to, a hooks/post-commit hook does the same
+# for the last commit:
+#
+#     tracjo-admin changeset added "$TRACJO_REPOS" "$(git rev-parse HEAD)"
+#
+# TRACJO_ENV_DIR=/path/to/tracjo-env
+# TRACJO_REPOS="(default)"
+# TRACJO_PATH=/path/to/venv/bin
+
+export TRACJO_ENV_DIR
+if [ -n "$TRACJO_PATH" ]; then
+    export PATH="$TRACJO_PATH:$PATH"
+fi
+
+if [ -z "$TRACJO_ENV_DIR" -o -z "$TRACJO_REPOS" ]; then
+    >&2 echo "TRACJO_ENV_DIR and TRACJO_REPOS must be set."
+    exit 2
+fi
+
+while read oldrev newrev refname; do
+    case "$newrev" in
+        *[!0]*) ;;  # the reference was created or updated
+        *) continue ;;  # the reference was deleted
+    esac
+    case "$oldrev" in
+        *[!0]*) revs=$(git rev-list --reverse "$newrev" "^$oldrev" --) ;;
+        *) revs=$(git rev-list --reverse "$newrev" --) ;;
+    esac
+    if [ -n "$revs" ]; then
+        echo "$revs" | xargs tracjo-admin changeset added "$TRACJO_REPOS"
+    fi
+done

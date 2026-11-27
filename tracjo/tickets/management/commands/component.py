@@ -1,8 +1,9 @@
 """Manage the components of the ticket system (``component`` in ``trac-admin``)."""
 
-from tracjo.tickets.admin import ComponentAdminPanel, TicketAdminCommand
+from tracjo.core.management.base import TracAdminCommand
+from tracjo.tickets.admin import ComponentAdminPanel
 
 
-class Command(TicketAdminCommand):
+class Command(TracAdminCommand):
     help = "Manage the components of the ticket system."
     provider = ComponentAdminPanel

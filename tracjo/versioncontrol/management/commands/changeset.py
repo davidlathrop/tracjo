@@ -10,7 +10,11 @@ import logging
 
 from tracjo.core.exceptions import TracError
 from tracjo.utils.text import exception_to_unicode
-from tracjo.versioncontrol.api import RepositoryManager, is_default
+from tracjo.versioncontrol.api import (
+    DbRepositoryProvider,
+    RepositoryManager,
+    is_default,
+)
 from tracjo.versioncontrol.management.base import VersionControlCommand
 
 log = logging.getLogger(__name__)
@@ -34,6 +38,7 @@ ARGS = "<repos> <rev> [rev] [...]"
 
 class Command(VersionControlCommand):
     help = "Notify Tracjo about changesets added to or modified in a repository."
+    subcommand_syntax = {"added": ARGS, "modified": ARGS}
 
     def add_subcommands(self, subparsers):
         for name, doc in (("added", ADDED_DOC), ("modified", MODIFIED_DOC)):
@@ -44,6 +49,12 @@ class Command(VersionControlCommand):
             # trac-admin reports it (see `VersionControlCommand`).
             parser.add_argument("repos", nargs="?", metavar="<repos>")
             parser.add_argument("revs", nargs="*", metavar="<rev>")
+
+    def complete_added(self, args):
+        if len(args) == 1:
+            return DbRepositoryProvider().get_reponames()
+
+    complete_modified = complete_added
 
     def do_added(self, repos=None, revs=(), **options):
         if repos is None or not revs:

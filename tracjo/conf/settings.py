@@ -18,6 +18,7 @@ Variable                  Meaning
 ``TRACJO_ALLOWED_HOSTS``  Comma-separated host names the site is served on
 ``TRACJO_REMOTE_USER``    ``1`` to trust the web server's ``REMOTE_USER``
 ``TRACJO_SECURE_COOKIES`` ``1`` to send cookies over HTTPS only
+``TRACJO_SERVE_STATIC``   ``0`` when the web server serves ``/chrome/``
 ``TRACJO_LOG_LEVEL``      Level of the ``tracjo`` logger (default: ``INFO``)
 ========================= ===================================================
 
@@ -102,7 +103,9 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     *(
-        ["django.contrib.auth.middleware.RemoteUserMiddleware"]
+        # As in Trac, the web server need only authenticate /login: the
+        # user stays logged in on the pages it does not authenticate.
+        ["django.contrib.auth.middleware.PersistentRemoteUserMiddleware"]
         if TRACJO_REMOTE_USER_AUTH
         else []
     ),
@@ -235,7 +238,7 @@ STATICFILES_DIRS = (
 STATIC_ROOT = TRACJO_ENV_DIR / "static"
 #: Let Tracjo serve the static files itself, as Trac does. Set to False
 #: once the web server serves STATIC_ROOT (see ``collectstatic``).
-TRACJO_SERVE_STATIC = True
+TRACJO_SERVE_STATIC = as_bool(os.environ.get("TRACJO_SERVE_STATIC", "1"))
 
 # Attachments live below files/attachments and are only served through
 # permission-checked views, never directly.

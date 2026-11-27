@@ -124,6 +124,27 @@ class Command(SubcommandCommand):
         )
         purge.add_argument("age")
 
+    # -- completion (Trac's SessionAdmin)
+
+    @staticmethod
+    def get_sids():
+        """The sids of the users and of the anonymous sessions (with the
+        suffix ``:0``)."""
+        users = get_user_model().objects.values_list("username", flat=True)
+        return [*users, *(f"{key}:0" for key, data in anonymous_sessions())]
+
+    def complete_list(self, args):
+        return {*self.get_sids(), "*", "anonymous", "authenticated"} - set(args)
+
+    def complete_set(self, args):
+        if len(args) == 1:
+            return ["name", "email", "default_handler"]
+        elif len(args) == 2:
+            return self.get_sids()
+
+    def complete_delete(self, args):
+        return {*self.get_sids(), "anonymous"} - set(args)
+
     # -- subcommands
 
     def do_list(self, sids, **options):

@@ -193,3 +193,22 @@ def test_remote_user_login(client, settings):
     response = client.get("/prefs", REMOTE_USER="webuser")
     assert response.json()["authname"] == "webuser"
     assert User.objects.filter(username="webuser").exists()
+
+
+def test_remote_user_login_persists_beyond_login(client, settings):
+    """As with Trac, the web server need only authenticate /login: the user
+    stays logged in on the pages it does not authenticate."""
+    middleware = list(settings.MIDDLEWARE)
+    index = middleware.index("django.contrib.auth.middleware.AuthenticationMiddleware")
+    middleware.insert(
+        index + 1, "django.contrib.auth.middleware.PersistentRemoteUserMiddleware"
+    )
+    settings.MIDDLEWARE = middleware
+    settings.AUTHENTICATION_BACKENDS = [
+        "tracjo.accounts.backends.RemoteUserBackend",
+        *settings.AUTHENTICATION_BACKENDS,
+    ]
+    assert client.get("/login", REMOTE_USER="webuser").status_code == 302
+    assert whoami(client) == "webuser"
+    client.post("/logout")
+    assert whoami(client) == "anonymous"

@@ -1,8 +1,9 @@
 """Manage the ticket priorities (``priority`` in ``trac-admin``)."""
 
-from tracjo.tickets.admin import PriorityAdminPanel, TicketAdminCommand
+from tracjo.core.management.base import TracAdminCommand
+from tracjo.tickets.admin import PriorityAdminPanel
 
 
-class Command(TicketAdminCommand):
+class Command(TracAdminCommand):
     help = "Manage the ticket priorities."
     provider = PriorityAdminPanel

@@ -1,9 +1,10 @@
 import os
 import shutil
 
-from tracjo.admin.api import console_datetime_format
+from tracjo.admin.api import PrefixList, console_datetime_format, get_dir_list
 from tracjo.attachments.models import Attachment
 from tracjo.core.management.base import AdminCommandError, SubcommandCommand
+from tracjo.core.resource import ResourceSystem
 from tracjo.utils import normalize_filename
 from tracjo.utils.datefmt import format_datetime
 from tracjo.utils.text import exception_to_unicode, path_to_unicode, pretty_size
@@ -77,6 +78,48 @@ class Command(SubcommandCommand):
                 _("Invalid resource identifier '%(id)s'", id=resource)
             )
         return result
+
+    # -- completion (Trac's AttachmentAdmin)
+
+    @staticmethod
+    def get_realm_list():
+        return PrefixList(
+            each + ":"
+            for each in ResourceSystem().get_known_realms()
+            if each != "attachment"
+        )
+
+    def get_attachment_list(self, resource):
+        realm, id_ = self.split_resource(resource)
+        return [a.filename for a in Attachment.select(realm, id_)]
+
+    def complete_list(self, args):
+        if len(args) == 1:
+            return self.get_realm_list()
+
+    def complete_add(self, args):
+        if len(args) == 1:
+            return self.get_realm_list()
+        elif len(args) == 2:
+            return get_dir_list(args[1])
+
+    def complete_remove(self, args):
+        if len(args) == 1:
+            return self.get_realm_list()
+        elif len(args) == 2:
+            return self.get_attachment_list(args[0])
+
+    def complete_move(self, args):
+        if len(args) in (1, 3):
+            return self.get_realm_list()
+        elif len(args) in (2, 4):
+            return self.get_attachment_list(args[0])
+
+    def complete_export(self, args):
+        if len(args) < 3:
+            return self.complete_remove(args)
+        elif len(args) == 3:
+            return get_dir_list(args[2])
 
     # -- subcommands
 

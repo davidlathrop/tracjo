@@ -28,7 +28,15 @@ uv run tracjo-admin permission list
 uv run tracjo-admin permission add joe TICKET_ADMIN
 uv run tracjo-admin config set project name "My Project"
 uv run tracjo-admin session list
+uv run tracjo-admin console          # trac-admin's interactive console
+uv run tracjo-admin console help     # the commands of trac-admin
+uv run tracjo-admin hotcopy /path/to/backup
 ```
+
+`tracjo-admin help` lists all the commands, Django's included.
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) explains how to serve a site in
+production (gunicorn or uvicorn behind nginx or Apache, `deploy`), and how to
+set up repository hooks, upgrade, back up and import a Trac environment.
 
 ## Configuration
 
@@ -44,7 +52,11 @@ Deployment settings are Django settings, read from environment variables by
 | `TRACJO_ALLOWED_HOSTS` | Comma-separated host names |
 | `TRACJO_REMOTE_USER` | `1` trusts the web server's `REMOTE_USER`, as Trac does |
 | `TRACJO_SECURE_COOKIES` | `1` restricts cookies to HTTPS |
+| `TRACJO_SERVE_STATIC` | `0` when the web server serves the static files |
+| `TRACJO_LOG_LEVEL` | Level of the `tracjo` logger (default `INFO`) |
 
+Other settings go into a settings module of the site that imports
+`tracjo.conf.settings` (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 Project options — everything else Trac keeps in `trac.ini` — are stored in
 the database and edited with `tracjo-admin config` or the admin pages.
 Site-wide defaults can be given in the `TRACJO_CONFIG` setting or in ini

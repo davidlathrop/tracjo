@@ -24,6 +24,16 @@ class Command(SubcommandCommand):
         remove.add_argument("section")
         remove.add_argument("option", nargs="?")
 
+    # -- completion (Trac's ConfigurationAdmin._complete_config)
+
+    def complete_get(self, args):
+        if len(args) == 1:
+            return config.sections(empty=True)
+        elif len(args) == 2:
+            return [name for (name, value) in config[args[0]].options()]
+
+    complete_set = complete_remove = complete_get
+
     def do_get(self, section, option, **options):
         if not config.has_option(section, option):
             raise AdminCommandError(

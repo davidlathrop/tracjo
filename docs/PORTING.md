@@ -33,7 +33,7 @@ expected next to this repository, in `../Trac-1.6`.
 | 11 | Version control core and Git | done |
 | 12 | Version control web UI | done |
 | 13 | Subversion and optional integrations (`tracopt`) | done; the Subversion backend could not be run here (see the notes) |
-| 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | translations and the Trac environment importer done; console, environment commands and deployment docs in progress |
+| 14 | Interactive admin shell, backup, Trac environment importer, translations, deployment docs, parity audit | done, except the final parity audit |
 
 Chunks 0 to 4 are sequential. After that, wiki (5), tickets (6, 7, 8, 10)
 and version control (11, 12, 13) are independent; 9 can start after 3.
@@ -272,6 +272,16 @@ hashes, listed after Django's in `PASSWORD_HASHERS`, so Django replaces
 them with its own at the first login. Only SQLite sources and targets
 have been run.
 
+**The administration console.** `tracjo-admin console` is `trac-admin`'s
+interactive shell, and `tracjo-admin console <command>` runs one line of
+it. Command groups built on `TracAdminCommand` (Trac's
+`(command, args, help, complete, execute)` declarations) or
+`SubcommandCommand` (with optional `complete_<subcommand>` methods) appear
+in it with their help and completion; `AdminCommand` is the base of
+commands without subcommands (`deploy`, `hotcopy`), all in
+`tracjo/core/management/base.py`. The environment commands of
+`trac-admin` are `deploy`, `hotcopy`, `upgrade` and `convert_db`.
+
 **Commands.** One management command per `trac-admin` command group, with
 subcommands (`permission add`, `wiki export`). Output goes through
 `self.stdout` and matches `trac-admin`'s, which the ported console tests
@@ -390,19 +400,16 @@ ported code must take into account:
 - `tracjo-admin version ...` is routed to the ticket `version` command by
   `tracjo/console.py`, because Django answers `version` itself;
   `tracjo-admin version` alone and `--version` still print Django's version.
-- `TicketAdminCommand` (`tracjo/tickets/admin.py`) turns Trac's command
-  declarations into subcommands with completion and per-command help; chunk
-  14 should move it to `tracjo/core/management/base.py` for every command.
 - Generic template filters written for one app that belong in
   `tracjo/web/templatetags/trac.py`: `zip_with` and `capitalize`
   (`tracjo/tickets/templatetags/roadmap.py`), `utimestamp`,
   `chrome_info_script`, `captioned_button` and `warnings`
   (`tracjo/tickets/templatetags/ticket.py`), `splitlines`, `item` and
   `child_context` (`tracjo/tickets/templatetags/query.py`).
-- Management commands report errors as `AdminCommandError: <message>` with
-  exit status 1 (`SubcommandCommand`); `trac-admin` prints the exception
-  class (`ResourceNotFound: ...`) and exits with status 2. Chunk 14 should
-  decide whether the interactive shell mimics Trac here.
+- Errors of a command: `tracjo-admin console` prints them as `trac-admin`
+  does (`Error: ...`, `ResourceNotFound: ...`, status 2); a command run
+  directly (`tracjo-admin wiki remove X`) prints Django's
+  `AdminCommandError: ...` and exits with status 1.
 - In templates, wiki text is rendered with `{% load wiki %}` and
   `{% wiki_to_html context text %}` / `{% wiki_to_oneliner context text %}`.
 
@@ -411,9 +418,6 @@ ported code must take into account:
   trac.edgewall.org or with a plugin's maintainer is not ported: those
   trackers are about Trac, not Tracjo. The form creating a ticket in the
   administrators' own Trac (`[project] admin_trac_url`) is kept.
-- Management commands do not apply the `[logging]` options: they log as
-  Django's `LOGGING` setting says. Chunk 14 should call
-  `tracjo.core.log.setup_log()` from the `tracjo-admin` entry point.
 - Plugins can be uploaded as single `.py` files only (Trac also accepts
   eggs). The preference panel for the session key shows it read-only: an
   anonymous visitor can restore another session's settings by typing its
@@ -442,6 +446,6 @@ ported code must take into account:
   being new; `import_trac` sets it to no for databases created before
   Trac 0.11, as Trac's own default does.
 - Static files are served by Tracjo itself under `/chrome/`, as Trac does,
-  unless `TRACJO_SERVE_STATIC` is false. The deployment documentation
-  (chunk 14) must describe `collectstatic` and serving `STATIC_ROOT` from
-  the web server.
+  unless `TRACJO_SERVE_STATIC` is false (`docs/DEPLOYMENT.md`).
+- `convert_db` copies every model's raw field values between databases, not
+  model instances: some models turn NULL into `''` when they are loaded.

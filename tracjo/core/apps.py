@@ -28,7 +28,7 @@ class CoreConfig(AppConfig):
 
     def ready(self):
         # Importing these modules registers the core components.
-        from . import project, resource, sysinfo  # noqa: F401
+        from . import env, project, resource, sysinfo  # noqa: F401
         from .loader import load_components
         from .models import ConfigOption
 
