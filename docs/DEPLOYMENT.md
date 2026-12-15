@@ -396,6 +396,13 @@ tracjo-admin config set trac permission_policies \
 
 Single-file plugins go into the environment's `plugins/` directory.
 
+## AI applications
+
+AI applications use the site through the Model Context Protocol, at `/mcp`,
+on behalf of the users who have the `MCP_ACCESS` permission. The web server
+must not ask for a password there and must pass on the `Authorization` header
+(`WSGIPassAuthorization On` with `mod_wsgi`). [MCP.md](MCP.md) has the details.
+
 ## Repositories and hooks
 
 Repositories are declared with `tracjo-admin repository`:

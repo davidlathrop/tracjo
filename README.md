@@ -41,6 +41,17 @@ uv run tracjo-admin hotcopy /path/to/backup
 production (gunicorn or uvicorn behind nginx or Apache, `deploy`), and how to
 set up repository hooks, upgrade, back up and import a Trac environment.
 
+## AI applications
+
+Tracjo is also a server of the Model Context Protocol (MCP), at `/mcp`: AI
+applications can use the site on behalf of the users who have the
+`MCP_ACCESS` permission. See [docs/MCP.md](docs/MCP.md).
+
+```sh
+uv run tracjo-admin permission add authenticated MCP_ACCESS
+claude mcp add --transport http tracjo http://localhost:8000/mcp
+```
+
 ## Configuration
 
 Deployment settings are Django settings, read from environment variables by

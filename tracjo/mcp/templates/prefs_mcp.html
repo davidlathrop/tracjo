@@ -1,0 +1,117 @@
+{% extends "prefs.html" %}
+{% comment %}
+  The panel of tracjo.mcp.prefs. The token is shown once, in the answer to
+  the form that creates it.
+{% endcomment %}
+{% load i18n trac %}
+
+{% block preftitle %}{% translate "AI Applications" %}{% endblock preftitle %}
+
+{% block prefpanel %}
+      <p class="hint">
+        {% blocktranslate trimmed %}
+        AI applications supporting the Model Context Protocol (MCP) can use
+        this site in your name, with your permissions at most. Connect them to
+        this address:
+        {% endblocktranslate %}
+      </p>
+      <p><code id="mcp-endpoint">{{ endpoint }}</code></p>
+
+      {% if secret %}
+      <div class="system-message notice" id="mcp-token">
+        <p>
+          {% blocktranslate trimmed %}
+          This is your new token. Copy it now: it will not be shown again.
+          Anyone who has it can act in your name.
+          {% endblocktranslate %}
+        </p>
+        <p><code>{{ secret }}</code></p>
+        <p>
+          {% blocktranslate trimmed %}
+          The application must send it with each request, in this header:
+          {% endblocktranslate %}
+          <code>Authorization: Bearer &lt;token&gt;</code>
+        </p>
+      </div>
+      {% endif %}
+
+      <fieldset>
+        <legend>{% translate "What has access" %}</legend>
+        {% if rows %}
+        <table class="listing" id="mcp-grants">
+          <thead>
+            <tr>
+              <th class="sel">&nbsp;</th>
+              <th>{% translate "Name" %}</th>
+              <th>{% translate "Kind" %}</th>
+              <th>{% translate "Access" %}</th>
+              <th>{% translate "Created" %}</th>
+              <th>{% translate "Last used" %}</th>
+              <th>{% translate "Expires" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td class="sel">
+                <input type="checkbox" name="sel" value="{{ row.grant.pk }}" />
+              </td>
+              <td>{{ row.grant.name }}</td>
+              <td>{% if row.grant.client %}{% translate "Application" %}{% else %}{% translate "Token" %}{% endif %}</td>
+              <td>{{ row.scope }}</td>
+              <td>{% pretty_dateinfo row.grant.created %}</td>
+              <td>{% if row.grant.last_used %}{% pretty_dateinfo row.grant.last_used %}{% else %}{% translate "never" %}{% endif %}</td>
+              <td>{% if row.expired %}{% translate "expired" %}{% elif row.expires %}{% pretty_dateinfo row.expires %}{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="buttons">
+          <input type="submit" name="revoke" value="{% translate 'Revoke selected' %}" />
+        </div>
+        {% else %}
+        <p class="hint">{% translate "No application has access to this site in your name." %}</p>
+        {% endif %}
+      </fieldset>
+
+      <fieldset>
+        <legend>{% translate "Create a token" %}</legend>
+        <p class="hint">
+          {% blocktranslate trimmed %}
+          For the applications that cannot ask you to connect them, and for
+          scripts.
+          {% endblocktranslate %}
+        </p>
+        <table>
+          <tr class="field">
+            <th><label for="name">{% translate "Name:" %}</label></th>
+            <td><input type="text" id="name" name="name" size="30" /></td>
+          </tr>
+          <tr class="field">
+            <th><label for="scope">{% translate "Access:" %}</label></th>
+            <td>
+              <select id="scope" name="scope">
+                {% for name, label in scopes %}
+                <option value="{{ name }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </td>
+          </tr>
+          <tr class="field">
+            <th><label for="lifetime">{% translate "Valid for:" %}</label></th>
+            <td>
+              <select id="lifetime" name="lifetime">
+                {% for days in lifetimes %}
+                <option value="{{ days }}"{% if days == 90 %} selected="selected"{% endif %}>
+                  {% if days %}{% blocktranslate %}{{ days }} days{% endblocktranslate %}{% else %}{% translate "No limit" %}{% endif %}
+                </option>
+                {% endfor %}
+              </select>
+            </td>
+          </tr>
+        </table>
+        <div class="buttons">
+          <input type="submit" name="create" value="{% translate 'Create token' %}" />
+        </div>
+      </fieldset>
+{% endblock prefpanel %}

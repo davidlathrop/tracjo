@@ -37,6 +37,7 @@ dev = [
     "pygments>=2.19",
     "docutils>=0.22",
     "textile>=4.0",
+    "mcp>=2.3",
 ]
 
 [build-system]

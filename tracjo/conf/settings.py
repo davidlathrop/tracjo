@@ -91,6 +91,7 @@ INSTALLED_APPS = [
     "tracjo.search",
     "tracjo.versioncontrol",
     "tracjo.notification",
+    "tracjo.mcp",
     "tracjo.contrib",
 ]
 

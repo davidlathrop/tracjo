@@ -264,6 +264,15 @@ then has that component's `process_request` serve the request instead of
 the view (the ticket deleter takes over `/ticket/<id>?action=delete` this
 way).
 
+**The MCP server.** `tracjo/mcp` is not a port. Its tools call the
+`process_request` of the ported modules with the arguments that the forms of
+the pages send (`McpContext.submit`), or read what the templates get
+(`McpContext.visit`), instead of repeating the rules: a module whose form
+changes must keep the tools working, which `tracjo/mcp/tests` checks. What
+lives longer than a request (the streams, `tracjo-admin mcp serve`) goes
+through `request_scope`, without which it would not see the configuration and
+the permissions change.
+
 **Importing a Trac environment.** `tracjo-admin import_trac <trac-env>`
 (`tracjo/core/importer.py`) fills a new, empty environment from a Trac 1.6
 environment (schema version 45): the 16 domain tables row for row,
@@ -531,6 +540,10 @@ is deliberate unless it says otherwise; the sections above and
   `[notification] use_ssl`; subject templates are `${expression}` only
   (Notes).
 - The Subversion backend is ported but has never run (Notes).
+- Tracjo has an MCP server for AI applications (`tracjo/mcp`,
+  `docs/MCP.md`), which Trac does not: hence the `MCP_ACCESS` permission, the
+  `mcp` command, the `[mcp]` options, and the *AI Applications* preference
+  panel of the users who have the permission, administrators included.
 
 **Pages**
 

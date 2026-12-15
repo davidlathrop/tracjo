@@ -116,6 +116,8 @@ class Page:
     note: str = ""
 
 
+MCP_PANEL = "tab of the AI Applications panel, for administrators"
+
 PAGES = [
     # Start page and wiki
     Page("start page", "/"),
@@ -274,11 +276,11 @@ PAGES = [
     Page("raw attachment", "/raw-attachment/wiki/ProjectNotes/notes.txt", "binary"),
     Page("zip of attachments", "/zip-attachment/wiki/ProjectNotes/", "binary"),
     # Preferences
-    Page("prefs general", "/prefs"),
-    Page("prefs localization", "/prefs/localization"),
-    Page("prefs notification", "/prefs/notification"),
-    Page("prefs pygments", "/prefs/pygments"),
-    Page("prefs user interface", "/prefs/userinterface"),
+    Page("prefs general", "/prefs", note=MCP_PANEL),
+    Page("prefs localization", "/prefs/localization", note=MCP_PANEL),
+    Page("prefs notification", "/prefs/notification", note=MCP_PANEL),
+    Page("prefs pygments", "/prefs/pygments", note=MCP_PANEL),
+    Page("prefs user interface", "/prefs/userinterface", note=MCP_PANEL),
     Page(
         "prefs advanced",
         "/prefs/advanced",
@@ -288,7 +290,7 @@ PAGES = [
     Page("admin", "/admin"),
     Page("admin basics", "/admin/general/basics"),
     Page("admin logging", "/admin/general/logging"),
-    Page("admin permissions", "/admin/general/perm"),
+    Page("admin permissions", "/admin/general/perm", note="MCP_ACCESS permission"),
     Page(
         "admin plugins",
         "/admin/general/plugin",

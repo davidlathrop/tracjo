@@ -1,0 +1,73 @@
+{% extends "layout.html" %}
+{% comment %}
+  The page on which users let an application act in their name
+  (tracjo.mcp.oauth.authorize).
+{% endcomment %}
+{% load i18n trac %}
+
+{% block title %}{% translate "Connect an application" %} {{ block.super }}{% endblock title %}
+
+{% block content %}
+    <div id="content" class="mcp">
+      <h1>{% blocktranslate trimmed with name=client.name %}
+        Connect {{ name }} to {{ project_name }}?
+      {% endblocktranslate %}</h1>
+      <p>
+        {% blocktranslate trimmed with name=client.name user=req.authname %}
+        The application <strong>{{ name }}</strong> asks to use this site in
+        the name of <strong>{{ user }}</strong>, through the Model Context
+        Protocol (MCP). It will never be able to do more than you can.
+        {% endblocktranslate %}
+      </p>
+      <p>
+        {% if client_host %}
+        {% blocktranslate trimmed %}
+        The application is described by <strong>{{ client_host }}</strong>.
+        {% endblocktranslate %}
+        {% else %}
+        {% blocktranslate trimmed %}
+        The application chose its name itself: this site cannot verify it.
+        {% endblocktranslate %}
+        {% endif %}
+        {% if redirect_is_local %}
+        {% blocktranslate trimmed %}
+        You will be sent back to a program running on your own computer
+        (<strong>{{ redirect_host }}</strong>). Only continue if you just
+        started this connection there yourself.
+        {% endblocktranslate %}
+        {% else %}
+        {% blocktranslate trimmed %}
+        You will be sent back to <strong>{{ redirect_host }}</strong>. Only
+        continue if you trust this site and started this connection yourself.
+        {% endblocktranslate %}
+        {% endif %}
+      </p>
+      <form method="post" action="{% href 'mcp' 'authorize' %}" id="mcp-authorize">
+        {% csrf_token %}
+        {% for name, value in params %}
+        <input type="hidden" name="{{ name }}" value="{{ value }}" />
+        {% endfor %}
+        <fieldset>
+          <legend>{% translate "Let the application:" %}</legend>
+          {% for scope in scopes %}
+          <div class="field">
+            <label>
+              <input type="radio" name="granted_scope" value="{{ scope.name }}"{% if scope.checked %} checked="checked"{% endif %} />
+              {{ scope.label }}
+            </label>
+          </div>
+          {% endfor %}
+        </fieldset>
+        <div class="buttons">
+          <input type="submit" name="approve" value="{% translate 'Connect' %}" />
+          <input type="submit" name="deny" value="{% translate 'Cancel' %}" />
+        </div>
+      </form>
+      <p class="hint">
+        {% blocktranslate trimmed %}
+        You can end the connection at any time in your preferences.
+        {% endblocktranslate %}
+      </p>
+    </div>
+    {{ block.super }}
+{% endblock content %}

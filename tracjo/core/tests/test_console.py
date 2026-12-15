@@ -66,6 +66,10 @@ config set             Set the value for the given option
 convert_db             Convert database
 deploy                 Extract static resources from Tracjo and all plugins
 hotcopy                Make a hot backup copy of an environment
+mcp add_token          Create a personal token for a user, and print it
+mcp list               List the tokens and the applications that have access
+mcp revoke             Revoke the access with the given ids (see 'list')
+mcp serve              Serve one user over the standard streams
 milestone add          Add milestone
 milestone completed    Set milestone complete date
 milestone due          Set milestone due date
